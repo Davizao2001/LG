@@ -1,0 +1,86 @@
+======================================================================
+   LG ELECTRONICS BRASIL — CRM & DIGITAL MARKETING (OBS)
+   PAINEL DE DISPAROS DE OFERTAS BLACK FRIDAY · WHATSAPP BUSINESS
+======================================================================
+
+Olá Milena e equipe!
+Este painel foi desenvolvido para automatizar e agilizar a criação,
+conferência de preços e envio das mensagens diárias de WhatsApp nos grupos.
+
+----------------------------------------------------------------------
+1. COMO ABRIR O PAINEL
+----------------------------------------------------------------------
+Basta dar dois cliques no arquivo:
+📂 S:\MKT PLAN\Disparos_Black_Friday_Milena\Disparos_Black_Friday.html
+
+(Ele abre direto no Google Chrome ou Microsoft Edge. Não precisa instalar nada!)
+
+
+----------------------------------------------------------------------
+2. COMO ATUALIZAR A PLANILHA (MÉTODO 100% AUTOMÁTICO)
+----------------------------------------------------------------------
+Você NUNCA mais precisa pedir para alguém atualizar o código ou mandar
+novos arquivos! Quando sair a planilha da nova semana (ex: W48):
+
+👉 OPÇÃO 1 (ARRASTAR E SOLTAR):
+   1. Abra o arquivo Disparos_Black_Friday.html no navegador.
+   2. Pegue o arquivo da planilha (.xlsx) da sua pasta e arraste para
+      dentro da janela do navegador.
+   3. A tela vai exibir "Solte a nova planilha aqui".
+   4. Solte o arquivo: em 1 segundo o cronograma inteiro, ofertas,
+      produtos e cupons são atualizados na tela!
+
+👉 OPÇÃO 2 (BOTÃO NO TOPO):
+   1. No canto superior direito, clique em "Trocar Planilha".
+   2. Selecione o arquivo .xlsx da sua máquina.
+   3. O painel carrega todos os novos disparos instantaneamente.
+
+
+----------------------------------------------------------------------
+3. COMO CONFERIR PREÇOS E ESTOQUE AO VIVO NO SITE DA LG
+----------------------------------------------------------------------
+Para garantir que as ofertas enviadas aos clientes estejam com os
+valores e estoques 100% atualizados no site oficial da LG:
+
+1. Na mesma pasta do Drive (S:\MKT PLAN\Disparos_Black_Friday_Milena):
+2. Dê dois cliques no arquivo:
+   ⚡ Atualizar_Precos_Ao_Vivo_LG.bat
+3. Uma janelinha preta abrirá e consultará os servidores da LG.com/br.
+4. Em cerca de 30 segundos, todos os 26 produtos terão seus preços
+   e disponibilidade (Em Estoque / Esgotado) atualizados no painel!
+
+
+----------------------------------------------------------------------
+4. COMO O SISTEMA CALCULA OS DESCONTOS (PADRÃO OFICIAL DO CARRINHO LG)
+----------------------------------------------------------------------
+O painel segue a regra oficial da LG.com (descontos nominais lineares):
+- Subtotal do Produto: R$ 13.375,33
+- Cupom VIPLG10 (10%): -R$ 1.337,53
+- Desconto PIX (5%):   -R$ 668,77
+- Desconto Total:      -R$ 2.006,30
+- Total no PIX:        R$ 11.369,03 (12x de R$ 1.003,15 s/ juros)
+
+
+----------------------------------------------------------------------
+5. RASTREAMENTO, LINKS E ENCURTADOR LGE.TO
+----------------------------------------------------------------------
+- Cada produto gera a URL oficial direta para o site da LG Brasil
+  (sem erros de página ou rotas quebradas).
+- As tags UTM seguem o padrão corporativo:
+  utm_source=wpp & utm_medium=sfmc & utm_campaign=BR_DDMMAAAA_sku_wpp_business
+- Clique no botão azul "Copiar c/ UTMs e Abrir Encurtador" para abrir
+  o portal interno da LG (latamportal.lge.com/encurtador).
+- Cole o link encurtado gerado no campo "Link Encurtado Final" do card.
+
+
+----------------------------------------------------------------------
+6. COPIAR E ENVIAR NO WHATSAPP
+----------------------------------------------------------------------
+- Na coluna da esquerda, você pode arrastar a foto do produto direto
+  para a conversa do WhatsApp Web.
+- Clique em "Copiar c/ Emojis" para colar o texto formatado no grupo.
+- Você também pode clicar no botão verde "Abrir no WhatsApp LG" para
+  iniciar a conversa diretamente no número oficial (+55 12 3411-3530).
+
+Qualquer dúvida, fale com o Davi!
+======================================================================

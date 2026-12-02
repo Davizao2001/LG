@@ -1,0 +1,32 @@
+============================================================
+LG OBS — AUTOMAÇÃO DE DISPAROS WHATSAPP (BLACK FRIDAY 2026)
+============================================================
+
+Olá Milena! Esta ferramenta reúne todo o cronograma da Black Friday 
+(9 disparos de 04/11 a 17/11) sincronizado 100% com os preços oficiais 
+da LG.com/br e integrado diretamente ao Canal Oficial da LG no WhatsApp.
+
+COMO USAR NO DIA A DIA:
+-----------------------
+1. Dê um duplo clique no arquivo "Disparos_Black_Friday.html" para abrir 
+   no Google Chrome ou Microsoft Edge (não precisa de internet para abrir).
+
+2. Selecione o Disparo do dia no menu da esquerda.
+   - Os preços em 12x, cupons (VIPLG) e descontos no PIX já estão 
+     calculados e validados com base no site oficial da LG.
+
+3. Gerar o Link Curto:
+   - No card da oferta, clique em "Copiar c/ UTMs e Abrir Encurtador ↗".
+   - Cole o link longo no encurtador interno da LG (latamportal).
+   - Cole o link curto gerado (ex: https://lge.to/xxxx) no campo "Link Encurtado".
+
+4. Anexar Foto e Postar no Canal:
+   - Arraste ou cole (Ctrl+V) a foto/arte no quadro da esquerda.
+   - Se quiser enviar a foto: clique em "Copiar Foto" ou "Baixar Foto".
+   - Clique no botão verde "Abrir Canal LG & Postar":
+     -> Ele copia automaticamente a mensagem completa para seu Ctrl+V 
+        e abre direto o Canal Oficial da LG Loja Online no WhatsApp!
+     -> No canal, basta apertar Ctrl+V e publicar!
+
+Dúvidas ou ajustes de cupons podem ser feitos direto na tela!
+============================================================
