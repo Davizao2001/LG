@@ -5735,6 +5735,7 @@ async function renderCashbackView() {
     const profile = productProfiles[sku] || {};
     const pricing = getCashbackPricing(offer);
     const codCupom = `VIPLG${Math.round(pricing.cupomPct * 100)}`;
+    const effectiveCoupon = (profile.cod_cupom && !/^VIPLG\d+$/i.test(profile.cod_cupom)) ? profile.cod_cupom : codCupom;
     const directPageUrl = getProductPageUrl(sku).split('?')[0];
     const fullTrackedUrl = generateTrackedUrl(sku, codCupom, utmDisp, offer.cat);
     const messageText = buildCashbackMessage(offer);
@@ -8067,8 +8068,9 @@ function renderLiveCouponValidatorOutput() {
                 ? `<span style="background:#ffedd5;color:#9a3412;border:1px solid #fed7aa;font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px;">⏰ EXPIRADO NO MAGENTO</span>`
                 : `<span style="background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px;">INATIVO / INVÁLIDO NO MAGENTO ❌</span>`));
 
+      const sheetBusList = Array.isArray(c.sheetBus) ? c.sheetBus : (c.sheetBus ? [String(c.sheetBus)] : []);
       const masterBadge = c.inMasterSheet
-        ? `<span style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;">📋 Planilha All BUs NOVEMBER &bull; Canal: <b>${escapeHtml(c.channelGroup || 'Oficial')}</b> &bull; ${c.sheetTotalSkus || 0} SKUs na planilha [${escapeHtml((c.sheetBus || []).join(', '))}]</span>`
+        ? `<span style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;">📋 Planilha All BUs NOVEMBER &bull; Canal: <b>${escapeHtml(c.channelGroup || 'Oficial')}</b> &bull; ${c.sheetTotalSkus || 0} SKUs na planilha [${escapeHtml(sheetBusList.join(', '))}]</span>`
         : `<span style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px;">🆕 Cupom Fora da Planilha de Novembro (Validado 100% no Magento!)</span>`;
 
       const rawItems = isAct
