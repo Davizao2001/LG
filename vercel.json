@@ -1,0 +1,19 @@
+{
+  "regions": ["gru1"],
+  "functions": {
+    "api/*.js": {
+      "maxDuration": 60,
+      "includeFiles": "catalogo_cupons_novembro_all_bus.json"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/Disparos_Black_Friday.html"
+    },
+    {
+      "source": "/index.html",
+      "destination": "/Disparos_Black_Friday.html"
+    }
+  ]
+}

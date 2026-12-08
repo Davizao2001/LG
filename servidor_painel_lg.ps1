@@ -1378,6 +1378,22 @@ while ($listener.IsListening) {
                 Send-Response $ctx 400 "text/plain" ([System.Text.Encoding]::UTF8.GetBytes("Invalid URL"))
             }
         }
+        elseif ($path -eq "/api/sync-awin") {
+            try {
+                $advId = "33061"
+                $token = "a09ff836-d4d5-4e7f-a336-7efd0279e892"
+                $endDate = (Get-Date).ToString("yyyy-MM-dd")
+                $startDate = (Get-Date).AddDays(-30).ToString("yyyy-MM-dd")
+                $awinUrl = "https://api.awin.com/advertisers/$advId/transactions/?startDate=${startDate}T00:00:00&endDate=${endDate}T23:59:59&timezone=America/Sao_Paulo&dateType=transaction"
+                $awinData = Invoke-RestMethod -Uri $awinUrl -Headers @{ Authorization = "Bearer $token" } -TimeoutSec 20
+                $txList = if ($awinData -is [array]) { $awinData } elseif ($awinData) { @($awinData) } else { @() }
+                $respJson = (@{ ok = $true; startDate = $startDate; endDate = $endDate; count = $txList.Count; transactions = $txList } | ConvertTo-Json -Depth 8)
+                Send-Response $ctx 200 "application/json; charset=utf-8" ([System.Text.Encoding]::UTF8.GetBytes($respJson))
+            } catch {
+                $errJson = (@{ ok = $false; error = $_.Exception.Message } | ConvertTo-Json -Depth 4)
+                Send-Response $ctx 500 "application/json; charset=utf-8" ([System.Text.Encoding]::UTF8.GetBytes($errJson))
+            }
+        }
         else {
             Send-Response $ctx 404 "text/plain" ([System.Text.Encoding]::UTF8.GetBytes("Not Found"))
         }

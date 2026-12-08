@@ -1,0 +1,9 @@
+{
+  "name": "lg-obs-crm-painel",
+  "version": "2.0.0",
+  "private": true,
+  "description": "LG OBS Central CRM — Disparos WhatsApp, Cashback, Validador 100% Magento Ao Vivo & Performance",
+  "engines": {
+    "node": ">=18.x"
+  }
+}

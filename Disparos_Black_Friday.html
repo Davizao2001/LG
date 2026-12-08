@@ -1262,6 +1262,9 @@ window.onerror = function(msg, url, line) {
     </div>
 
     <div class="header-actions">
+      <span id="serverStatusBadge" style="font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;" title="Status da conexão com as APIs ao vivo (LG Coveo, Magento GraphQL e Awin)">
+        ⏳ Conectando API...
+      </span>
       <label class="btn btn-sm btn-ghost" title="Carregar nova planilha Excel (.xlsx)">
         <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
         <span>Trocar Planilha</span>
@@ -4544,6 +4547,7 @@ async function copyToClipboardFallback(text) {
 
 async function copyImageBySlot(sku, slotId) {
   try {
+    await ensureBackendReady();
     const imgDataUrl = await getImageUrlForSku(sku, selectedIndex, slotId);
     if (!imgDataUrl) {
       showToast('Nenhuma foto anexada neste card.');
@@ -4570,6 +4574,7 @@ async function copyImageBySlot(sku, slotId) {
 }
 
 async function downloadImageBySlot(sku, slotId) {
+  await ensureBackendReady();
   const imgDataUrl = await getImageUrlForSku(sku, selectedIndex, slotId);
   if (!imgDataUrl) return;
   try {
@@ -4642,8 +4647,8 @@ function launchDirectWhatsApp(sku, slotId, text) {
     const webUrl = 'https://web.whatsapp.com/send?text=' + encodeURIComponent(cleanText);
     window.open(webUrl, 'lg_whatsapp_web');
   } else {
-    if (window.__LOCAL_SERVER__) {
-      // No Modo Automacao, o servidor Windows abre whatsapp://send?text= nativo sem popup de confirmacao
+    if (window.__IS_LOCAL_HOST_OS__) {
+      // No Servidor Local Windows, abre whatsapp://send?text= nativo via PowerShell sem popup
       fetch('/api/open-whatsapp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -5002,7 +5007,7 @@ function validateAllCoupons() {
 }
 
 async function saveStateToHtmlFile() {
-  if (window.__LOCAL_SERVER__) {
+  if (window.__IS_LOCAL_HOST_OS__) {
     try {
       const payload = buildStatePayload();
       const r = await fetch('/api/save-state', {
@@ -5020,7 +5025,7 @@ async function saveStateToHtmlFile() {
   }
   try {
     const clone = document.documentElement.cloneNode(true);
-    ['offersContainer', 'disparosList', 'cashbackContainer', 'cuponsTableBody'].forEach(id => {
+    ['offersContainer', 'disparosList', 'cashbackContainer', 'cuponsTableBody', 'liveValidatorOutputContainer'].forEach(id => {
       const el = clone.querySelector('#' + id);
       if (el) el.innerHTML = '';
     });
@@ -5206,8 +5211,9 @@ let liveValidatorCouponStockFilter = 'CART_ONLY';
 let liveMagentoRadarReport = null;
 
 async function runLiveMagentoCouponRadarFromUi(forceNewCart = false) {
+  await ensureBackendReady();
   if (!window.__LOCAL_SERVER__) {
-    showToast('⚡ Abra pelo "Iniciar_Painel_Automatizado.bat" (http://localhost:8765) para rodar o Radar Magento!');
+    showToast('⚡ Conecte à Vercel ou abra pelo "Iniciar_Painel_Automatizado.bat" para rodar o Radar Magento!');
     return;
   }
   const btnRadar = document.getElementById('btnRunMagentoRadar');
@@ -5544,8 +5550,9 @@ function applyCouponToScheduleSku(sku, couponCode, discountPctNum) {
 }
 
 async function runLiveCouponValidationFromUi(forceNewCart = false) {
+  await ensureBackendReady();
   if (!window.__LOCAL_SERVER__) {
-    showToast('⚡ Abra pelo "Iniciar_Painel_Automatizado.bat" (http://localhost:8765) para validar ao vivo!');
+    showToast('⚡ Conecte à Vercel ou abra pelo "Iniciar_Painel_Automatizado.bat" para validar ao vivo!');
     return;
   }
 
@@ -5900,43 +5907,62 @@ function updateCouponMetric(cupomCode, field, value) {
   showToast(`Cupom ${cupomCode} atualizado!`);
 }
 
-/* Sincronização Awin API */
+/* Sincronização Awin API (Via Serverless Vercel / Servidor Local s/ bloqueio CORS) */
 const btnSyncAwin = document.getElementById('btnSyncAwin');
 if (btnSyncAwin) {
   btnSyncAwin.onclick = async () => {
-    showToast('Consultando API da Awin (Advertiser LG 33061)...');
-    
-    // Tenta chamar a API da Awin para as datas da campanha
-    try {
-      const advId = '33061';
-      const token = 'a09ff836-d4d5-4e7f-a336-7efd0279e892';
-      const today = new Date().toISOString().slice(0, 10);
-      const url = `https://api.awin.com/advertisers/${advId}/transactions/?startDate=${today}T00:00:00&endDate=${today}T23:59:59&timezone=America/Sao_Paulo&dateType=transaction`;
+    await ensureBackendReady();
+    showToast('⏳ Consultando API da Awin (Advertiser LG 33061 — últimos 30 dias)...');
+    const origHtml = btnSyncAwin.innerHTML;
+    btnSyncAwin.disabled = true;
 
-      const res = await fetch(url, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      
-      if (!res.ok) throw new Error('Acesso Awin restrito ou CORS.');
-      const data = await res.json();
-      
-      // Atualiza contadores de cupons
-      if (Array.isArray(data)) {
-        data.forEach(t => {
-          const v = (t.voucherCode || '').trim();
+    try {
+      let transactions = null;
+      if (window.__LOCAL_SERVER__) {
+        const r = await fetch('/api/sync-awin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({})
+        });
+        const payload = await r.json();
+        if (!r.ok || !payload.ok) {
+          throw new Error(payload.error || 'Falha ao consultar Awin API no servidor.');
+        }
+        transactions = payload.transactions || [];
+      } else {
+        const advId = '33061';
+        const token = 'a09ff836-d4d5-4e7f-a336-7efd0279e892';
+        const today = new Date().toISOString().slice(0, 10);
+        const url = `https://api.awin.com/advertisers/${advId}/transactions/?startDate=${today}T00:00:00&endDate=${today}T23:59:59&timezone=America/Sao_Paulo&dateType=transaction`;
+        const res = await fetch(url, { headers: { 'Authorization': `Bearer ${token}` } });
+        if (!res.ok) throw new Error('Acesso Awin restrito ou CORS.');
+        transactions = await res.json();
+      }
+
+      if (Array.isArray(transactions)) {
+        const freshCounts = {};
+        let withVoucher = 0;
+        transactions.forEach(t => {
+          const v = String(t.voucherCode || '').trim().toUpperCase();
           if (v) {
-            if (!couponPerformance[v]) couponPerformance[v] = { pedidos: 0, receita: 0 };
-            couponPerformance[v].pedidos += 1;
-            couponPerformance[v].receita += (t.saleAmount?.amount || 0);
+            withVoucher++;
+            if (!freshCounts[v]) freshCounts[v] = { pedidos: 0, receita: 0 };
+            freshCounts[v].pedidos += 1;
+            freshCounts[v].receita = Math.round((freshCounts[v].receita + Number(t.saleAmount?.amount || 0)) * 100) / 100;
           }
+        });
+        Object.keys(freshCounts).forEach(v => {
+          couponPerformance[v] = freshCounts[v];
         });
         LS.set('coupon_perf', couponPerformance);
         renderCouponsDashboard();
-        showToast(`Awin sincronizada: ${data.length} transações analisadas!`);
+        showToast(`✅ Awin sincronizada: ${transactions.length} transações (${withVoucher} com cupom)!`);
       }
     } catch (err) {
-      // Se CORS no navegador bloquear a chamada direta da API da Awin, instrui amigavelmente:
-      alert('Aviso Awin: O navegador bloqueou a requisição direta devido à política de CORS da Awin.\n\nVocê pode exportar o relatório de transações da Awin ou do Databricks e usar o botão "Importar CSV Databricks" para atualizar os dados instantaneamente!');
+      alert('Aviso Awin: ' + (err.message || 'Falha na consulta.') + '\n\nVocê também pode exportar o relatório de transações da Awin ou do Databricks e usar o botão "Importar CSV" para atualizar os dados instantaneamente!');
+    } finally {
+      btnSyncAwin.disabled = false;
+      btnSyncAwin.innerHTML = origHtml;
     }
   };
 }
@@ -6314,6 +6340,7 @@ async function processUploadedExcel(file) {
     renderCouponsDashboard();
 
     showToast('✅ Planilha importada com sucesso: ' + disparos.length + ' disparos carregados!');
+    await ensureBackendReady();
     if (window.__LOCAL_SERVER__) {
       showToast('⚡ Consultando preços 12x, PIX % e fotos HD da nova planilha na LG.com...');
       await syncLiveFromServer();
@@ -6574,21 +6601,70 @@ function init() {
 
 
 /* ==========================================================================
-   MODO AUTOMAÇÃO LOCAL (SERVIDOR POWERSHELL http://localhost:8765)
+   CONEXÃO COM BACKEND (VERCEL CLOUD SERVERLESS OU SERVIDOR LOCAL POWERSHELL)
    ========================================================================== */
 window.__LOCAL_SERVER__ = false;
+window.__SERVER_MODE__ = 'offline';
+window.__IS_LOCAL_HOST_OS__ = false;
 let __autoSaveTimer = null;
+let __detectServerPromise = null;
 
 async function detectLocalServer() {
-  if (location.protocol === 'file:') return;
+  const badge = document.getElementById('serverStatusBadge');
+  if (location.protocol === 'file:') {
+    if (badge) {
+      badge.textContent = '📁 Modo Arquivo Local';
+      badge.style.background = '#fef3c7';
+      badge.style.color = '#92400e';
+      badge.style.borderColor = '#fde68a';
+    }
+    return false;
+  }
   try {
     const r = await fetch('/api/ping', { cache: 'no-store' });
     if (r.ok) {
+      let data = {};
+      try { data = await r.json(); } catch (e) {}
       window.__LOCAL_SERVER__ = true;
+      window.__SERVER_MODE__ = data.mode || 'local_server';
+      window.__IS_LOCAL_HOST_OS__ = (window.__SERVER_MODE__ === 'local_server');
+
       const saveBtn = document.getElementById('btnSaveHtmlState');
-      if (saveBtn) saveBtn.querySelector('span').textContent = 'Auto-Save Ativo';
+      if (window.__IS_LOCAL_HOST_OS__) {
+        if (saveBtn) saveBtn.querySelector('span').textContent = 'Auto-Save Ativo';
+        if (badge) {
+          badge.textContent = '🖥️ Servidor Local Ativo';
+          badge.style.background = '#dcfce7';
+          badge.style.color = '#166534';
+          badge.style.borderColor = '#86efac';
+        }
+      } else {
+        if (saveBtn) saveBtn.querySelector('span').textContent = 'Baixar Backup';
+        if (badge) {
+          badge.textContent = '☁️ Vercel Online · API Ativa';
+          badge.style.background = '#eff6ff';
+          badge.style.color = '#1d4ed8';
+          badge.style.borderColor = '#93c5fd';
+        }
+      }
+      return true;
     }
   } catch (e) {}
+  if (badge) {
+    badge.textContent = '⚠️ API Offline';
+    badge.style.background = '#fee2e2';
+    badge.style.color = '#991b1b';
+    badge.style.borderColor = '#fecaca';
+  }
+  return false;
+}
+
+async function ensureBackendReady() {
+  if (window.__LOCAL_SERVER__) return true;
+  if (!__detectServerPromise) {
+    __detectServerPromise = detectLocalServer().finally(() => { __detectServerPromise = null; });
+  }
+  return __detectServerPromise;
 }
 
 function buildStatePayload() {
@@ -6607,7 +6683,7 @@ function buildStatePayload() {
 }
 
 function scheduleAutoSaveToDisk() {
-  if (!window.__LOCAL_SERVER__) return;
+  if (!window.__IS_LOCAL_HOST_OS__) return;
   clearTimeout(__autoSaveTimer);
   __autoSaveTimer = setTimeout(async () => {
     try {
@@ -6626,8 +6702,9 @@ function scheduleAutoSaveToDisk() {
 
 async function syncLiveFromServer() {
   const btn = document.getElementById('btnSyncLiveLg');
+  await ensureBackendReady();
   if (!window.__LOCAL_SERVER__) {
-    showToast('⚡ Abra pelo "Iniciar_Painel_Automatizado.bat" para atualizar em 1 segundo dentro do painel!');
+    showToast('⚡ Conecte à Vercel ou abra pelo "Iniciar_Painel_Automatizado.bat" para atualizar os preços ao vivo!');
     return;
   }
   const origHtml = btn ? btn.innerHTML : '';
@@ -6679,7 +6756,7 @@ async function syncLiveFromServer() {
       showToast('Erro ao sincronizar com LG.com.');
     }
   } catch (err) {
-    showToast('Erro de conexão com o servidor local: ' + err.message);
+    showToast('Erro ao sincronizar com a API LG.com: ' + err.message);
   } finally {
     if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
   }
