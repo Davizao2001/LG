@@ -1615,6 +1615,234 @@ window.onerror = function(msg, url, line) {
       grid-template-columns: 1fr !important;
     }
   }
+
+  /* ==========================================================================
+     VIEW 5: VITRINE DE MELHORES OFERTAS (APPLE STORE BENTO & CLIENT EXPORTS)
+     ========================================================================== */
+  .vitrine-toolbar-card {
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 20px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .vitrine-filters-row {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr;
+    gap: 10px;
+    align-items: center;
+  }
+  @media (max-width: 1180px) {
+    .vitrine-filters-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .vitrine-filters-row { grid-template-columns: 1fr; }
+  }
+  .vitrine-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+    gap: 20px;
+    padding-bottom: 84px;
+  }
+  .vitrine-card {
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.065);
+    border-radius: 22px;
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.24s var(--apple-ease), box-shadow 0.24s var(--apple-ease), border-color 0.2s ease;
+    position: relative;
+  }
+  .vitrine-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.075);
+    border-color: rgba(0, 0, 0, 0.12);
+  }
+  .vitrine-card.selected {
+    border-color: var(--apple-blue);
+    box-shadow: 0 0 0 2px var(--apple-blue), 0 12px 28px rgba(0, 113, 227, 0.14);
+  }
+  .vitrine-img-stage {
+    position: relative;
+    height: 192px;
+    background: linear-gradient(180deg, #ffffff 0%, #fbfbfd 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.045);
+  }
+  .vitrine-img-stage img {
+    max-width: 100%;
+    max-height: 156px;
+    object-fit: contain;
+    transition: transform 0.3s var(--apple-ease);
+  }
+  .vitrine-card:hover .vitrine-img-stage img {
+    transform: scale(1.03);
+  }
+  .vitrine-badges-top {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+    pointer-events: none;
+  }
+  .vitrine-badges-top > * {
+    pointer-events: auto;
+  }
+  .vitrine-discount-pill {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .tier-IMPERDIVEL { background: #a50034; color: #ffffff; box-shadow: 0 3px 10px rgba(165, 0, 52, 0.28); }
+  .tier-OTIMA { background: #0071e3; color: #ffffff; box-shadow: 0 3px 10px rgba(0, 113, 227, 0.25); }
+  .tier-BOA { background: rgba(40, 205, 65, 0.16); color: #15803d; }
+  .tier-REGULAR { background: rgba(118, 118, 128, 0.12); color: var(--text-muted); }
+
+  .vitrine-select-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-main);
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  }
+  .vitrine-card.selected .vitrine-select-check {
+    background: var(--apple-blue);
+    color: #ffffff;
+    border-color: var(--apple-blue);
+  }
+  .vitrine-badges-bottom {
+    position: absolute;
+    bottom: 8px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .vitrine-mini-tag {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    color: var(--text-main);
+  }
+  .vitrine-body {
+    padding: 16px 18px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+  .vitrine-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 38px;
+  }
+  .vitrine-price-box {
+    background: #f9f9fb;
+    border: 1px solid rgba(0, 0, 0, 0.055);
+    border-radius: 14px;
+    padding: 11px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+  .vitrine-price-final {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--text-main);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .vitrine-coupon-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: rgba(165, 0, 52, 0.07);
+    border: 1px dashed rgba(165, 0, 52, 0.32);
+    cursor: pointer;
+    transition: background 0.16s ease;
+  }
+  .vitrine-coupon-pill:hover {
+    background: rgba(165, 0, 52, 0.12);
+  }
+  .vitrine-card-actions {
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 6px;
+    padding-top: 6px;
+  }
+  .vitrine-export-dock {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(120px);
+    background: rgba(29, 29, 31, 0.92);
+    backdrop-filter: saturate(180%) blur(22px);
+    -webkit-backdrop-filter: saturate(180%) blur(22px);
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 75;
+    transition: transform 0.3s var(--apple-ease), opacity 0.25s ease;
+    opacity: 0;
+    pointer-events: none;
+    max-width: 94vw;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .vitrine-export-dock.visible {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
 </style>
 </head>
 <body>
@@ -1660,6 +1888,14 @@ window.onerror = function(msg, url, line) {
           <svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
         </span>
         <span class="apple-nav-label">Disparos WhatsApp</span>
+      </button>
+
+      <button type="button" class="header-tab-btn" data-view="viewVitrine" data-title="Vitrine de Melhores Ofertas" data-tooltip="Vitrine de Ofertas">
+        <span class="nav-icon-wrap">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        </span>
+        <span class="apple-nav-label">Vitrine de Ofertas</span>
+        <span class="tab-pill-badge" id="vitrineTabCount" style="background: rgba(165,0,52,0.12); color: #a50034;">TOP</span>
       </button>
 
       <button type="button" class="header-tab-btn" data-view="viewCashback" data-title="Ação Cashback" data-tooltip="Ação Cashback">
@@ -2109,6 +2345,117 @@ window.onerror = function(msg, url, line) {
     </div>
 
   </div>
+</div>
+
+<!-- =========================================================
+     VIEW 5: VITRINE DE MELHORES OFERTAS (SITE + MAGENTO + DATABRICKS)
+     ========================================================= -->
+<div class="view-container" id="viewVitrine">
+  <div class="dashboard-wrapper">
+
+    <div class="dash-header">
+      <div>
+        <h1>Vitrine de Melhores Ofertas</h1>
+        <p id="vitrineSubtitle">Os produtos em estoque com os melhores preços + melhores cupons ativos na LG.com/br, prontos para exportar aos clientes.</p>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="btn btn-primary" id="btnRunVitrineLive" onclick="runVitrineLiveScan(true)" title="Escaneia 100% dos produtos em estoque na LG.com/br e valida os melhores cupons direto no carrinho Magento">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          <span>⚡ Escanear Vitrine Ao Vivo (Magento)</span>
+        </button>
+        <button type="button" class="btn" id="btnRunVitrineFast" onclick="runVitrineLiveScan(false)" title="Atualização instantânea (1s) usando preços ao vivo do site LG.com + catálogo de cupons">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+          <span>Atualizar Rápido</span>
+        </button>
+        <button type="button" class="btn" onclick="exportVitrineWhatsApp()" title="Copiar lista formatada dos selecionados (ou Top 10 filtrados) pronta para WhatsApp">
+          <span>📋 Copiar WhatsApp</span>
+        </button>
+        <button type="button" class="btn" onclick="exportVitrineExcel()" title="Exportar planilha Excel (.xlsx) para enviar aos clientes ou equipe">
+          <span>📊 Exportar Excel</span>
+        </button>
+        <button type="button" class="btn" onclick="exportVitrineClientHtml()" style="background: #1d1d1f; color: #fff; border-color: transparent;" title="Gerar página HTML limpa de catálogo visual para enviar ao cliente ou salvar em PDF">
+          <span>🖼️ Catálogo Cliente</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- KPIs da Vitrine -->
+    <div class="dash-kpis">
+      <div class="kpi-card">
+        <span class="kpi-title">Produtos em Estoque</span>
+        <span class="kpi-value" id="vitKpiTotal">0</span>
+        <span class="kpi-sub" id="vitKpiSource">Base local / site LG</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-title">Com Melhor Cupom Ativo</span>
+        <span class="kpi-value" id="vitKpiWithCoupon">0</span>
+        <span class="kpi-sub" id="vitKpiMagentoFlag">Clique em Escanear para validar no Magento</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-title">Maior Desconto Total</span>
+        <span class="kpi-value" id="vitKpiMaxOff" style="color: var(--lg-red);">0%</span>
+        <span class="kpi-sub" id="vitKpiBestSku">Melhor oportunidade do dia</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-title">Selecionados p/ Export</span>
+        <span class="kpi-value" id="vitKpiSelected" style="color: var(--apple-blue);">0</span>
+        <span class="kpi-sub"><a href="#" onclick="event.preventDefault(); selectTopVitrineDeals(10);" style="color: var(--apple-blue); text-decoration: none;">Selecionar Top 10</a> &bull; <a href="#" onclick="event.preventDefault(); clearVitrineSelection();" style="color: var(--text-muted); text-decoration: none;">Limpar</a></span>
+      </div>
+    </div>
+
+    <!-- Barra de Filtros, Canal & Ordenação -->
+    <div class="vitrine-toolbar-card">
+      <div class="vitrine-filters-row">
+        <input type="text" id="vitSearchInput" placeholder="Buscar produto, SKU, modelo ou cupom..." oninput="renderVitrineView()">
+        <select id="vitBuFilter" onchange="renderVitrineView()">
+          <option value="ALL">Todas as Categorias (BUs)</option>
+          <option value="TV">📺 TV · Smart TVs</option>
+          <option value="IT">🖥️ IT · Monitores</option>
+          <option value="RAC">❄️ RAC · Ar Residencial</option>
+          <option value="REF">🧊 REF · Geladeiras</option>
+          <option value="W/M">🧺 W/M · Lavadoras</option>
+          <option value="AV">🔊 AV · Áudio & Soundbars</option>
+          <option value="Cooking">🍽️ Cooking · Cozinha</option>
+          <option value="AirCare">🍃 AirCare · Purificadores</option>
+          <option value="SAC">🏢 SAC · Ar Comercial</option>
+        </select>
+        <select id="vitChannelScope" onchange="renderVitrineView()">
+          <option value="ALL_PUBLIC">Canais: VIP + Site + Influ</option>
+          <option value="CRM_ONLY">Somente CRM / VIP (VIPLG)</option>
+          <option value="ALL_WITH_AFIL">Incluir Afiliados</option>
+        </select>
+        <select id="vitTierFilter" onchange="renderVitrineView()">
+          <option value="ALL">Todas as Oportunidades</option>
+          <option value="IMPERDIVEL">🔥 Imperdíveis (20%+ OFF)</option>
+          <option value="OTIMA">⚡ Ótimas Ofertas (14%+ OFF)</option>
+          <option value="MAGENTO_ONLY">✅ Validados no Magento</option>
+          <option value="IN_SCHEDULE">📅 No Cronograma de Disparos</option>
+          <option value="SELECTED_ONLY">☑️ Apenas Selecionados</option>
+        </select>
+        <select id="vitSortBy" onchange="renderVitrineView()">
+          <option value="BEST_PCT">Ordenar: Maior % Desconto</option>
+          <option value="BEST_SAVINGS">Ordenar: Maior Economia (R$)</option>
+          <option value="LOWEST_PRICE">Ordenar: Menor Preço PIX</option>
+          <option value="HIGHEST_PRICE">Ordenar: Maior Preço PIX</option>
+        </select>
+      </div>
+      <div id="vitActiveCouponsBar" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11.5px; color: var(--text-muted);"></div>
+    </div>
+
+    <!-- Grid de Produtos da Vitrine -->
+    <div class="vitrine-grid" id="vitrineGrid"></div>
+
+  </div>
+</div>
+
+<!-- Barra Flutuante de Exportação dos Selecionados -->
+<div class="vitrine-export-dock" id="vitrineExportDock">
+  <span id="vitDockCount" style="font-size: 13px; font-weight: 700; padding: 0 6px;">0 selecionados</span>
+  <button type="button" class="btn btn-sm btn-whatsapp" onclick="exportVitrineWhatsApp()">📋 WhatsApp</button>
+  <button type="button" class="btn btn-sm" style="background: rgba(255,255,255,0.14); color: #fff; border-color: transparent;" onclick="exportVitrineExcel()">📊 Excel (.xlsx)</button>
+  <button type="button" class="btn btn-sm" style="background: rgba(255,255,255,0.14); color: #fff; border-color: transparent;" onclick="exportVitrineClientHtml()">🖼️ Catálogo HTML</button>
+  <button type="button" class="btn btn-sm btn-primary" onclick="sendVitrineToCreateDisparo()">🚀 Criar Disparo</button>
+  <button type="button" class="btn btn-sm btn-ghost" style="color: #a1a1aa;" onclick="clearVitrineSelection()" title="Limpar seleção">✕</button>
 </div>
 
   </div><!-- /.apple-main-stage -->
@@ -5932,6 +6279,7 @@ document.getElementById('searchDisparos').oninput = (e) => {
    ========================================================================== */
 const VIEW_TITLES_MAP = {
   viewDisparos: 'Disparos WhatsApp',
+  viewVitrine: 'Vitrine de Melhores Ofertas',
   viewCashback: 'Ação Cashback',
   viewValidator: 'Validador & Radar Magento',
   viewPerformance: 'Performance & Leads'
@@ -5979,7 +6327,9 @@ function switchMainView(viewId) {
     titleEl.textContent = VIEW_TITLES_MAP[viewId];
   }
 
-  if (viewId === 'viewCashback') {
+  if (viewId === 'viewVitrine') {
+    renderVitrineView();
+  } else if (viewId === 'viewCashback') {
     renderCashbackView();
   } else if (viewId === 'viewValidator') {
     renderLiveCouponValidatorOutput();
@@ -5987,6 +6337,643 @@ function switchMainView(viewId) {
   } else if (viewId === 'viewPerformance') {
     renderCouponsDashboard();
   }
+
+  // Esconde a barra flutuante da vitrine quando sair dela
+  if (viewId !== 'viewVitrine') {
+    document.getElementById('vitrineExportDock')?.classList.remove('visible');
+  } else {
+    updateVitrineSelectionUi();
+  }
+}
+
+/* ==========================================================================
+   VIEW 5: VITRINE DE MELHORES OFERTAS (SITE LG + MAGENTO + DISPAROS + DATABRICKS)
+   ========================================================================== */
+let vitrineDealsCache = LS.get('vitrine_deals_cache', null);
+let vitrineSelectedSkus = new Set();
+let vitrineLastFilteredDeals = [];
+
+function buildVitrineFallbackDeals() {
+  const bySku = {};
+  const addOrUpdate = (sku, obj) => {
+    const k = String(sku || '').trim().toUpperCase();
+    if (!k) return;
+    bySku[k] = { ...(bySku[k] || {}), ...obj, sku: k };
+  };
+
+  // 1. Base de perfis locais & site LG já sincronizados
+  Object.entries(productProfiles || {}).forEach(([sku, prof]) => {
+    const p12 = Number(prof.precoSite || 0);
+    if (p12 <= 0) return;
+    const pixDec = prof.pixSite != null ? Number(prof.pixSite) : 0.05;
+    const cpCode = String(prof.cod_cupom || '').trim().toUpperCase();
+    const mPct = cpCode.match(/(\d+)$/);
+    const cpPct = mPct ? Number(mPct[1]) : 0;
+    addOrUpdate(sku, {
+      sku,
+      modelCode: sku.split('.')[0],
+      nome: prof.nome || sku,
+      bu: siglaToCatCode(prof.sigla),
+      sigla: prof.sigla || '',
+      categoria: siglaToCatCode(prof.sigla),
+      stockStatus: prof.stockStatus || 'IN_STOCK',
+      imageUrl: prof.imageUrl || '',
+      pageUrl: prof.pageUrl || `https://www.lg.com/br/search?search=${encodeURIComponent(sku.split('.')[0])}`,
+      precoOriginal: p12,
+      preco12x: p12,
+      pixDec,
+      pixPct: Math.round(pixDec * 1000) / 10,
+      bestCoupon: cpCode && cpPct > 0 ? {
+        code: cpCode,
+        discountPct: cpPct,
+        discountReais: Math.round(p12 * (cpPct / 100) * 100) / 100,
+        channel: /^VIPLG/i.test(cpCode) ? 'CRM / VIP' : 'Catálogo Painel',
+        magentoVerified: false,
+        verifiedMethod: 'CATALOGO_SITE'
+      } : null,
+      allActiveCoupons: []
+    });
+  });
+
+  // 2. Enriquece com última validação real-time do Magento salva (liveCouponReport)
+  if (liveCouponReport && Array.isArray(liveCouponReport.testedSkus)) {
+    liveCouponReport.testedSkus.forEach(ts => {
+      if (!ts || !ts.sku || ts.stockStatus !== 'IN_STOCK') return;
+      const p12 = Number(ts.preco12x || 0);
+      if (p12 <= 0) return;
+      const pixDec = ts.pixDec != null ? Number(ts.pixDec) : 0.05;
+      const activeList = (ts.activeCoupons || []).map(ac => ({
+        code: ac.code,
+        discountPct: Number(ac.descontoPct || 0),
+        discountReais: Number(ac.descontoReais || 0),
+        ruleName: ac.ruleName || ac.code,
+        channel: /^VIPLG/i.test(ac.code) ? 'CRM / VIP' : 'Magento Ativo',
+        magentoVerified: true,
+        verifiedMethod: 'MAGENTO_CART'
+      })).sort((a, b) => b.discountPct - a.discountPct);
+
+      let best = activeList[0] || null;
+      if (!best && ts.coveoCouponTag) {
+        const mNum = String(ts.coveoCouponTag).match(/(\d+)$/);
+        const pct = mNum ? Number(mNum[1]) : 0;
+        if (pct > 0) {
+          best = {
+            code: ts.coveoCouponTag,
+            discountPct: pct,
+            discountReais: Math.round(p12 * (pct / 100) * 100) / 100,
+            channel: 'Site TAG (Coveo)',
+            magentoVerified: false,
+            verifiedMethod: 'CATALOGO_SITE'
+          };
+        }
+      }
+
+      const existingProf = productProfiles[ts.sku] || DEFAULT_PROFILES[ts.sku] || {};
+      addOrUpdate(ts.sku, {
+        sku: ts.sku,
+        modelCode: ts.modelCode || ts.sku.split('.')[0],
+        nome: ts.nome || existingProf.nome || ts.sku,
+        bu: ts.bu || siglaToCatCode(ts.sigla),
+        sigla: ts.sigla || existingProf.sigla || '',
+        categoria: ts.categoria || ts.bu || 'LG',
+        stockStatus: 'IN_STOCK',
+        imageUrl: existingProf.imageUrl || '',
+        pageUrl: ts.pageUrl || existingProf.pageUrl || 'https://www.lg.com/br/',
+        precoOriginal: p12,
+        preco12x: p12,
+        pixDec,
+        pixPct: Math.round(pixDec * 1000) / 10,
+        bestCoupon: best || bySku[ts.sku]?.bestCoupon || null,
+        allActiveCoupons: activeList
+      });
+    });
+  }
+
+  return Object.values(bySku)
+    .filter(d => d.stockStatus === 'IN_STOCK' && d.preco12x > 0)
+    .map(d => {
+      const p12 = Number(d.preco12x);
+      const pOrig = Math.max(Number(d.precoOriginal || p12), p12);
+      const bestPct = d.bestCoupon ? Number(d.bestCoupon.discountPct || 0) : 0;
+      const precoFinalPix = Math.round(p12 * Math.max(0, 1 - bestPct / 100 - d.pixDec) * 100) / 100;
+      const economiaTotal = Math.round(Math.max(0, pOrig - precoFinalPix) * 100) / 100;
+      const descontoTotalPct = pOrig > 0 ? Math.round(((pOrig - precoFinalPix) / pOrig) * 1000) / 10 : 0;
+      let dealTier = 'REGULAR';
+      if (descontoTotalPct >= 20) dealTier = 'IMPERDIVEL';
+      else if (descontoTotalPct >= 14) dealTier = 'OTIMA';
+      else if (descontoTotalPct >= 9) dealTier = 'BOA';
+      return {
+        ...d,
+        precoOriginal: pOrig,
+        precoComCupom12x: Math.round(p12 * (1 - bestPct / 100) * 100) / 100,
+        precoFinalPix,
+        economiaTotal,
+        descontoTotalPct,
+        dealTier
+      };
+    })
+    .sort((a, b) => (b.bestCoupon ? 1 : 0) - (a.bestCoupon ? 1 : 0) || b.descontoTotalPct - a.descontoTotalPct || b.economiaTotal - a.economiaTotal);
+}
+
+function getScheduleSkuSet() {
+  const s = new Set();
+  (disparos || []).forEach(d => {
+    ['p1', 's1', 'p2', 's2'].forEach(k => {
+      if (d?.[k]?.sku) {
+        s.add(String(d[k].sku).toUpperCase());
+        s.add(String(d[k].sku).toUpperCase().split('.')[0]);
+      }
+    });
+  });
+  return s;
+}
+
+function buildVitrineTrackedUrl(deal) {
+  const base = (deal.pageUrl || `https://www.lg.com/br/search?search=${encodeURIComponent(deal.modelCode || deal.sku)}`).split('?')[0];
+  const prof = productProfiles[deal.sku] || {};
+  if (prof.link && /^https?:\/\//i.test(prof.link) && !FAKE_LINKS.includes(prof.link)) {
+    return prof.link;
+  }
+  const todayIso = getLocalISODate();
+  const [yyyy, mm, dd] = todayIso.split('-');
+  const dataStr = `${dd}${mm}${yyyy}`;
+  const sigla = (deal.sigla || String(deal.bu || 'lg').toLowerCase()).replace(/[^a-z0-9]/g, '');
+  const modelClean = String(deal.modelCode || deal.sku).toLowerCase().replace(/[^a-z0-9-]/g, '');
+  const src = encodeURIComponent(utmSettings?.source || 'wpp');
+  const med = encodeURIComponent(utmSettings?.medium || 'sfmc');
+  const cmpRaw = (utmSettings?.campaign || 'BR_{data}_{sigla}_{sku}_wpp_business')
+    .replace(/\{data\}/gi, dataStr)
+    .replace(/\{sigla\}/gi, sigla)
+    .replace(/\{sku\}/gi, modelClean);
+  return `${base}?utm_source=${src}&utm_medium=${med}&utm_campaign=${encodeURIComponent(cmpRaw)}`;
+}
+
+async function runVitrineLiveScan(verifyMagento = true) {
+  await ensureBackendReady();
+  if (!window.__LOCAL_SERVER__) {
+    showToast('⚡ Conecte à Vercel ou ao Servidor Local para escanear a vitrine ao vivo!');
+    return;
+  }
+
+  const btnLive = document.getElementById('btnRunVitrineLive');
+  const btnFast = document.getElementById('btnRunVitrineFast');
+  const origLive = btnLive ? btnLive.innerHTML : '';
+  const origFast = btnFast ? btnFast.innerHTML : '';
+  const channelScope = document.getElementById('vitChannelScope')?.value || 'ALL_PUBLIC';
+
+  if (btnLive) btnLive.disabled = true;
+  if (btnFast) btnFast.disabled = true;
+  if (verifyMagento && btnLive) btnLive.innerHTML = '<span>⏳ Validando ~190 SKUs + Cupons no Magento...</span>';
+  if (!verifyMagento && btnFast) btnFast.innerHTML = '<span>⏳ Consultando LG.com...</span>';
+
+  try {
+    const r = await fetch('/api/best-deals', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ verifyMagento, channelScope, forceRefresh: false })
+    });
+    const payload = await r.json();
+    if (!r.ok || !payload.ok) {
+      throw new Error(payload.error || 'Falha ao montar a vitrine ao vivo.');
+    }
+    vitrineDealsCache = payload;
+    LS.set('vitrine_deals_cache', payload);
+    renderVitrineView();
+    const secs = ((payload.elapsedMs || 0) / 1000).toFixed(1);
+    showToast(`✅ Vitrine atualizada em ${secs}s: ${payload.totalProductsInStock} produtos em estoque (${payload.withActiveCouponCount} com cupom)!`);
+  } catch (err) {
+    showToast('Erro na Vitrine ao vivo: ' + (err.message || err));
+  } finally {
+    if (btnLive) { btnLive.disabled = false; btnLive.innerHTML = origLive; }
+    if (btnFast) { btnFast.disabled = false; btnFast.innerHTML = origFast; }
+  }
+}
+
+function getActiveVitrineRawDeals() {
+  if (vitrineDealsCache && Array.isArray(vitrineDealsCache.deals) && vitrineDealsCache.deals.length > 0) {
+    return vitrineDealsCache.deals;
+  }
+  return buildVitrineFallbackDeals();
+}
+
+function renderVitrineView() {
+  const grid = document.getElementById('vitrineGrid');
+  if (!grid) return;
+
+  const rawDeals = getActiveVitrineRawDeals();
+  const scheduleSet = getScheduleSkuSet();
+  const q = (document.getElementById('vitSearchInput')?.value || '').trim().toLowerCase();
+  const buFilter = document.getElementById('vitBuFilter')?.value || 'ALL';
+  const tierFilter = document.getElementById('vitTierFilter')?.value || 'ALL';
+  const sortBy = document.getElementById('vitSortBy')?.value || 'BEST_PCT';
+
+  // Enriquece com Cronograma de Disparos + Performance Databricks
+  const enriched = rawDeals.map(d => {
+    const inSchedule = scheduleSet.has(String(d.sku || '').toUpperCase()) || scheduleSet.has(String(d.modelCode || '').toUpperCase());
+    const cpCode = d.bestCoupon?.code || '';
+    const perf = cpCode && couponPerformance ? couponPerformance[cpCode] : null;
+    const dbOrders = perf ? Number(perf.orders || perf.pedidos || 0) : 0;
+    const dbRev = perf ? Number(perf.revenue || perf.receita || 0) : 0;
+    return { ...d, inSchedule, dbOrders, dbRev };
+  });
+
+  // KPIs gerais
+  const totalInStock = enriched.length;
+  const withCoupon = enriched.filter(d => d.bestCoupon).length;
+  const topDeal = enriched[0] || null;
+  const tabCountEl = document.getElementById('vitrineTabCount');
+  if (tabCountEl) tabCountEl.textContent = withCoupon > 0 ? String(withCoupon) : 'TOP';
+
+  const kpiTot = document.getElementById('vitKpiTotal');
+  const kpiSrc = document.getElementById('vitKpiSource');
+  const kpiWith = document.getElementById('vitKpiWithCoupon');
+  const kpiMag = document.getElementById('vitKpiMagentoFlag');
+  const kpiMax = document.getElementById('vitKpiMaxOff');
+  const kpiBest = document.getElementById('vitKpiBestSku');
+
+  if (kpiTot) kpiTot.textContent = String(totalInStock);
+  if (kpiSrc) {
+    kpiSrc.textContent = vitrineDealsCache?.generatedAt
+      ? `Atualizado ${new Date(vitrineDealsCache.generatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`
+      : 'Prévia local · Clique em Escanear';
+  }
+  if (kpiWith) kpiWith.textContent = String(withCoupon);
+  if (kpiMag) {
+    kpiMag.textContent = vitrineDealsCache?.magentoVerified
+      ? '✅ Validados ao vivo no carrinho Magento'
+      : 'Clique em Escanear para validar no Magento';
+  }
+  if (kpiMax) kpiMax.textContent = topDeal ? `-${topDeal.descontoTotalPct}%` : '0%';
+  if (kpiBest) kpiBest.textContent = topDeal ? `${topDeal.sku} (${topDeal.bestCoupon?.code || 'PIX'})` : 'Sem dados';
+
+  // Barra de cupons ativos descobertos
+  const activeBar = document.getElementById('vitActiveCouponsBar');
+  if (activeBar) {
+    const activeSummary = vitrineDealsCache?.activeCouponsSummary || [];
+    if (activeSummary.length > 0) {
+      activeBar.innerHTML = `<strong style="color:var(--text-main);">Cupons ativos no Magento agora (${activeSummary.length}):</strong> ` +
+        activeSummary.slice(0, 12).map(c =>
+          `<button type="button" class="btn btn-sm" style="padding:2px 9px;font-size:11px;background:#f5f5f7;border-color:transparent;" onclick="document.getElementById('vitSearchInput').value='${c.code}'; renderVitrineView();">🎟️ ${c.code} (${c.discountPct}%)</button>`
+        ).join('') +
+        (activeSummary.length > 12 ? `<span>+${activeSummary.length - 12} mais</span>` : '');
+    } else {
+      activeBar.innerHTML = `<span>💡 Clique em <b>⚡ Escanear Vitrine Ao Vivo (Magento)</b> para cruzar 100% dos ~190 produtos em estoque na LG.com com os melhores cupons ativos agora.</span>`;
+    }
+  }
+
+  // Filtros
+  let filtered = enriched.filter(d => {
+    if (buFilter !== 'ALL') {
+      const buNorm = String(d.bu || '').toUpperCase();
+      if (buFilter === 'W/M' ? !['W/M', 'WM'].includes(buNorm) : buNorm !== buFilter.toUpperCase()) return false;
+    }
+    if (tierFilter === 'IMPERDIVEL' && d.descontoTotalPct < 20) return false;
+    if (tierFilter === 'OTIMA' && d.descontoTotalPct < 14) return false;
+    if (tierFilter === 'MAGENTO_ONLY' && !d.bestCoupon?.magentoVerified) return false;
+    if (tierFilter === 'IN_SCHEDULE' && !d.inSchedule) return false;
+    if (tierFilter === 'SELECTED_ONLY' && !vitrineSelectedSkus.has(d.sku)) return false;
+
+    if (q) {
+      const hay = `${d.sku} ${d.modelCode || ''} ${d.nome || ''} ${d.bu || ''} ${d.bestCoupon?.code || ''} ${(d.allActiveCoupons || []).map(x => x.code).join(' ')}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  // Ordenação
+  filtered.sort((a, b) => {
+    if (sortBy === 'BEST_SAVINGS') return b.economiaTotal - a.economiaTotal || b.descontoTotalPct - a.descontoTotalPct;
+    if (sortBy === 'LOWEST_PRICE') return a.precoFinalPix - b.precoFinalPix;
+    if (sortBy === 'HIGHEST_PRICE') return b.precoFinalPix - a.precoFinalPix;
+    return b.descontoTotalPct - a.descontoTotalPct || b.economiaTotal - a.economiaTotal;
+  });
+
+  vitrineLastFilteredDeals = filtered;
+  updateVitrineSelectionUi();
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 48px 20px; background: #fff; border-radius: 20px; border: 1px solid var(--border); color: var(--text-muted);">
+      <div style="font-size: 28px; margin-bottom: 8px;">🏷️</div>
+      <div style="font-weight: 700; color: var(--text-main); margin-bottom: 4px;">Nenhum produto encontrado com esses filtros</div>
+      <div style="font-size: 13px;">Limpe a busca ou clique em <b>⚡ Escanear Vitrine Ao Vivo (Magento)</b> para carregar toda a loja LG.</div>
+    </div>`;
+    return;
+  }
+
+  const maxCards = 90;
+  const shown = filtered.slice(0, maxCards);
+
+  grid.innerHTML = shown.map(d => {
+    const isSel = vitrineSelectedSkus.has(d.sku);
+    const tierIcon = d.dealTier === 'IMPERDIVEL' ? '🔥' : d.dealTier === 'OTIMA' ? '⚡' : '✅';
+    const imgSrc = d.imageUrl || '';
+    const cp = d.bestCoupon;
+    const altCoupons = (d.allActiveCoupons || []).slice(1, 4);
+    const trackedUrl = buildVitrineTrackedUrl(d);
+
+    return `
+      <article class="vitrine-card ${isSel ? 'selected' : ''}">
+        <div class="vitrine-img-stage">
+          <div class="vitrine-badges-top">
+            <span class="vitrine-discount-pill tier-${d.dealTier}">${tierIcon} -${d.descontoTotalPct}% TOTAL</span>
+            <button type="button" class="vitrine-select-check" onclick="toggleVitrineSelect('${d.sku.replace(/'/g, "\\'")}')">
+              <span>${isSel ? '✓ Selecionado' : '+ Selecionar'}</span>
+            </button>
+          </div>
+          ${imgSrc
+            ? `<img src="${imgSrc}" alt="${(d.nome || d.sku).replace(/"/g, '&quot;')}" loading="lazy">`
+            : `<div style="font-size: 12px; color: var(--text-subtle); text-align: center;">${d.bu || 'LG'}<br>${d.sku}</div>`
+          }
+          <div class="vitrine-badges-bottom">
+            ${cp?.magentoVerified ? `<span class="vitrine-mini-tag" style="background: rgba(40,205,65,0.16); color: #15803d; border-color: transparent;">✓ Magento Ativo</span>` : ''}
+            ${d.inSchedule ? `<span class="vitrine-mini-tag" style="background: rgba(0,113,227,0.12); color: #0071e3; border-color: transparent;">📅 No Disparo</span>` : ''}
+            ${d.dbOrders > 0 ? `<span class="vitrine-mini-tag" style="background: rgba(255,149,0,0.14); color: #9a3412; border-color: transparent;">🏆 ${d.dbOrders} pedidos (DB)</span>` : ''}
+          </div>
+        </div>
+
+        <div class="vitrine-body">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+            <span style="font-size: 11px; font-weight: 700; color: var(--apple-blue); text-transform: uppercase;">${d.bu || 'LG'}</span>
+            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-subtle);">${d.sku}</span>
+          </div>
+
+          <div class="vitrine-title" title="${(d.nome || d.sku).replace(/"/g, '&quot;')}">${d.nome || d.sku}</div>
+
+          <div class="vitrine-price-box">
+            <div style="display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--text-muted);">
+              <span style="text-decoration: line-through;">De ${formatBRL(d.precoOriginal)}</span>
+              <span>PIX ${d.pixPct}% OFF</span>
+            </div>
+            <div class="vitrine-price-final">
+              <span>${formatBRL(d.precoFinalPix)}</span>
+              <span style="font-size: 11px; font-weight: 700; color: #15803d; background: rgba(40,205,65,0.14); padding: 2px 8px; border-radius: 999px;">-${formatBRLWholeOrCents(d.economiaTotal)}</span>
+            </div>
+            <div style="font-size: 11px; color: var(--text-muted);">no PIX ${cp ? `com cupom <b>${cp.code}</b>` : 'direto no site'} &bull; 12x ${formatBRL(d.precoComCupom12x || d.preco12x)}</div>
+          </div>
+
+          ${cp ? `
+            <div class="vitrine-coupon-pill" onclick="copyText('${cp.code}'); showToast('🎟️ Cupom ${cp.code} copiado!');" title="Clique para copiar o melhor cupom">
+              <div>
+                <div style="font-family: var(--font-mono); font-size: 13px; font-weight: 800; color: #a50034;">🎟️ ${cp.code}</div>
+                <div style="font-size: 10.5px; color: var(--text-muted);">${cp.channel || 'Melhor Cupom'}</div>
+              </div>
+              <span style="font-size: 12px; font-weight: 800; color: #a50034; background: #fff; padding: 3px 9px; border-radius: 999px;">${cp.discountPct}% OFF</span>
+            </div>
+          ` : `
+            <div style="padding: 8px 12px; border-radius: 12px; background: rgba(118,118,128,0.08); font-size: 11.5px; color: var(--text-muted); text-align: center;">
+              Sem cupom extra ativo (melhor preço no PIX ${d.pixPct}%)
+            </div>
+          `}
+
+          ${altCoupons.length ? `
+            <div style="display: flex; gap: 4px; flex-wrap: wrap; align-items: center;">
+              <span style="font-size: 10.5px; color: var(--text-subtle);">Outros:</span>
+              ${altCoupons.map(ac => `<span style="font-size: 10px; font-family: var(--font-mono); font-weight: 600; padding: 2px 6px; border-radius: 6px; background: #f5f5f7; color: var(--text-muted); cursor: pointer;" onclick="copyText('${ac.code}'); showToast('Cupom ${ac.code} copiado!');">${ac.code} (${ac.discountPct}%)</span>`).join('')}
+            </div>
+          ` : ''}
+
+          <div class="vitrine-card-actions">
+            <button type="button" class="btn btn-sm btn-whatsapp" style="justify-content: center;" onclick="exportVitrineWhatsApp('${d.sku.replace(/'/g, "\\'")}')">📋 WhatsApp</button>
+            <button type="button" class="btn btn-sm" style="justify-content: center;" onclick="sendVitrineToCreateDisparo('${d.sku.replace(/'/g, "\\'")}')">🚀 Disparo</button>
+            <a href="${trackedUrl}" target="_blank" class="btn btn-sm btn-ghost" title="Abrir produto na LG.com com UTM">↗</a>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function updateVitrineSelectionUi() {
+  const count = vitrineSelectedSkus.size;
+  const kpiSel = document.getElementById('vitKpiSelected');
+  const dock = document.getElementById('vitrineExportDock');
+  const dockCount = document.getElementById('vitDockCount');
+  if (kpiSel) kpiSel.textContent = String(count);
+  if (dockCount) dockCount.textContent = `${count} ${count === 1 ? 'produto selecionado' : 'produtos selecionados'}`;
+  const isVitrineActive = document.getElementById('viewVitrine')?.classList.contains('active');
+  if (dock) dock.classList.toggle('visible', Boolean(isVitrineActive && count > 0));
+}
+
+function toggleVitrineSelect(sku) {
+  if (vitrineSelectedSkus.has(sku)) vitrineSelectedSkus.delete(sku);
+  else vitrineSelectedSkus.add(sku);
+  renderVitrineView();
+}
+
+function selectTopVitrineDeals(n = 10) {
+  vitrineSelectedSkus.clear();
+  vitrineLastFilteredDeals.slice(0, n).forEach(d => vitrineSelectedSkus.add(d.sku));
+  renderVitrineView();
+  showToast(`✅ Top ${vitrineSelectedSkus.size} melhores ofertas selecionadas para exportar!`);
+}
+
+function clearVitrineSelection() {
+  vitrineSelectedSkus.clear();
+  renderVitrineView();
+}
+
+function getVitrineDealsForExport(singleSku = null) {
+  const all = getActiveVitrineRawDeals();
+  if (singleSku) {
+    const found = all.find(d => d.sku === singleSku);
+    return found ? [found] : [];
+  }
+  if (vitrineSelectedSkus.size > 0) {
+    return vitrineLastFilteredDeals.filter(d => vitrineSelectedSkus.has(d.sku));
+  }
+  return vitrineLastFilteredDeals.slice(0, 10);
+}
+
+function exportVitrineWhatsApp(singleSku = null) {
+  const items = getVitrineDealsForExport(singleSku);
+  if (!items.length) {
+    showToast('Nenhuma oferta disponível para copiar.');
+    return;
+  }
+  const lines = [];
+  if (items.length > 1) {
+    lines.push('🔥 *SELEÇÃO DE MELHORES OFERTAS LG — LOJA OFICIAL* 🔥');
+    lines.push('_Preços validados com os melhores cupons ativos + desconto no PIX:_');
+    lines.push('');
+  }
+  items.forEach((d, idx) => {
+    const url = buildVitrineTrackedUrl(d);
+    const prefix = items.length > 1 ? `*${idx + 1}. ${d.nome}*` : `🔥 *${d.nome}*`;
+    lines.push(prefix);
+    if (d.precoOriginal > d.precoFinalPix) {
+      lines.push(`💸 De ~${formatBRL(d.precoOriginal)}~ por *${formatBRL(d.precoFinalPix)} no PIX* (-${d.descontoTotalPct}% OFF)`);
+    } else {
+      lines.push(`💸 *${formatBRL(d.precoFinalPix)} no PIX*`);
+    }
+    if (d.bestCoupon) {
+      lines.push(`🎟️ Use o cupom: *${d.bestCoupon.code}* (${d.bestCoupon.discountPct}% OFF + ${d.pixPct}% PIX)`);
+    }
+    lines.push(`🛒 Compre oficial: ${url}`);
+    lines.push('');
+  });
+  copyText(lines.join('\n').trim());
+  showToast(`📋 ${items.length === 1 ? 'Oferta copiada' : `Lista com ${items.length} ofertas copiada`} pronta para o WhatsApp!`);
+}
+
+function exportVitrineExcel() {
+  const items = getVitrineDealsForExport();
+  if (!items.length) {
+    showToast('Nenhuma oferta para exportar.');
+    return;
+  }
+  if (typeof XLSX === 'undefined') {
+    showToast('⚠️ Biblioteca Excel (SheetJS) não carregada.');
+    return;
+  }
+  const rows = items.map(d => ({
+    'SKU': d.sku,
+    'Produto': d.nome,
+    'Categoria (BU)': d.bu,
+    'Preço Original (R$)': d.precoOriginal,
+    'Preço 12x Site (R$)': d.preco12x,
+    'Melhor Cupom Ativo': d.bestCoupon ? d.bestCoupon.code : '',
+    'Desconto Cupom (%)': d.bestCoupon ? d.bestCoupon.discountPct : 0,
+    'Canal Cupom': d.bestCoupon ? (d.bestCoupon.channel || '') : '',
+    'Validado Magento': d.bestCoupon?.magentoVerified ? 'SIM' : 'NÃO',
+    'Desconto PIX (%)': d.pixPct,
+    'Preço Final PIX (R$)': d.precoFinalPix,
+    'Economia Total (R$)': d.economiaTotal,
+    'Desconto Total (%)': d.descontoTotalPct,
+    'Link Oficial (com UTM)': buildVitrineTrackedUrl(d)
+  }));
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Melhores Ofertas LG');
+  const today = getLocalISODate();
+  XLSX.writeFile(wb, `Vitrine_Melhores_Ofertas_LG_${today}.xlsx`);
+  showToast(`📊 Planilha Excel exportada com ${items.length} ofertas!`);
+}
+
+function exportVitrineClientHtml() {
+  const items = getVitrineDealsForExport();
+  if (!items.length) {
+    showToast('Nenhuma oferta para exportar.');
+    return;
+  }
+  const todayBr = formatDateBR(getLocalISODate());
+  const cardsHtml = items.map(d => {
+    const url = buildVitrineTrackedUrl(d);
+    const cp = d.bestCoupon;
+    return `
+      <div class="card">
+        <div class="img-box">
+          <span class="badge">-${d.descontoTotalPct}% OFF</span>
+          ${d.imageUrl ? `<img src="${d.imageUrl}" alt="${(d.nome || d.sku).replace(/"/g, '&quot;')}">` : `<div class="no-img">${d.sku}</div>`}
+        </div>
+        <div class="body">
+          <div class="cat">${d.bu || 'LG Oficial'} &bull; ${d.sku}</div>
+          <h3>${(d.nome || d.sku).replace(/</g, '&lt;')}</h3>
+          <div class="price-box">
+            <div class="old">De ${formatBRL(d.precoOriginal)}</div>
+            <div class="final">${formatBRL(d.precoFinalPix)} <span>no PIX</span></div>
+            <div class="save">Economia de ${formatBRLWholeOrCents(d.economiaTotal)}</div>
+          </div>
+          ${cp ? `<button class="coupon" onclick="navigator.clipboard?.writeText('${cp.code}'); this.textContent='✓ Cupom ${cp.code} copiado!';">🎟️ Cupom: <b>${cp.code}</b> (${cp.discountPct}% OFF) — Clique p/ copiar</button>` : ''}
+          <a class="cta" href="${url}" target="_blank">Ver Oferta na Loja Oficial LG ↗</a>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const docHtml = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Vitrine de Melhores Ofertas LG — ${todayBr}</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;background:#f5f5f7;color:#1d1d1f;padding:32px 20px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto}
+  header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:28px;padding-bottom:18px;border-bottom:1px solid rgba(0,0,0,0.08)}
+  h1{font-size:28px;font-weight:800;letter-spacing:-0.03em}
+  .sub{font-size:14px;color:#6e6e73;margin-top:4px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:20px}
+  .card{background:#fff;border-radius:22px;overflow:hidden;border:1px solid rgba(0,0,0,0.06);box-shadow:0 4px 20px rgba(0,0,0,0.04);display:flex;flex-direction:column}
+  .img-box{position:relative;height:190px;display:flex;align-items:center;justify-content:center;padding:16px;background:#fff;border-bottom:1px solid rgba(0,0,0,0.05)}
+  .img-box img{max-width:100%;max-height:155px;object-fit:contain}
+  .badge{position:absolute;top:12px;left:12px;background:#a50034;color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px}
+  .body{padding:18px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .cat{font-size:11px;font-weight:700;color:#0071e3;text-transform:uppercase}
+  h3{font-size:14.5px;line-height:1.35;min-height:40px}
+  .price-box{background:#f9f9fb;border-radius:14px;padding:12px}
+  .old{font-size:12px;color:#86868b;text-decoration:line-through}
+  .final{font-size:23px;font-weight:800;letter-spacing:-0.02em;margin-top:2px}
+  .final span{font-size:12px;font-weight:600;color:#6e6e73}
+  .save{font-size:11.5px;font-weight:700;color:#15803d;margin-top:3px}
+  .coupon{border:1px dashed rgba(165,0,52,0.35);background:rgba(165,0,52,0.07);color:#a50034;padding:9px 12px;border-radius:11px;font-size:12px;font-weight:600;cursor:pointer;text-align:center}
+  .cta{margin-top:auto;display:block;text-align:center;background:#0071e3;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:11px;border-radius:980px}
+  .cta:hover{background:#0077ed}
+  @media print{body{background:#fff;padding:10px}.cta,.coupon{border:1px solid #ccc}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Melhores Ofertas LG Oficial</h1>
+      <div class="sub">Seleção exclusiva atualizada em ${todayBr} &bull; ${items.length} produto(s) com melhores cupons ativos</div>
+    </div>
+  </header>
+  <div class="grid">${cardsHtml}</div>
+</div>
+</body>
+</html>`;
+
+  const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Catalogo_Ofertas_LG_${getLocalISODate()}.html`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  showToast(`🖼️ Catálogo visual HTML exportado com ${items.length} ofertas!`);
+}
+
+function sendVitrineToCreateDisparo(singleSku = null) {
+  const items = getVitrineDealsForExport(singleSku).slice(0, 2);
+  if (!items.length) {
+    showToast('Selecione 1 ou 2 produtos na Vitrine primeiro.');
+    return;
+  }
+
+  // Garante que os perfis estejam salvos com foto HD, nome e cupom vencedor
+  items.forEach(d => {
+    if (!productProfiles[d.sku]) productProfiles[d.sku] = {};
+    productProfiles[d.sku].nome = d.nome || productProfiles[d.sku].nome || d.sku;
+    productProfiles[d.sku].precoSite = d.preco12x;
+    productProfiles[d.sku].pixSite = d.pixDec;
+    productProfiles[d.sku].stockStatus = 'IN_STOCK';
+    if (d.imageUrl) productProfiles[d.sku].imageUrl = d.imageUrl;
+    if (d.pageUrl) productProfiles[d.sku].pageUrl = d.pageUrl;
+    if (d.sigla) productProfiles[d.sku].sigla = d.sigla;
+    if (d.bestCoupon?.code) productProfiles[d.sku].cod_cupom = d.bestCoupon.code;
+  });
+  LS.set('profiles', productProfiles);
+
+  switchMainView('viewDisparos');
+  openCreateDisparoModal(false);
+
+  const fillSlot = (pr, d) => {
+    if (!d) return;
+    document.getElementById(`new${pr}Sku`).value = d.sku;
+    document.getElementById(`new${pr}Cat`).value = siglaToCatCode(d.sigla || d.bu);
+    document.getElementById(`new${pr}Nome`).value = d.nome || '';
+    document.getElementById(`new${pr}Preco`).value = Number(d.preco12x || 0).toFixed(2);
+    document.getElementById(`new${pr}Pix`).value = String(d.pixPct ?? 5);
+    document.getElementById(`new${pr}CupomPct`).value = String(d.bestCoupon?.discountPct ?? 10);
+    document.getElementById(`new${pr}CupomCode`).value = d.bestCoupon?.code || 'VIPLG10';
+    updateCreateModalPricePreview(pr);
+  };
+  fillSlot('P1', items[0]);
+  if (items[1]) fillSlot('P2', items[1]);
+  showToast(`🚀 ${items.length} oferta(s) da Vitrine carregada(s) no Criador de Disparo!`);
 }
 
 // Clique em qualquer aba do menu lateral: troca a visão e expande o menu se estiver recolhido
