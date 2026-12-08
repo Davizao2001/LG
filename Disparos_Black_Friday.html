@@ -2258,84 +2258,128 @@ window.onerror = function(msg, url, line) {
     <div class="dash-header">
       <div>
         <h1>Performance dos Cupons, Leads & Databricks</h1>
-        <p>Acompanhamento de conversão, cupons dos disparos, queries SQL do Databricks e importação de relatórios.</p>
+        <p id="perfSyncSubtitle">Desempenho real por cupom (Databricks + CRM + Awin), ranking de receita, ticket médio e participação por canal.</p>
       </div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <button class="btn" id="btnValidateLiveLgCoupons" onclick="switchMainView('viewValidator'); document.getElementById('liveCouponsInput')?.focus();" style="background: #a50034; color: #ffffff; border-color: #a50034; font-weight: 700; box-shadow: 0 2px 8px rgba(165,0,52,0.25);" title="Abrir a aba Validador & Radar Magento Ao Vivo">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-          <span>⚡ Abrir Validador Ao Vivo</span>
+        <button type="button" class="btn btn-primary" id="btnSyncDatabricksApi" onclick="syncDatabricksPerformanceFromApi()" title="Executar query SQL direto no Databricks via API Serverless e atualizar o desempenho de cada cupom">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          <span>⚡ Sincronizar Databricks</span>
         </button>
-        <button class="btn" id="btnValidateAllCoupons" onclick="validateAllCoupons()" style="background: #dcfce7; color: #166534; border-color: #86efac; font-weight: 700;" title="Marcar todos os cupons VIPLG ativos como validados no CRM">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
-          <span>Validar Todos (CRM)</span>
-        </button>
-        <button class="btn btn-primary" id="btnOpenPasteModal" title="Lançar ou atualizar vendas e pedidos de cada cupom">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-          <span>Atualizar Vendas dos Cupons</span>
-        </button>
-        <button class="btn" id="btnSyncAwin" title="Consultar transações na API da Awin">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-          <span>Sincronizar Awin</span>
-        </button>
-        <button class="btn" id="btnCopySqlDatabricks" title="Copiar query SQL para rodar no Databricks">
-          <svg class="icon" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-          <span>Query Databricks</span>
-        </button>
-        <label class="btn" title="Subir CSV de pedidos do Databricks / OBS">
+        <label class="btn" title="Subir CSV ou Excel (.csv, .xlsx) exportado do Databricks / OBS">
           <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
-          <span>Importar CSV</span>
-          <input type="file" id="csvDatabricks" accept=".csv" hidden>
+          <span>Importar CSV / Excel</span>
+          <input type="file" id="csvDatabricks" accept=".csv,.xlsx,.xls" hidden>
         </label>
-        <a href="https://latamportal.lge.com/encurtador" target="_blank" class="btn btn-ghost" title="Conferir total de cliques recebidos nos links encurtados">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
-          <span>Cliques no Encurtador LG ↗</span>
-        </a>
+        <button class="btn" id="btnCopySqlDatabricks" title="Copiar query SQL pronta para rodar no Databricks">
+          <svg class="icon" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <span>Query SQL Databricks</span>
+        </button>
+        <button class="btn" id="btnOpenPasteModal" title="Colar tabela direto do Databricks ou editar vendas manualmente">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          <span>Colar / Editar Vendas</span>
+        </button>
+        <button type="button" class="btn" onclick="exportPerformanceExcel()" title="Exportar relatório completo de desempenho por cupom em Excel (.xlsx)">
+          <span>📊 Exportar Excel</span>
+        </button>
+        <button class="btn btn-ghost" id="btnSyncAwin" title="Consultar transações na API da Awin">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>Awin</span>
+        </button>
+        <button class="btn btn-ghost" id="btnValidateAllCoupons" onclick="validateAllCoupons()" title="Marcar todos os cupons VIPLG ativos como validados no CRM">
+          <span>✓ Validar CRM</span>
+        </button>
+        <button class="btn btn-ghost" id="btnValidateLiveLgCoupons" onclick="switchMainView('viewValidator'); document.getElementById('liveCouponsInput')?.focus();" title="Abrir a aba Validador & Radar Magento Ao Vivo">
+          <span>⚡ Validador Magento</span>
+        </button>
       </div>
     </div>
 
     <!-- KPIs -->
     <div class="dash-kpis">
       <div class="kpi-card">
-        <span class="kpi-title">Cupons em Circulação</span>
-        <span class="kpi-value" id="kpiTotalCupons">0</span>
-        <span class="kpi-sub">Campanha Black Friday</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-title">Total de Vendas Rastreadas</span>
+        <span class="kpi-title">Receita Total Rastreada</span>
         <span class="kpi-value" id="kpiTotalVendas">R$ 0,00</span>
         <span class="kpi-sub" id="kpiQtdPedidos">0 pedidos concluídos</span>
       </div>
       <div class="kpi-card">
-        <span class="kpi-title">Cupom Mais Usado</span>
-        <span class="kpi-value" id="kpiTopCupom" style="font-size: 20px;">--</span>
-        <span class="kpi-sub" id="kpiTopCupomVendas">0 pedidos</span>
+        <span class="kpi-title">Ticket Médio Geral</span>
+        <span class="kpi-value" id="kpiTicketMedio">R$ 0,00</span>
+        <span class="kpi-sub" id="kpiTicketSub">Média por pedido fechado</span>
       </div>
       <div class="kpi-card">
-        <span class="kpi-title">Desconto Médio Ofertado</span>
-        <span class="kpi-value" id="kpiTicketMedio">0%</span>
-        <span class="kpi-sub">Média dos disparos</span>
+        <span class="kpi-title">Cupom Campeão (Receita)</span>
+        <span class="kpi-value" id="kpiTopCupom" style="font-size: 22px; color: var(--lg-red);">--</span>
+        <span class="kpi-sub" id="kpiTopCupomVendas">Aguardando dados do Databricks</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-title">Cupons Ativos / Validados</span>
+        <span class="kpi-value" id="kpiTotalCupons">0</span>
+        <span class="kpi-sub" id="kpiCouponsWithSalesSub">0 cupons com vendas registradas</span>
       </div>
     </div>
 
-    <!-- Tabela de Cupons -->
+    <!-- Painel Visual Apple Analytics: Ranking de Cupons & Breakdown por Canal -->
+    <div style="display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px;" id="perfAnalyticsGrid">
+      <div class="table-card" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 14px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+          <div>
+            <h2 style="font-size: 16px; font-weight: 700;">🏆 Ranking de Desempenho por Cupom</h2>
+            <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Participação na receita total, pedidos e ticket médio (base Databricks)</p>
+          </div>
+          <span class="badge-cat" id="perfChartBadge">Top 8</span>
+        </div>
+        <div id="perfTopCouponsChart" style="display: flex; flex-direction: column; gap: 11px;"></div>
+      </div>
+
+      <div class="table-card" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 14px;">
+        <div>
+          <h2 style="font-size: 16px; font-weight: 700;">📊 Receita por Canal de Cupom</h2>
+          <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">CRM / VIP, Site TAG, Influ & Live, Afiliados e UTM WhatsApp</p>
+        </div>
+        <div id="perfChannelBreakdown" style="display: flex; flex-direction: column; gap: 10px;"></div>
+      </div>
+    </div>
+
+    <!-- Tabela Completa de Desempenho por Cupom -->
     <div class="table-card">
-      <div class="table-toolbar">
-        <h2>Detalhamento por Cupom</h2>
-        <span style="font-size: 13px; color: var(--text-muted);" id="tableCount">0 cupons catalogados</span>
+      <div class="table-toolbar" style="gap: 10px;">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <h2>Detalhamento por Cupom</h2>
+          <span style="font-size: 12.5px; color: var(--text-muted);" id="tableCount">0 cupons catalogados</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <input type="text" id="perfSearchInput" placeholder="Buscar cupom ou SKU..." oninput="renderCouponsDashboard()" style="width: 190px; padding: 6px 11px; font-size: 12.5px; border-radius: 10px; border: 1px solid rgba(0,0,0,0.13);">
+          <select id="perfChannelFilter" onchange="renderCouponsDashboard()" style="width: auto; padding: 6px 10px; font-size: 12px;">
+            <option value="ALL">Todos os Canais</option>
+            <option value="WITH_SALES">💰 Apenas com Vendas (&gt; 0)</option>
+            <option value="CRM / VIP">CRM / VIP (VIPLG)</option>
+            <option value="Site TAG">Site TAG (CUPOMLG)</option>
+            <option value="Influ & Live">Influ & Live (LGLOVERS)</option>
+            <option value="Double Date">Double Date (LGBESTDAY)</option>
+            <option value="Afiliados">Afiliados</option>
+            <option value="Link WhatsApp (UTM)">Link WhatsApp (UTM)</option>
+          </select>
+          <select id="perfSortSelect" onchange="renderCouponsDashboard()" style="width: auto; padding: 6px 10px; font-size: 12px;">
+            <option value="RECEITA_DESC">Ordenar: Maior Receita</option>
+            <option value="PEDIDOS_DESC">Ordenar: Mais Pedidos</option>
+            <option value="TICKET_DESC">Ordenar: Maior Ticket Médio</option>
+            <option value="CODE_ASC">Ordenar: Código (A-Z)</option>
+          </select>
+        </div>
       </div>
       <div style="overflow-x: auto;">
         <table class="cupons-table">
           <thead>
             <tr>
-              <th>Cupom CRM</th>
+              <th>Cupom</th>
+              <th>Canal</th>
               <th>Status CRM</th>
-              <th>Desconto</th>
-              <th>PIX</th>
-              <th>SKU Vinculado</th>
-              <th>Data do Disparo</th>
-              <th>Obs. / Regra CRM</th>
               <th>Pedidos</th>
-              <th>Receita</th>
+              <th>Receita (R$)</th>
+              <th>Ticket Médio</th>
+              <th>Share %</th>
+              <th>Último Pedido</th>
+              <th>Obs. / Regra CRM</th>
               <th>Ações</th>
             </tr>
           </thead>
@@ -2754,6 +2798,50 @@ window.onerror = function(msg, url, line) {
     <div class="modal-foot">
       <button type="button" class="btn" onclick="closeCreateDisparoModal()">Cancelar</button>
       <button type="button" class="btn btn-primary" onclick="saveNewDisparoFromModal()">Criar Disparo no Cronograma</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Conexão Direta Databricks SQL API -->
+<div class="modal-overlay" id="databricksConnectModal">
+  <div class="modal-window" style="width: min(620px, 94vw);">
+    <div class="modal-head">
+      <div>
+        <h2>Conectar Databricks SQL (Automático)</h2>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Puxa o desempenho de cada cupom direto da tabela Gold no Databricks.</p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('databricksConnectModal').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background: rgba(0, 113, 227, 0.06); border: 1px solid rgba(0, 113, 227, 0.16); border-radius: 12px; padding: 12px 14px; font-size: 12.5px; color: var(--text-main); line-height: 1.5;">
+        <b>Dica de Segurança:</b> Para sincronizar em 1 clique sem digitar nada, cadastre na Vercel (<i>Settings → Environment Variables</i>): <code>DATABRICKS_HOST</code>, <code>DATABRICKS_WAREHOUSE_ID</code> e <code>DATABRICKS_TOKEN</code>. Ou informe abaixo apenas para esta sessão:
+      </div>
+      <div class="field-group">
+        <label>Databricks Workspace Host</label>
+        <input type="text" id="dbHostInput" placeholder="Ex: adb-1234567890123456.12.azuredatabricks.net">
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="field-group">
+          <label>SQL Warehouse ID</label>
+          <input type="text" id="dbWarehouseInput" placeholder="Ex: 1a2b3c4d5e6f7890">
+        </div>
+        <div class="field-group">
+          <label>Data Inicial da Consulta</label>
+          <input type="date" id="dbStartDateInput" value="2026-11-01">
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Personal Access Token (PAT — nunca salvo no servidor)</label>
+        <input type="password" id="dbTokenInput" placeholder="dapi...">
+      </div>
+      <div class="field-group">
+        <label>Tabela Gold no Databricks</label>
+        <input type="text" id="dbTableInput" value="digital_marketing.gold.gold_magento_custom_orders" style="font-family: var(--font-mono); font-size: 12px;">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" onclick="document.getElementById('databricksConnectModal').classList.remove('open')">Cancelar</button>
+      <button type="button" class="btn btn-primary" onclick="submitDatabricksModalSync()">⚡ Sincronizar Agora</button>
     </div>
   </div>
 </div>
@@ -7056,9 +7144,42 @@ document.querySelectorAll('.header-tab-btn').forEach(btn => {
 /* ==========================================================================
    VIEW 2: DASHBOARD DE PERFORMANCE DE CUPONS & LEADS
    ========================================================================== */
+function classifyCouponChannelUi(code) {
+  const c = String(code || '').toUpperCase().trim();
+  if (!c || c === 'SEM_CUPOM_LINK_WPP') return 'Link WhatsApp (UTM)';
+  if (/^(VIPLG|LGVIP|LGBF)/.test(c)) return 'CRM / VIP';
+  if (/^CUPOMLG/.test(c)) return 'Site TAG';
+  if (/^(LGLOVERS|OFERTASDALIVE|LIVE)/.test(c)) return 'Influ & Live';
+  if (/^LGBESTDAY/.test(c)) return 'Double Date';
+  if (/^(MELIUZ|CUPONOMIA|PELANDO|PROMOBIT|CUPOMVALIDO|LGCUPONATION|LGRADARCUPOM|BEST\d|VRL\d)/.test(c)) return 'Afiliados';
+  return 'Outros Cupons';
+}
+
 function getAllCouponsList() {
   const map = {};
-  disparos.forEach((d, idx) => {
+  const ensureEntry = (cupomCode, pctFallback = 0, pixFallback = 0.05) => {
+    const code = String(cupomCode || '').trim().toUpperCase();
+    if (!code) return null;
+    if (!map[code]) {
+      const perf = couponPerformance[code] || {};
+      const mNum = code.match(/(\d+)$/);
+      const pctGuess = pctFallback > 0 ? pctFallback : (mNum ? Number(mNum[1]) / 100 : 0);
+      map[code] = {
+        cupom: code,
+        canal: perf.canal || classifyCouponChannelUi(code),
+        pct: pctGuess,
+        pix: pixFallback,
+        skus: new Set(),
+        datas: [],
+        pedidos: Number(perf.pedidos || 0),
+        receita: Number(perf.receita || 0),
+        ultimoPedido: perf.ultimoPedido || ''
+      };
+    }
+    return map[code];
+  };
+
+  disparos.forEach((d) => {
     ['p1', 's1', 'p2', 's2'].forEach(slot => {
       const prod = d[slot];
       if (!prod || !prod.sku) return;
@@ -7066,40 +7187,33 @@ function getAllCouponsList() {
       const profile = productProfiles[sku] || {};
       const calcCode = `VIPLG${Math.round((prod.cupom || 0) * 100)}`;
       const cupomCode = (profile.cod_cupom && !/^VIPLG\d+$/i.test(profile.cod_cupom)) ? profile.cod_cupom : calcCode;
-      
-      if (!map[cupomCode]) {
-        map[cupomCode] = {
-          cupom: cupomCode,
-          pct: prod.cupom,
-          pix: prod.pix,
-          skus: new Set(),
-          datas: [],
-          pedidos: couponPerformance[cupomCode]?.pedidos || 0,
-          receita: couponPerformance[cupomCode]?.receita || 0
-        };
+      const entry = ensureEntry(cupomCode, prod.cupom, prod.pix);
+      if (entry) {
+        entry.skus.add(sku);
+        entry.datas.push(`${formatDateBR(d.de)} (${d.duracao})`);
       }
-      map[cupomCode].skus.add(sku);
-      map[cupomCode].datas.push(`${formatDateBR(d.de)} (${d.duracao})`);
     });
   });
+
   (cashbackOffers || []).forEach(offer => {
     if (!offer || !offer.sku) return;
     const cupomCode = `VIPLG${Math.round((offer.cupom || 0) * 100)}`;
-    if (!map[cupomCode]) {
-      map[cupomCode] = {
-        cupom: cupomCode,
-        pct: offer.cupom,
-        pix: offer.pix,
-        skus: new Set(),
-        datas: [],
-        pedidos: couponPerformance[cupomCode]?.pedidos || 0,
-        receita: couponPerformance[cupomCode]?.receita || 0
-      };
+    const entry = ensureEntry(cupomCode, offer.cupom, offer.pix);
+    if (entry) {
+      entry.skus.add(offer.sku);
+      entry.datas.push('Cashback (' + formatPercent(offer.cashback) + ')');
     }
-    map[cupomCode].skus.add(offer.sku);
-    map[cupomCode].datas.push('Cashback (' + formatPercent(offer.cashback) + ')');
   });
-  return Object.values(map);
+
+  // Inclui TODOS os cupons vindos do Databricks / Awin / lançamentos manuais
+  Object.keys(couponPerformance || {}).forEach(code => {
+    ensureEntry(code, 0, 0.05);
+  });
+
+  return Object.values(map).map(c => ({
+    ...c,
+    ticketMedio: c.pedidos > 0 ? (c.receita / c.pedidos) : 0
+  }));
 }
 
 function getCouponStatus(code) {
@@ -7228,68 +7342,185 @@ async function saveStateToHtmlFile() {
 
 function renderCouponsDashboard() {
   const coupons = getAllCouponsList();
-  
+
   let totalReceita = 0;
   let totalPedidos = 0;
   let topCupom = null;
-  let maxPedidos = -1;
+  let maxReceita = -1;
   let validadosCount = 0;
+  let withSalesCount = 0;
 
   coupons.forEach(c => {
     totalReceita += c.receita;
     totalPedidos += c.pedidos;
+    if (c.pedidos > 0 || c.receita > 0) withSalesCount++;
     if (getCouponStatus(c.cupom) === 'validado') validadosCount++;
-    if (c.pedidos > maxPedidos) {
-      maxPedidos = c.pedidos;
-      topCupom = c.cupom;
+    if (c.receita > maxReceita && (c.receita > 0 || c.pedidos > 0)) {
+      maxReceita = c.receita;
+      topCupom = c;
     }
   });
 
-  document.getElementById('kpiTotalCupons').textContent = `${validadosCount}/${coupons.length}`;
+  const ticketMedioGeral = totalPedidos > 0 ? (totalReceita / totalPedidos) : 0;
+
   document.getElementById('kpiTotalVendas').textContent = formatBRL(totalReceita);
-  document.getElementById('kpiQtdPedidos').textContent = `${totalPedidos} pedidos fechados`;
-  document.getElementById('kpiTopCupom').textContent = topCupom || '--';
-  document.getElementById('kpiTopCupomVendas').textContent = maxPedidos > 0 ? `${maxPedidos} vendas geradas` : 'Aguardando dados';
-  document.getElementById('kpiTicketMedio').textContent = `${coupons.length ? Math.round((validadosCount / coupons.length) * 100) : 0}% OK`;
-  document.getElementById('tableCount').textContent = `${coupons.length} cupons (${validadosCount} validados no CRM)`;
+  document.getElementById('kpiQtdPedidos').textContent = `${totalPedidos} pedido(s) fechado(s)`;
+  document.getElementById('kpiTicketMedio').textContent = formatBRL(ticketMedioGeral);
+  const kpiTicketSub = document.getElementById('kpiTicketSub');
+  if (kpiTicketSub) kpiTicketSub.textContent = totalPedidos > 0 ? `Baseado em ${totalPedidos} pedidos` : 'Importe ou sincronize o Databricks';
+  document.getElementById('kpiTopCupom').textContent = topCupom ? topCupom.cupom : '--';
+  document.getElementById('kpiTopCupomVendas').textContent = topCupom
+    ? `${formatBRL(topCupom.receita)} · ${topCupom.pedidos} pedidos`
+    : 'Aguardando dados do Databricks';
+  document.getElementById('kpiTotalCupons').textContent = `${validadosCount}/${coupons.length}`;
+  const kpiSalesSub = document.getElementById('kpiCouponsWithSalesSub');
+  if (kpiSalesSub) kpiSalesSub.textContent = `${withSalesCount} cupons com vendas registradas`;
+
+  // 1. Gráfico Apple Analytics: Top 8 Cupons por Receita
+  const chartEl = document.getElementById('perfTopCouponsChart');
+  if (chartEl) {
+    const ranked = [...coupons]
+      .filter(c => c.receita > 0 || c.pedidos > 0)
+      .sort((a, b) => b.receita - a.receita || b.pedidos - a.pedidos)
+      .slice(0, 8);
+
+    if (!ranked.length) {
+      chartEl.innerHTML = `<div style="padding: 26px 16px; text-align: center; background: #f9f9fb; border-radius: 14px; color: var(--text-muted); font-size: 13px;">
+        Nenhum dado de receita carregado ainda.<br>
+        Clique em <b>⚡ Sincronizar Databricks</b>, <b>Importar CSV / Excel</b> ou <b>Colar Vendas</b> para gerar o ranking de desempenho automaticamente.
+      </div>`;
+    } else {
+      const maxVal = Math.max(...ranked.map(x => x.receita || x.pedidos), 1);
+      chartEl.innerHTML = ranked.map((c, idx) => {
+        const sharePct = totalReceita > 0 ? ((c.receita / totalReceita) * 100) : 0;
+        const barW = Math.max(4, Math.round(((c.receita || c.pedidos) / maxVal) * 100));
+        const barColor = idx === 0 ? 'var(--lg-red)' : idx === 1 ? 'var(--apple-blue)' : '#34c759';
+        return `
+          <div style="display: flex; flex-direction: column; gap: 5px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px;">
+              <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
+                <span style="font-weight: 800; color: var(--text-subtle); width: 18px;">#${idx + 1}</span>
+                <span class="badge-coupon" style="font-size: 12px;">${c.cupom}</span>
+                <span style="font-size: 11px; color: var(--text-muted);">${c.canal}</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; white-space: nowrap;">
+                <span style="font-size: 11.5px; color: var(--text-muted);">${c.pedidos} ped. &bull; TM ${formatBRLWholeOrCents(c.ticketMedio)}</span>
+                <strong style="color: var(--text-main);">${formatBRL(c.receita)}</strong>
+                <span style="font-size: 11px; font-weight: 700; color: var(--apple-blue); min-width: 38px; text-align: right;">${sharePct.toFixed(1)}%</span>
+              </div>
+            </div>
+            <div style="height: 8px; border-radius: 999px; background: rgba(118,118,128,0.12); overflow: hidden;">
+              <div style="height: 100%; width: ${barW}%; background: ${barColor}; border-radius: 999px; transition: width 0.4s var(--apple-ease);"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  // 2. Breakdown por Canal de Cupom
+  const chanEl = document.getElementById('perfChannelBreakdown');
+  if (chanEl) {
+    const byChannel = {};
+    coupons.forEach(c => {
+      if (!byChannel[c.canal]) byChannel[c.canal] = { canal: c.canal, pedidos: 0, receita: 0, cupons: 0 };
+      byChannel[c.canal].pedidos += c.pedidos;
+      byChannel[c.canal].receita += c.receita;
+      byChannel[c.canal].cupons += 1;
+    });
+    const chanList = Object.values(byChannel).sort((a, b) => b.receita - a.receita || b.pedidos - a.pedidos);
+    chanEl.innerHTML = chanList.map(ch => {
+      const pct = totalReceita > 0 ? ((ch.receita / totalReceita) * 100) : 0;
+      return `
+        <div style="padding: 10px 12px; border-radius: 13px; background: #f9f9fb; border: 1px solid rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 4px; font-variant-numeric: tabular-nums;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <strong style="font-size: 12.5px; color: var(--text-main);">${ch.canal}</strong>
+            <strong style="font-size: 13px; color: var(--text-main);">${formatBRL(ch.receita)}</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted);">
+            <span>${ch.cupons} cupom(ns) &bull; ${ch.pedidos} pedidos</span>
+            <span>${pct.toFixed(1)}% da receita</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // 3. Filtros & Ordenação da Tabela
+  const q = (document.getElementById('perfSearchInput')?.value || '').trim().toLowerCase();
+  const chFilter = document.getElementById('perfChannelFilter')?.value || 'ALL';
+  const sortMode = document.getElementById('perfSortSelect')?.value || 'RECEITA_DESC';
+
+  let visible = coupons.filter(c => {
+    if (chFilter === 'WITH_SALES' && !(c.pedidos > 0 || c.receita > 0)) return false;
+    else if (chFilter !== 'ALL' && chFilter !== 'WITH_SALES' && c.canal !== chFilter) return false;
+    if (q) {
+      const hay = `${c.cupom} ${c.canal} ${Array.from(c.skus).join(' ')} ${(couponRegistry[c.cupom]?.note || '')}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  visible.sort((a, b) => {
+    if (sortMode === 'PEDIDOS_DESC') return b.pedidos - a.pedidos || b.receita - a.receita;
+    if (sortMode === 'TICKET_DESC') return b.ticketMedio - a.ticketMedio || b.receita - a.receita;
+    if (sortMode === 'CODE_ASC') return a.cupom.localeCompare(b.cupom);
+    return b.receita - a.receita || b.pedidos - a.pedidos || a.cupom.localeCompare(b.cupom);
+  });
+
+  document.getElementById('tableCount').textContent = `${visible.length} de ${coupons.length} cupons (${withSalesCount} com vendas)`;
 
   const tbody = document.getElementById('cuponsTableBody');
-  tbody.innerHTML = coupons.map(c => {
+  tbody.innerHTML = visible.map(c => {
     const noteVal = couponRegistry[c.cupom]?.note || '';
     const firstSku = Array.from(c.skus)[0] || '';
     const testUrl = firstSku ? getProductPageUrl(firstSku).split('?')[0] : 'https://www.lg.com/br';
+    const sharePct = totalReceita > 0 ? ((c.receita / totalReceita) * 100) : 0;
+    const lastDateTxt = c.ultimoPedido ? String(c.ultimoPedido).slice(0, 10).split('-').reverse().join('/') : (c.datas[0] || '--');
 
     return `
       <tr>
-        <td><span class="badge-coupon">${c.cupom}</span></td>
+        <td>
+          <div style="display:flex;flex-direction:column;gap:2px;">
+            <span class="badge-coupon">${c.cupom}</span>
+            ${c.pct > 0 ? `<span style="font-size:10.5px;color:var(--text-muted);">${formatPercent(c.pct)} OFF</span>` : ''}
+          </div>
+        </td>
+        <td><span style="font-size: 11.5px; font-weight: 600; color: var(--text-muted);">${c.canal}</span></td>
         <td>
           <button class="btn btn-sm" style="padding: 3px 8px; font-size: 11px; ${getCouponStatusStyle(c.cupom)}" onclick="cycleCouponStatus('${c.cupom}')" title="Clique para alternar: Pendente -> Validado -> Inativo">
             ${getCouponStatusLabel(c.cupom)}
           </button>
         </td>
-        <td><b>${formatPercent(c.pct)} OFF</b></td>
-        <td>${formatPercent(c.pix)} OFF</td>
-        <td><span style="font-family: var(--font-mono); font-size: 11px;">${Array.from(c.skus).join(', ')}</span></td>
-        <td style="font-size: 12px; color: var(--text-muted);">${c.datas.slice(0, 2).join(' &bull; ')}${c.datas.length > 2 ? '...' : ''}</td>
         <td>
-          <input type="text" placeholder="Regra CRM (ex: ativo até 30/11)" value="${escapeHtml(noteVal)}"
-                 style="width: 155px; padding: 3px 6px; font-size: 11.5px; border: 1px solid var(--border); border-radius: 4px;"
-                 onchange="updateCouponNote('${c.cupom}', this.value)">
-        </td>
-        <td>
-          <input type="number" min="0" value="${c.pedidos || 0}" 
-                 style="width: 55px; padding: 3px 5px; font-weight: 700; border: 1px solid var(--border); border-radius: 4px; text-align: center;" 
+          <input type="number" min="0" value="${c.pedidos || 0}"
+                 style="width: 62px; padding: 4px 6px; font-weight: 700; border: 1px solid var(--border); border-radius: 8px; text-align: center;"
                  onchange="updateCouponMetric('${c.cupom}', 'pedidos', this.value)">
         </td>
         <td>
-          <input type="number" min="0" step="0.01" value="${c.receita || 0}" 
-                 style="width: 90px; padding: 3px 6px; font-weight: 700; border: 1px solid var(--border); border-radius: 4px;" 
+          <input type="number" min="0" step="0.01" value="${(c.receita || 0).toFixed(2)}"
+                 style="width: 105px; padding: 4px 7px; font-weight: 700; border: 1px solid var(--border); border-radius: 8px;"
                  onchange="updateCouponMetric('${c.cupom}', 'receita', this.value)">
+        </td>
+        <td style="font-weight: 600; white-space: nowrap;">${c.pedidos > 0 ? formatBRL(c.ticketMedio) : '--'}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:6px;min-width:78px;">
+            <div style="flex:1;height:6px;border-radius:999px;background:rgba(118,118,128,0.14);overflow:hidden;">
+              <div style="height:100%;width:${Math.min(100, Math.round(sharePct))}%;background:var(--apple-blue);"></div>
+            </div>
+            <span style="font-size:11px;font-weight:700;color:var(--text-muted);">${sharePct.toFixed(1)}%</span>
+          </div>
+        </td>
+        <td style="font-size: 12px; color: var(--text-muted); white-space: nowrap;">${lastDateTxt}</td>
+        <td>
+          <input type="text" placeholder="Regra CRM / obs..." value="${escapeHtml(noteVal)}"
+                 style="width: 145px; padding: 4px 7px; font-size: 11.5px; border: 1px solid var(--border); border-radius: 8px;"
+                 onchange="updateCouponNote('${c.cupom}', this.value)">
         </td>
         <td>
           <div style="display: flex; gap: 4px;">
-            <button class="btn btn-sm" style="padding: 3px 7px; font-size: 11px;" onclick="copyCouponCode('${c.cupom}')">Copiar</button>
-            <a href="${escapeHtml(testUrl)}" target="_blank" class="btn btn-sm" style="padding: 3px 7px; font-size: 11px; text-decoration: none;" title="Abrir produto no site LG para testar o cupom no carrinho">Testar ↗</a>
+            <button class="btn btn-sm" style="padding: 3px 8px; font-size: 11px;" onclick="copyCouponCode('${c.cupom}')">Copiar</button>
+            <a href="${escapeHtml(testUrl)}" target="_blank" class="btn btn-sm" style="padding: 3px 8px; font-size: 11px; text-decoration: none;" title="Abrir no site LG">↗</a>
           </div>
         </td>
       </tr>
@@ -8121,40 +8352,185 @@ if (btnSyncAwin) {
   };
 }
 
-/* Importação de CSV do Databricks */
+/* Helper numérico seguro: entende 18500.50 (US/Databricks) e 18.500,50 (BR) */
+function parseSmartNumber(val) {
+  if (typeof val === 'number') return isFinite(val) ? val : 0;
+  let s = String(val || '').replace(/[R$\s]/g, '').trim();
+  if (!s) return 0;
+  if (s.includes(',') && s.includes('.')) {
+    if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
+    else s = s.replace(/,/g, '');
+  } else if (s.includes(',')) {
+    s = s.replace(',', '.');
+  }
+  const n = parseFloat(s);
+  return isFinite(n) ? n : 0;
+}
+
+/* Sincronização Automática via API SQL do Databricks (Vercel Serverless) */
+async function syncDatabricksPerformanceFromApi(customCreds = null) {
+  await ensureBackendReady();
+  if (!window.__LOCAL_SERVER__) {
+    showToast('⚠️ Abra pela Vercel para sincronizar direto com o Databricks SQL API.');
+    return;
+  }
+  const btn = document.getElementById('btnSyncDatabricksApi');
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span>⏳ Consultando Databricks...</span>'; }
+
+  try {
+    const r = await fetch('/api/sync-databricks', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(customCreds || {})
+    });
+    const payload = await r.json();
+    if (payload.needsConfig && !customCreds) {
+      document.getElementById('databricksConnectModal')?.classList.add('open');
+      return;
+    }
+    if (!r.ok || !payload.ok) {
+      throw new Error(payload.error || 'Falha ao consultar Databricks SQL API.');
+    }
+
+    (payload.coupons || []).forEach(c => {
+      if (!c.cupom) return;
+      couponPerformance[c.cupom] = {
+        pedidos: Number(c.pedidos || 0),
+        receita: Number(c.receita || 0),
+        canal: c.canal || classifyCouponChannelUi(c.cupom),
+        ultimoPedido: c.ultimoPedido || ''
+      };
+    });
+
+    LS.set('coupon_perf', couponPerformance);
+    renderCouponsDashboard();
+    if (document.getElementById('viewVitrine')?.classList.contains('active')) renderVitrineView();
+    const subEl = document.getElementById('perfSyncSubtitle');
+    if (subEl) subEl.textContent = `Sincronizado ao vivo com Databricks em ${new Date().toLocaleTimeString('pt-BR')} · ${payload.count} cupons atualizados.`;
+    showToast(`✅ Databricks sincronizado: ${payload.count} cupons com desempenho atualizado!`);
+  } catch (err) {
+    showToast('Erro Databricks: ' + (err.message || err));
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+  }
+}
+
+async function submitDatabricksModalSync() {
+  const host = (document.getElementById('dbHostInput')?.value || '').trim();
+  const warehouseId = (document.getElementById('dbWarehouseInput')?.value || '').trim();
+  const token = (document.getElementById('dbTokenInput')?.value || '').trim();
+  const startDate = document.getElementById('dbStartDateInput')?.value || '2026-11-01';
+  const tableName = (document.getElementById('dbTableInput')?.value || '').trim();
+  if (!host || !warehouseId || !token) {
+    showToast('⚠️ Preencha Host, SQL Warehouse ID e Token PAT do Databricks.');
+    return;
+  }
+  document.getElementById('databricksConnectModal')?.classList.remove('open');
+  await syncDatabricksPerformanceFromApi({ host, warehouseId, token, startDate, tableName });
+}
+
+function exportPerformanceExcel() {
+  if (typeof XLSX === 'undefined') {
+    showToast('⚠️ Biblioteca Excel não carregada.');
+    return;
+  }
+  const coupons = getAllCouponsList().sort((a, b) => b.receita - a.receita || b.pedidos - a.pedidos);
+  const totRec = coupons.reduce((acc, c) => acc + c.receita, 0);
+  const rows = coupons.map(c => ({
+    'Cupom': c.cupom,
+    'Canal': c.canal,
+    'Status CRM': getCouponStatus(c.cupom),
+    'Pedidos': c.pedidos,
+    'Receita (R$)': Math.round(c.receita * 100) / 100,
+    'Ticket Médio (R$)': Math.round(c.ticketMedio * 100) / 100,
+    'Share Receita (%)': totRec > 0 ? Math.round((c.receita / totRec) * 1000) / 10 : 0,
+    'Último Pedido': c.ultimoPedido || '',
+    'SKUs Vinculados': Array.from(c.skus).join(', '),
+    'Observação CRM': couponRegistry[c.cupom]?.note || ''
+  }));
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Desempenho Cupons');
+  XLSX.writeFile(wb, `Performance_Cupons_Databricks_LG_${getLocalISODate()}.xlsx`);
+  showToast(`📊 Relatório Excel exportado com ${rows.length} cupons!`);
+}
+
+/* Importação Inteligente de CSV ou Excel (.csv, .xlsx) do Databricks */
 document.getElementById('csvDatabricks').onchange = async (e) => {
   const file = e.target.files && e.target.files[0];
   if (!file) return;
 
   try {
-    const text = await file.text();
-    const lines = text.split('\n');
+    let rowsMatrix = [];
+    if (/\.xlsx?$/i.test(file.name) && typeof XLSX !== 'undefined') {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: 'array' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      rowsMatrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+    } else {
+      const text = await file.text();
+      const lines = text.split(/\r?\n/).filter(l => l.trim());
+      const delim = (lines[0] || '').includes(';') ? ';' : ((lines[0] || '').includes('\t') ? '\t' : ',');
+      rowsMatrix = lines.map(l => l.split(delim).map(cell => cell.replace(/^"|"$/g, '').trim()));
+    }
+
+    if (rowsMatrix.length < 2) throw new Error('Arquivo vazio ou sem linhas de dados.');
+
+    const header = rowsMatrix[0].map(h => String(h || '').toLowerCase().trim());
+    const findCol = (preds) => header.findIndex(h => preds.some(p => h.includes(p)));
+
+    const idxCoupon = findCol(['cupom', 'coupon', 'voucher', 'codigo', 'code']);
+    const idxPedidos = findCol(['total_pedidos', 'pedidos', 'orders', 'qtd', 'count']);
+    const idxValue = findCol(['receita', 'grand_total', 'valor', 'revenue', 'total', 'amount', 'price']);
+    const idxLastDate = findCol(['ultimo_pedido', 'ultima_venda', 'created_at', 'data']);
+
+    const isAggregated = idxPedidos >= 0;
+    const freshCounts = {};
     let importedCount = 0;
 
-    // Procura colunas por cabeçalho
-    const header = lines[0].toLowerCase().split(/[;,]/);
-    const idxCoupon = header.findIndex(h => h.includes('coupon') || h.includes('cupom') || h.includes('voucher'));
-    const idxValue = header.findIndex(h => h.includes('valor') || h.includes('receita') || h.includes('total') || h.includes('amount') || h.includes('price'));
+    for (let i = 1; i < rowsMatrix.length; i++) {
+      const cols = rowsMatrix[i];
+      if (!cols || !cols.length) continue;
+      const couponCode = String(cols[idxCoupon >= 0 ? idxCoupon : 0] || '').trim().toUpperCase();
+      if (!couponCode) continue;
 
-    for (let i = 1; i < lines.length; i++) {
-      if (!lines[i].trim()) continue;
-      const cols = lines[i].split(/[;,]/);
-      const couponCode = (cols[idxCoupon >= 0 ? idxCoupon : 0] || '').trim().toUpperCase();
-      const val = parseFloat((cols[idxValue >= 0 ? idxValue : 1] || '0').replace('R$', '').replace('.', '').replace(',', '.').trim()) || 0;
+      const pedidosRow = isAggregated ? Math.round(parseSmartNumber(cols[idxPedidos])) : 1;
+      const receitaRow = parseSmartNumber(cols[idxValue >= 0 ? idxValue : (isAggregated ? 2 : 1)]);
+      const lastDateRow = idxLastDate >= 0 ? String(cols[idxLastDate] || '').trim() : '';
 
-      if (couponCode) {
-        if (!couponPerformance[couponCode]) couponPerformance[couponCode] = { pedidos: 0, receita: 0 };
-        couponPerformance[couponCode].pedidos += 1;
-        couponPerformance[couponCode].receita += val;
-        importedCount++;
+      if (!freshCounts[couponCode]) {
+        freshCounts[couponCode] = {
+          pedidos: 0,
+          receita: 0,
+          canal: classifyCouponChannelUi(couponCode),
+          ultimoPedido: lastDateRow
+        };
       }
+      freshCounts[couponCode].pedidos += pedidosRow;
+      freshCounts[couponCode].receita += receitaRow;
+      if (lastDateRow && lastDateRow > (freshCounts[couponCode].ultimoPedido || '')) {
+        freshCounts[couponCode].ultimoPedido = lastDateRow;
+      }
+      importedCount++;
     }
+
+    Object.keys(freshCounts).forEach(code => {
+      couponPerformance[code] = {
+        pedidos: freshCounts[code].pedidos,
+        receita: Math.round(freshCounts[code].receita * 100) / 100,
+        canal: freshCounts[code].canal,
+        ultimoPedido: freshCounts[code].ultimoPedido
+      };
+    });
 
     LS.set('coupon_perf', couponPerformance);
     renderCouponsDashboard();
-    showToast(`CSV do Databricks importado com sucesso: ${importedCount} registros!`);
+    const subEl = document.getElementById('perfSyncSubtitle');
+    if (subEl) subEl.textContent = `Base importada de "${file.name}" (${Object.keys(freshCounts).length} cupons · ${isAggregated ? 'Modo Agregado Databricks' : 'Modo Pedido a Pedido'}).`;
+    showToast(`✅ ${Object.keys(freshCounts).length} cupons importados (${importedCount} linhas processadas)!`);
   } catch (err) {
-    alert('Erro ao ler CSV do Databricks: ' + err.message);
+    alert('Erro ao ler arquivo do Databricks: ' + err.message);
   } finally {
     e.target.value = '';
   }
@@ -8182,7 +8558,7 @@ SELECT
 FROM digital_marketing.gold.gold_magento_custom_orders c
 WHERE c.created_at >= '2026-11-01'
   AND (
-      UPPER(TRIM(c.coupon_code)) IN (${coupons})
+      NULLIF(TRIM(c.coupon_code), '') IS NOT NULL
       OR LOWER(TRIM(c.utm_source)) IN ('wpp', 'whatsapp', 'whatsapp_business')
       OR LOWER(TRIM(c.utm_medium)) = 'sfmc'
       OR LOWER(TRIM(c.utm_campaign)) LIKE '%_wpp_business%'
@@ -8274,10 +8650,10 @@ document.getElementById('btnSaveQuickSales').onclick = () => {
       const parts = line.trim().split(/[\t,;|\s]+/);
       if (parts.length >= 2) {
         const cupom = parts[0].toUpperCase().trim();
-        const pedidos = Number(parts[1]) || 0;
-        const receita = parts[2] ? Number(parts[2].replace(/[R$\s.]/g, '').replace(',', '.')) : 0;
+        const pedidos = Math.round(parseSmartNumber(parts[1]));
+        const receita = parts[2] ? parseSmartNumber(parts[2]) : 0;
         if (cupom && (pedidos > 0 || receita > 0)) {
-          if (!couponPerformance[cupom]) couponPerformance[cupom] = { pedidos: 0, receita: 0 };
+          if (!couponPerformance[cupom]) couponPerformance[cupom] = { pedidos: 0, receita: 0, canal: classifyCouponChannelUi(cupom) };
           couponPerformance[cupom].pedidos = pedidos;
           if (receita > 0) couponPerformance[cupom].receita = receita;
         }
