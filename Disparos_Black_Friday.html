@@ -8568,53 +8568,56 @@ document.getElementById('btnCopySqlDatabricks').onclick = () => {
   getAllCouponsList().forEach(c => baseCoupons.add(c.cupom));
   const coupons = Array.from(baseCoupons).map(c => `'${c}'`).join(', ');
   const sql = `-- ====================================================================
--- 1. QUERY DATABRICKS POR CUPOM + LINK UTM (PARA IMPORTAR CSV NO PAINEL)
--- Rastreia pedidos que vieram pelo nosso Cupom CRM (VIPLG*) OU pelo nosso
--- Link / Campanha do WhatsApp (utm_source=wpp, utm_medium=sfmc, *_wpp_business)
+-- 1. QUERY DATABRICKS: DESEMPENHO POR CUPOM (PARA IMPORTAR CSV NO PAINEL)
+-- Schema real: digital_marketing.gold.gold_magento_custom_orders
+-- Deduplica por pedido (c.id) para nunca somar receita em duplicidade!
 -- ====================================================================
 
-SELECT 
-    COALESCE(NULLIF(UPPER(TRIM(c.coupon_code)), ''), 'SEM_CUPOM_LINK_WPP') AS cupom,
-    COUNT(DISTINCT c.order_id) AS total_pedidos,
-    ROUND(SUM(c.base_grand_total), 2) AS receita_total_reais,
-    ROUND(AVG(c.base_grand_total), 2) AS ticket_medio,
-    MIN(c.created_at) AS primeiro_pedido,
-    MAX(c.created_at) AS ultimo_pedido
-FROM digital_marketing.gold.gold_magento_custom_orders c
-WHERE c.created_at >= '2026-11-01'
-  AND (
-      NULLIF(TRIM(c.coupon_code), '') IS NOT NULL
-      OR LOWER(TRIM(c.utm_source)) IN ('wpp', 'whatsapp', 'whatsapp_business')
-      OR LOWER(TRIM(c.utm_medium)) = 'sfmc'
-      OR LOWER(TRIM(c.utm_campaign)) LIKE '%_wpp_business%'
-  )
-GROUP BY COALESCE(NULLIF(UPPER(TRIM(c.coupon_code)), ''), 'SEM_CUPOM_LINK_WPP')
+WITH pedidos_unicos AS (
+    SELECT
+        c.id AS order_id,
+        UPPER(TRIM(c.coupon_code)) AS cupom,
+        MAX(CAST(c.total_purchased_value AS DOUBLE)) AS valor_pedido,
+        MAX(CAST(c.coupon_discount_amount AS DOUBLE)) AS desconto_cupom,
+        MIN(c.purchase_date) AS data_compra
+    FROM digital_marketing.gold.gold_magento_custom_orders c
+    WHERE c.purchase_date >= '2026-11-01'
+      AND NULLIF(TRIM(c.coupon_code), '') IS NOT NULL
+      AND LOWER(COALESCE(c.status, '')) NOT IN ('canceled', 'cancelled')
+    GROUP BY c.id, UPPER(TRIM(c.coupon_code))
+)
+SELECT
+    cupom,
+    COUNT(DISTINCT order_id) AS total_pedidos,
+    ROUND(SUM(valor_pedido), 2) AS receita_total_reais,
+    ROUND(AVG(valor_pedido), 2) AS ticket_medio,
+    ROUND(SUM(desconto_cupom), 2) AS desconto_concedido_reais,
+    MIN(CAST(data_compra AS STRING)) AS primeiro_pedido,
+    MAX(CAST(data_compra AS STRING)) AS ultimo_pedido
+FROM pedidos_unicos
+GROUP BY cupom
 ORDER BY receita_total_reais DESC;
 
 
 -- ====================================================================
--- 2. QUERY DATABRICKS DETALHADA POR DISPARO / CAMPANHA UTM (LINK A LINK)
--- Mostra exatamente qual disparo (BR_DDMMYYYY_sigla_sku_wpp_business) vendeu!
+-- 2. QUERY DATABRICKS POR CUPOM + BU / DIVISÃO + REGRA MAGENTO
 -- ====================================================================
 
-SELECT 
-    c.utm_campaign AS campanha_disparo_utm,
-    c.utm_source AS origem,
-    c.utm_medium AS midia,
-    UPPER(TRIM(c.coupon_code)) AS cupom_utilizado,
-    COUNT(DISTINCT c.order_id) AS pedidos_fechados,
-    ROUND(SUM(c.base_grand_total), 2) AS receita_reais,
-    MIN(c.created_at) AS primeira_venda,
-    MAX(c.created_at) AS ultima_venda
+SELECT
+    UPPER(TRIM(c.coupon_code)) AS cupom,
+    MAX(c.coupon_rule_name) AS regra_magento,
+    COALESCE(c.division, c.superdivision, 'Outros') AS divisao_bu,
+    COUNT(DISTINCT c.id) AS total_pedidos,
+    SUM(CAST(c.qty AS DOUBLE)) AS itens_vendidos,
+    ROUND(SUM(CAST(c.sku_purchased_value AS DOUBLE)), 2) AS receita_itens_reais,
+    MIN(CAST(c.purchase_date AS STRING)) AS primeiro_pedido,
+    MAX(CAST(c.purchase_date AS STRING)) AS ultimo_pedido
 FROM digital_marketing.gold.gold_magento_custom_orders c
-WHERE c.created_at >= '2026-11-01'
-  AND (
-      LOWER(TRIM(c.utm_source)) IN ('wpp', 'whatsapp', 'whatsapp_business')
-      OR LOWER(TRIM(c.utm_campaign)) LIKE '%_wpp_business%'
-      OR UPPER(TRIM(c.coupon_code)) IN (${coupons})
-  )
-GROUP BY c.utm_campaign, c.utm_source, c.utm_medium, UPPER(TRIM(c.coupon_code))
-ORDER BY receita_reais DESC;`;
+WHERE c.purchase_date >= '2026-11-01'
+  AND NULLIF(TRIM(c.coupon_code), '') IS NOT NULL
+  AND LOWER(COALESCE(c.status, '')) NOT IN ('canceled', 'cancelled')
+GROUP BY UPPER(TRIM(c.coupon_code)), COALESCE(c.division, c.superdivision, 'Outros')
+ORDER BY receita_itens_reais DESC;`;
 
   document.getElementById('sqlQueryText').value = sql;
   sqlModal.classList.add('open');

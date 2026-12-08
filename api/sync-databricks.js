@@ -40,22 +40,27 @@ module.exports = async function handler(req, res) {
       : 'digital_marketing.gold.gold_magento_custom_orders';
 
     const statement = `
+WITH pedidos_unicos AS (
+  SELECT
+    c.id AS order_id,
+    UPPER(TRIM(c.coupon_code)) AS cupom,
+    MAX(CAST(c.total_purchased_value AS DOUBLE)) AS valor_pedido,
+    MIN(c.purchase_date) AS data_compra
+  FROM ${tableName} c
+  WHERE c.purchase_date >= '${startDate}'
+    AND NULLIF(TRIM(c.coupon_code), '') IS NOT NULL
+    AND LOWER(COALESCE(c.status, '')) NOT IN ('canceled', 'cancelled')
+  GROUP BY c.id, UPPER(TRIM(c.coupon_code))
+)
 SELECT
-  COALESCE(NULLIF(UPPER(TRIM(c.coupon_code)), ''), 'SEM_CUPOM_LINK_WPP') AS cupom,
-  COUNT(DISTINCT c.order_id) AS total_pedidos,
-  ROUND(SUM(CAST(c.base_grand_total AS DOUBLE)), 2) AS receita_total_reais,
-  ROUND(AVG(CAST(c.base_grand_total AS DOUBLE)), 2) AS ticket_medio,
-  MIN(CAST(c.created_at AS STRING)) AS primeiro_pedido,
-  MAX(CAST(c.created_at AS STRING)) AS ultimo_pedido
-FROM ${tableName} c
-WHERE c.created_at >= '${startDate}'
-  AND (
-    NULLIF(TRIM(c.coupon_code), '') IS NOT NULL
-    OR LOWER(TRIM(c.utm_source)) IN ('wpp', 'whatsapp', 'whatsapp_business')
-    OR LOWER(TRIM(c.utm_medium)) = 'sfmc'
-    OR LOWER(TRIM(c.utm_campaign)) LIKE '%_wpp_business%'
-  )
-GROUP BY COALESCE(NULLIF(UPPER(TRIM(c.coupon_code)), ''), 'SEM_CUPOM_LINK_WPP')
+  cupom,
+  COUNT(DISTINCT order_id) AS total_pedidos,
+  ROUND(SUM(valor_pedido), 2) AS receita_total_reais,
+  ROUND(AVG(valor_pedido), 2) AS ticket_medio,
+  MIN(CAST(data_compra AS STRING)) AS primeiro_pedido,
+  MAX(CAST(data_compra AS STRING)) AS ultimo_pedido
+FROM pedidos_unicos
+GROUP BY cupom
 ORDER BY receita_total_reais DESC
 LIMIT 500
 `.trim();
