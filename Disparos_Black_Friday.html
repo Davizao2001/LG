@@ -1689,6 +1689,13 @@ window.onerror = function(msg, url, line) {
     <div class="apple-sidebar-divider"></div>
     <div class="apple-nav-section-label">Atalhos & Ferramentas</div>
     <div class="apple-nav-group">
+      <button type="button" class="apple-side-action" onclick="event.stopPropagation(); switchMainView('viewDisparos'); openCreateDisparoModal();" data-tooltip="Criar Novo Disparo">
+        <span class="nav-icon-wrap" style="color: var(--apple-green-dark);">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        </span>
+        <span class="apple-nav-label">Criar Novo Disparo</span>
+      </button>
+
       <button type="button" class="apple-side-action" onclick="event.stopPropagation(); syncLiveFromServer();" data-tooltip="Atualizar Preços LG (1s)">
         <span class="nav-icon-wrap" style="color: var(--apple-blue);">
           <svg class="icon" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
@@ -1786,8 +1793,13 @@ window.onerror = function(msg, url, line) {
     <!-- Sidebar: Cronograma -->
     <aside class="sidebar">
       <div class="sidebar-header">
-        <span class="sidebar-title">Cronograma</span>
-        <span class="progress-tag" id="sidebarProgress">0/4 Enviados</span>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span class="sidebar-title">Cronograma</span>
+          <span class="progress-tag" id="sidebarProgress">0/4 Enviados</span>
+        </div>
+        <button type="button" class="btn btn-sm btn-primary" id="btnOpenCreateDisparo" onclick="openCreateDisparoModal()" style="padding: 4px 10px; font-size: 11.5px; font-weight: 700;" title="Criar um novo disparo no cronograma">
+          <span>+ Novo</span>
+        </button>
       </div>
       
       <div class="search-box">
@@ -1818,6 +1830,13 @@ window.onerror = function(msg, url, line) {
             <button class="switch-btn active" id="btnDispModeSomado" onclick="setDisparoPixMode('somado')">Soma Direta</button>
             <button class="switch-btn" id="btnDispModeComposto" onclick="setDisparoPixMode('composto')">Composto</button>
           </div>
+          <button type="button" class="btn btn-sm" onclick="openCreateDisparoModal(true)" title="Duplicar este disparo para uma nova data">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            <span>Duplicar</span>
+          </button>
+          <button type="button" class="btn btn-sm btn-ghost" onclick="deleteCurrentDisparo()" style="color: var(--danger);" title="Remover este disparo do cronograma">
+            <svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+          </button>
           <button class="btn" id="btnToggleSent">
             <svg class="icon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
             <span id="btnToggleSentLabel">Marcar como Enviado</span>
@@ -2199,6 +2218,195 @@ window.onerror = function(msg, url, line) {
     <div class="modal-foot">
       <button class="btn" id="btnCancelPasteModal">Cancelar</button>
       <button class="btn btn-primary" id="btnSaveQuickSales">Salvar e Atualizar Painel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Criar Novo Disparo -->
+<div class="modal-overlay" id="createDisparoModal">
+  <div class="modal-window" style="width: min(900px, 95vw);">
+    <div class="modal-head">
+      <div>
+        <h2 id="createDisparoModalTitle">Criar Novo Disparo</h2>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Configure a data e os SKUs. Você pode puxar preços 12x, PIX % e fotos HD direto da LG.com.</p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="closeCreateDisparoModal()">✕</button>
+    </div>
+    <div class="modal-body" style="gap: 18px;">
+      <datalist id="knownSkusDatalist"></datalist>
+
+      <!-- Seção 1: Período -->
+      <div style="background: rgba(118, 118, 128, 0.06); padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border);">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+          <span style="font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);">1. Período do Disparo</span>
+          <button type="button" class="btn btn-sm btn-accent" id="btnFetchCreateDisparoLg" onclick="fetchCreateDisparoSkusFromLg()" title="Consulta na API oficial LG.com/br os SKUs digitados abaixo e preenche nome, preço 12x, PIX % e foto HD automaticamente">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+            <span>⚡ Puxar Preços & Fotos da LG.com</span>
+          </button>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px;">
+          <div class="field-group">
+            <label>Data Inicial</label>
+            <input type="date" id="newDispDe" oninput="syncCreateDisparoDates()">
+          </div>
+          <div class="field-group">
+            <label>Data Final</label>
+            <input type="date" id="newDispAte" oninput="syncCreateDisparoDates()">
+          </div>
+          <div class="field-group">
+            <label>Duração</label>
+            <input type="text" id="newDispDuracao" value="24h" placeholder="Ex: 24h, 48h, 72h">
+          </div>
+          <div class="field-group">
+            <label>Dia da Semana</label>
+            <input type="text" id="newDispDia" value="" placeholder="Ex: Terça-feira">
+          </div>
+        </div>
+      </div>
+
+      <!-- Seção 2: Ofertas Principais -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px;">
+        <!-- Oferta 1 (P1) -->
+        <div style="border: 1px solid var(--border); border-radius: 16px; padding: 16px; background: #fff; display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <span class="badge-slot">Oferta 1 (Principal)</span>
+            <span id="newP1PreviewPrice" style="font-size: 12px; font-weight: 700; color: var(--apple-green-dark);"></span>
+          </div>
+          <div style="display: grid; grid-template-columns: 1.4fr 0.7fr; gap: 8px;">
+            <div class="field-group">
+              <label>SKU / Modelo *</label>
+              <input type="text" id="newP1Sku" list="knownSkusDatalist" placeholder="Ex: 55NU850BPSA.BWZ" oninput="autoFillSlotFromKnownProfile('P1')" style="font-family: var(--font-mono); font-weight: 600; text-transform: uppercase;">
+            </div>
+            <div class="field-group">
+              <label>Categoria (BU)</label>
+              <select id="newP1Cat">
+                <option value="LTV">LTV (TVs)</option>
+                <option value="IT">IT (Monitores)</option>
+                <option value="RAC">RAC (Ar Split)</option>
+                <option value="REF">REF (Geladeiras)</option>
+                <option value="WM">WM (Lavadoras)</option>
+                <option value="AV">AV (Áudio)</option>
+                <option value="Air Care">Air Care</option>
+                <option value="Cooking">Cooking</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-group">
+            <label>Nome do Produto</label>
+            <input type="text" id="newP1Nome" placeholder="Preenchido ao buscar na LG.com ou digite...">
+          </div>
+          <div style="display: grid; grid-template-columns: 1.1fr 0.8fr 0.8fr; gap: 8px;">
+            <div class="field-group">
+              <label>Preço 12x (R$)</label>
+              <input type="number" step="0.01" id="newP1Preco" placeholder="2999.00" oninput="updateCreateModalPricePreview('P1')">
+            </div>
+            <div class="field-group">
+              <label>PIX (%)</label>
+              <input type="number" step="0.1" id="newP1Pix" value="5" oninput="updateCreateModalPricePreview('P1')">
+            </div>
+            <div class="field-group">
+              <label>Cupom (%)</label>
+              <input type="number" step="0.1" id="newP1CupomPct" value="10" oninput="updateCreateModalPricePreview('P1')">
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 8px;">
+            <div class="field-group">
+              <label>Código do Cupom</label>
+              <input type="text" id="newP1CupomCode" value="VIPLG10" style="font-family: var(--font-mono); text-transform: uppercase;">
+            </div>
+            <div class="field-group">
+              <label>Horário (opcional)</label>
+              <input type="text" id="newP1Horario" placeholder="Ex: 11h">
+            </div>
+          </div>
+        </div>
+
+        <!-- Oferta 2 (P2) -->
+        <div style="border: 1px solid var(--border); border-radius: 16px; padding: 16px; background: #fff; display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <span class="badge-slot">Oferta 2 (Opcional)</span>
+            <span id="newP2PreviewPrice" style="font-size: 12px; font-weight: 700; color: var(--apple-green-dark);"></span>
+          </div>
+          <div style="display: grid; grid-template-columns: 1.4fr 0.7fr; gap: 8px;">
+            <div class="field-group">
+              <label>SKU / Modelo</label>
+              <input type="text" id="newP2Sku" list="knownSkusDatalist" placeholder="Ex: 34G600A-B.AWZM" oninput="autoFillSlotFromKnownProfile('P2')" style="font-family: var(--font-mono); font-weight: 600; text-transform: uppercase;">
+            </div>
+            <div class="field-group">
+              <label>Categoria (BU)</label>
+              <select id="newP2Cat">
+                <option value="IT">IT (Monitores)</option>
+                <option value="LTV">LTV (TVs)</option>
+                <option value="RAC">RAC (Ar Split)</option>
+                <option value="REF">REF (Geladeiras)</option>
+                <option value="WM">WM (Lavadoras)</option>
+                <option value="AV">AV (Áudio)</option>
+                <option value="Air Care">Air Care</option>
+                <option value="Cooking">Cooking</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-group">
+            <label>Nome do Produto</label>
+            <input type="text" id="newP2Nome" placeholder="Deixe SKU vazio se quiser disparo de 1 oferta">
+          </div>
+          <div style="display: grid; grid-template-columns: 1.1fr 0.8fr 0.8fr; gap: 8px;">
+            <div class="field-group">
+              <label>Preço 12x (R$)</label>
+              <input type="number" step="0.01" id="newP2Preco" placeholder="2051.60" oninput="updateCreateModalPricePreview('P2')">
+            </div>
+            <div class="field-group">
+              <label>PIX (%)</label>
+              <input type="number" step="0.1" id="newP2Pix" value="5" oninput="updateCreateModalPricePreview('P2')">
+            </div>
+            <div class="field-group">
+              <label>Cupom (%)</label>
+              <input type="number" step="0.1" id="newP2CupomPct" value="10" oninput="updateCreateModalPricePreview('P2')">
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 8px;">
+            <div class="field-group">
+              <label>Código do Cupom</label>
+              <input type="text" id="newP2CupomCode" value="VIPLG10" style="font-family: var(--font-mono); text-transform: uppercase;">
+            </div>
+            <div class="field-group">
+              <label>Horário (opcional)</label>
+              <input type="text" id="newP2Horario" placeholder="Ex: 15h">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Substitutos Opcionais -->
+      <details style="border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; background: #fbfbfd;">
+        <summary style="font-size: 12.5px; font-weight: 700; color: var(--apple-blue); cursor: pointer; user-select: none;">
+          + Adicionar Produtos Substitutos (S1 e S2 — Opcional)
+        </summary>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 12px;">
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <span style="font-size: 11.5px; font-weight: 700; color: var(--text-muted);">Substituto da Oferta 1 (S1)</span>
+            <input type="text" id="newS1Sku" list="knownSkusDatalist" placeholder="SKU Substituto 1" oninput="autoFillSlotFromKnownProfile('S1')" style="font-family: var(--font-mono); text-transform: uppercase;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;">
+              <input type="number" step="0.01" id="newS1Preco" placeholder="Preço 12x">
+              <input type="number" step="0.1" id="newS1Pix" value="5" placeholder="PIX %">
+              <input type="number" step="0.1" id="newS1CupomPct" value="10" placeholder="Cupom %">
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <span style="font-size: 11.5px; font-weight: 700; color: var(--text-muted);">Substituto da Oferta 2 (S2)</span>
+            <input type="text" id="newS2Sku" list="knownSkusDatalist" placeholder="SKU Substituto 2" oninput="autoFillSlotFromKnownProfile('S2')" style="font-family: var(--font-mono); text-transform: uppercase;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;">
+              <input type="number" step="0.01" id="newS2Preco" placeholder="Preço 12x">
+              <input type="number" step="0.1" id="newS2Pix" value="5" placeholder="PIX %">
+              <input type="number" step="0.1" id="newS2CupomPct" value="10" placeholder="Cupom %">
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" onclick="closeCreateDisparoModal()">Cancelar</button>
+      <button type="button" class="btn btn-primary" onclick="saveNewDisparoFromModal()">Criar Disparo no Cronograma</button>
     </div>
   </div>
 </div>
@@ -4226,10 +4434,13 @@ function getEffectivePricing(sku, slotData) {
 }
 
 function getOfferSlots(disp, overrides = {}) {
-  const list = [
-    { id: 'p1', label: disp?.p1?.horario ? `${disp.p1.horario} — Oferta 01` : 'Oferta 01', isSub: !!overrides.sub_p1, main: disp.p1, sub: disp.s1 },
-    { id: 'p2', label: disp?.p2?.horario ? `${disp.p2.horario} — Oferta 02` : 'Oferta 02', isSub: !!overrides.sub_p2, main: disp.p2, sub: disp.s2 }
-  ];
+  const list = [];
+  if (disp?.p1?.sku) {
+    list.push({ id: 'p1', label: disp.p1.horario ? `${disp.p1.horario} — Oferta 01` : 'Oferta 01', isSub: !!overrides.sub_p1, main: disp.p1, sub: disp.s1 });
+  }
+  if (disp?.p2?.sku) {
+    list.push({ id: 'p2', label: disp.p2.horario ? `${disp.p2.horario} — Oferta 02` : 'Oferta 02', isSub: !!overrides.sub_p2, main: disp.p2, sub: disp.s2 });
+  }
   if (Array.isArray(disp?.extras)) {
     disp.extras.forEach((ex, i) => {
       if (!ex || !ex.sku) return;
@@ -4329,9 +4540,11 @@ function renderSidebar() {
 
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
-      const matchDate = disp.de.includes(q) || disp.dia.toLowerCase().includes(q);
-      const matchP1 = (disp.p1.sku + ' ' + (productProfiles[disp.p1.sku]?.nome || '')).toLowerCase().includes(q);
-      const matchP2 = (disp.p2.sku + ' ' + (productProfiles[disp.p2.sku]?.nome || '')).toLowerCase().includes(q);
+      const matchDate = (disp.de || '').includes(q) || (disp.dia || '').toLowerCase().includes(q);
+      const p1Sku = disp.p1?.sku || '';
+      const p2Sku = disp.p2?.sku || '';
+      const matchP1 = (p1Sku + ' ' + (productProfiles[p1Sku]?.nome || '')).toLowerCase().includes(q);
+      const matchP2 = (p2Sku + ' ' + (productProfiles[p2Sku]?.nome || '')).toLowerCase().includes(q);
       return matchDate || matchP1 || matchP2;
     }
     return true;
@@ -4345,8 +4558,8 @@ function renderSidebar() {
   container.innerHTML = filtered.map(({ disp, idx }) => {
     const isCurrent = idx === selectedIndex;
     const isSent = !!sentStatus[idx];
-    const p1Nome = productProfiles[disp.p1.sku]?.nome || disp.p1.sku;
-    const p2Nome = productProfiles[disp.p2.sku]?.nome || disp.p2.sku;
+    const p1Nome = productProfiles[disp.p1?.sku]?.nome || disp.p1?.sku || '';
+    const p2Nome = disp.p2?.sku ? (productProfiles[disp.p2.sku]?.nome || disp.p2.sku) : '';
 
     return `
       <div class="disparo-item ${isCurrent ? 'active' : ''}" onclick="selectDisparo(${idx})">
@@ -4357,7 +4570,7 @@ function renderSidebar() {
           </span>
         </div>
         <div class="item-day">${disp.dia || getDayOfWeek(disp.de)}</div>
-        <div class="item-products">${p1Nome} &bull; ${p2Nome}</div>
+        <div class="item-products">${p1Nome}${p2Nome ? ' &bull; ' + p2Nome : ''}</div>
       </div>
     `;
   }).join('');
@@ -4367,6 +4580,386 @@ function selectDisparo(index) {
   selectedIndex = index;
   renderSidebar();
   renderCurrentDisparo();
+}
+
+/* ==========================================================================
+   CRIAR, DUPLICAR & EXCLUIR DISPARO NO CRONOGRAMA
+   ========================================================================== */
+function populateKnownSkusDatalist() {
+  const dl = document.getElementById('knownSkusDatalist');
+  if (!dl) return;
+  const allKeys = Array.from(new Set([
+    ...Object.keys(productProfiles || {}),
+    ...Object.keys(DEFAULT_PROFILES || {})
+  ])).filter(Boolean).sort();
+  dl.innerHTML = allKeys.map(sku => {
+    const nm = (productProfiles[sku]?.nome || DEFAULT_PROFILES[sku]?.nome || '').replace(/"/g, '&quot;');
+    return `<option value="${sku}">${nm}</option>`;
+  }).join('');
+}
+
+function addDaysISO(isoDate, days) {
+  const d = new Date((isoDate || getLocalISODate()) + 'T12:00:00');
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+function syncCreateDisparoDates() {
+  const de = document.getElementById('newDispDe')?.value;
+  const ateEl = document.getElementById('newDispAte');
+  const durEl = document.getElementById('newDispDuracao');
+  const diaEl = document.getElementById('newDispDia');
+  if (!de) return;
+  if (diaEl) diaEl.value = getDayOfWeek(de);
+  if (ateEl && (!ateEl.value || ateEl.value < de)) {
+    ateEl.value = addDaysISO(de, 1);
+  }
+  if (ateEl?.value && durEl) {
+    const ms = new Date(ateEl.value + 'T12:00:00') - new Date(de + 'T12:00:00');
+    const hours = Math.max(24, Math.round(ms / (1000 * 60 * 60)));
+    durEl.value = `${hours}h`;
+  }
+}
+
+function siglaToCatCode(sigla) {
+  const s = String(sigla || '').toLowerCase();
+  if (s === 'ltv') return 'LTV';
+  if (s === 'mnt') return 'IT';
+  if (s === 'rac' || s === 'sac') return 'RAC';
+  if (s === 'ref') return 'REF';
+  if (s === 'wm') return 'WM';
+  if (s === 'av') return 'AV';
+  if (s === 'aircare') return 'Air Care';
+  if (s === 'cooking') return 'Cooking';
+  return 'LTV';
+}
+
+function updateCreateModalPricePreview(prefix) {
+  const badge = document.getElementById(`new${prefix}PreviewPrice`);
+  if (!badge) return;
+  const p = parseFloat(document.getElementById(`new${prefix}Preco`)?.value || '0') || 0;
+  const pix = (parseFloat(document.getElementById(`new${prefix}Pix`)?.value || '0') || 0) / 100;
+  const cp = (parseFloat(document.getElementById(`new${prefix}CupomPct`)?.value || '0') || 0) / 100;
+  if (p <= 0) {
+    badge.textContent = '';
+    return;
+  }
+  const finalPix = (disparoPixMode === 'somado')
+    ? p * Math.max(0, 1 - cp - pix)
+    : p * (1 - cp) * (1 - pix);
+  badge.textContent = `PIX Final: ${formatBRL(finalPix)}`;
+}
+
+function findKnownProfileForSku(skuInput) {
+  const clean = String(skuInput || '').trim().toUpperCase();
+  if (!clean) return { sku: '', prof: null };
+  if (productProfiles[clean]) return { sku: clean, prof: productProfiles[clean] };
+  if (DEFAULT_PROFILES[clean]) return { sku: clean, prof: DEFAULT_PROFILES[clean] };
+  const mc = clean.split('.')[0];
+  const keyMatch = [...Object.keys(productProfiles || {}), ...Object.keys(DEFAULT_PROFILES || {})]
+    .find(k => k.toUpperCase().split('.')[0] === mc);
+  if (keyMatch) {
+    return { sku: keyMatch, prof: productProfiles[keyMatch] || DEFAULT_PROFILES[keyMatch] };
+  }
+  return { sku: clean, prof: null };
+}
+
+function autoFillSlotFromKnownProfile(prefix) {
+  const skuEl = document.getElementById(`new${prefix}Sku`);
+  if (!skuEl) return;
+  const { prof } = findKnownProfileForSku(skuEl.value);
+  if (!prof) {
+    updateCreateModalPricePreview(prefix);
+    return;
+  }
+  const nomeEl = document.getElementById(`new${prefix}Nome`);
+  const catEl = document.getElementById(`new${prefix}Cat`);
+  const precoEl = document.getElementById(`new${prefix}Preco`);
+  const pixEl = document.getElementById(`new${prefix}Pix`);
+  const cpCodeEl = document.getElementById(`new${prefix}CupomCode`);
+  const cpPctEl = document.getElementById(`new${prefix}CupomPct`);
+
+  if (nomeEl && prof.nome) nomeEl.value = prof.nome;
+  if (catEl && prof.sigla) catEl.value = siglaToCatCode(prof.sigla);
+  if (precoEl && Number(prof.precoSite) > 0) precoEl.value = Number(prof.precoSite).toFixed(2);
+  if (pixEl && prof.pixSite != null) pixEl.value = (Number(prof.pixSite) * 100).toFixed(1).replace(/\.0$/, '');
+  if (cpCodeEl && prof.cod_cupom) {
+    cpCodeEl.value = prof.cod_cupom;
+    const m = String(prof.cod_cupom).match(/(\d+)$/);
+    if (m && cpPctEl) cpPctEl.value = Number(m[1]);
+  }
+  updateCreateModalPricePreview(prefix);
+}
+
+async function fetchCreateDisparoSkusFromLg() {
+  const prefixes = ['P1', 'P2', 'S1', 'S2'];
+  const skus = prefixes
+    .map(pr => (document.getElementById(`new${pr}Sku`)?.value || '').trim().toUpperCase())
+    .filter(Boolean);
+  if (!skus.length) {
+    showToast('Digite pelo menos um SKU em Oferta 1 ou Oferta 2 antes de buscar.');
+    return;
+  }
+
+  await ensureBackendReady();
+  if (!window.__LOCAL_SERVER__) {
+    showToast('⚠️ API offline: preencha os valores manualmente ou abra pela Vercel / Servidor Local.');
+    return;
+  }
+
+  const btn = document.getElementById('btnFetchCreateDisparoLg');
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span>⏳ Buscando na LG.com...</span>'; }
+
+  try {
+    const r = await fetch('/api/sync-lg', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ skus })
+    });
+    const res = await r.json();
+    if (!r.ok || !res.ok || !res.profiles) {
+      throw new Error(res.error || 'Erro ao consultar LG.com');
+    }
+
+    let found = 0;
+    prefixes.forEach(pr => {
+      const skuRaw = (document.getElementById(`new${pr}Sku`)?.value || '').trim().toUpperCase();
+      if (!skuRaw) return;
+      const lp = res.profiles[skuRaw];
+      if (!lp) return;
+      found++;
+
+      if (!productProfiles[skuRaw]) productProfiles[skuRaw] = {};
+      productProfiles[skuRaw].nome = lp.nome || productProfiles[skuRaw].nome || skuRaw;
+      productProfiles[skuRaw].precoSite = lp.precoSite;
+      productProfiles[skuRaw].pixSite = lp.pixSite;
+      productProfiles[skuRaw].precoPixSite = lp.precoPixSite;
+      productProfiles[skuRaw].stockStatus = lp.stockStatus;
+      if (lp.imageUrl) productProfiles[skuRaw].imageUrl = lp.imageUrl;
+      if (lp.pageUrl) productProfiles[skuRaw].pageUrl = lp.pageUrl;
+      if (lp.sigla) productProfiles[skuRaw].sigla = lp.sigla;
+
+      const nomeEl = document.getElementById(`new${pr}Nome`);
+      const catEl = document.getElementById(`new${pr}Cat`);
+      const precoEl = document.getElementById(`new${pr}Preco`);
+      const pixEl = document.getElementById(`new${pr}Pix`);
+      if (nomeEl && lp.nome) nomeEl.value = lp.nome;
+      if (catEl && lp.sigla) catEl.value = siglaToCatCode(lp.sigla);
+      if (precoEl && Number(lp.precoSite) > 0) precoEl.value = Number(lp.precoSite).toFixed(2);
+      if (pixEl && lp.pixSite != null) pixEl.value = (Number(lp.pixSite) * 100).toFixed(1).replace(/\.0$/, '');
+      updateCreateModalPricePreview(pr);
+    });
+
+    if (found > 0) {
+      LS.set('profiles', productProfiles);
+      showToast(`✅ ${found} produto(s) atualizado(s) ao vivo com preço, PIX % e foto HD da LG.com!`);
+    } else {
+      showToast('Nenhum dos SKUs informados foi localizado na vitrine LG.com/br.');
+    }
+  } catch (err) {
+    showToast('Erro ao buscar na LG.com: ' + (err.message || err));
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+  }
+}
+
+function openCreateDisparoModal(duplicateCurrent = false) {
+  populateKnownSkusDatalist();
+  const modal = document.getElementById('createDisparoModal');
+  if (!modal) return;
+
+  const titleEl = document.getElementById('createDisparoModalTitle');
+  if (titleEl) titleEl.textContent = duplicateCurrent ? 'Duplicar Disparo para Nova Data' : 'Criar Novo Disparo';
+
+  const today = getLocalISODate();
+  document.getElementById('newDispDe').value = today;
+  document.getElementById('newDispAte').value = addDaysISO(today, 1);
+  syncCreateDisparoDates();
+
+  const clearSlot = (pr) => {
+    ['Sku', 'Nome', 'Preco', 'Horario'].forEach(f => {
+      const el = document.getElementById(`new${pr}${f}`);
+      if (el) el.value = '';
+    });
+    const pixEl = document.getElementById(`new${pr}Pix`);
+    if (pixEl) pixEl.value = '5';
+    const cpPctEl = document.getElementById(`new${pr}CupomPct`);
+    if (cpPctEl) cpPctEl.value = '10';
+    const cpCodeEl = document.getElementById(`new${pr}CupomCode`);
+    if (cpCodeEl) cpCodeEl.value = 'VIPLG10';
+    updateCreateModalPricePreview(pr);
+  };
+  ['P1', 'P2', 'S1', 'S2'].forEach(clearSlot);
+
+  if (duplicateCurrent && disparos[selectedIndex]) {
+    const src = disparos[selectedIndex];
+    const fillFromSrc = (pr, item) => {
+      if (!item || !item.sku) return;
+      const prof = productProfiles[item.sku] || DEFAULT_PROFILES[item.sku] || {};
+      const skuEl = document.getElementById(`new${pr}Sku`);
+      const catEl = document.getElementById(`new${pr}Cat`);
+      const nomeEl = document.getElementById(`new${pr}Nome`);
+      const precoEl = document.getElementById(`new${pr}Preco`);
+      const pixEl = document.getElementById(`new${pr}Pix`);
+      const cpPctEl = document.getElementById(`new${pr}CupomPct`);
+      const cpCodeEl = document.getElementById(`new${pr}CupomCode`);
+      const horEl = document.getElementById(`new${pr}Horario`);
+      if (skuEl) skuEl.value = item.sku;
+      if (catEl && item.cat) catEl.value = item.cat;
+      if (nomeEl) nomeEl.value = prof.nome || '';
+      if (precoEl && item.preco) precoEl.value = Number(item.preco).toFixed(2);
+      if (pixEl && item.pix != null) pixEl.value = (Number(item.pix) * 100).toFixed(1).replace(/\.0$/, '');
+      if (cpPctEl && item.cupom != null) cpPctEl.value = (Number(item.cupom) * 100).toFixed(1).replace(/\.0$/, '');
+      if (cpCodeEl && prof.cod_cupom) cpCodeEl.value = prof.cod_cupom;
+      if (horEl && item.horario) horEl.value = item.horario;
+      updateCreateModalPricePreview(pr);
+    };
+    fillFromSrc('P1', src.p1);
+    fillFromSrc('P2', src.p2);
+    fillFromSrc('S1', src.s1);
+    fillFromSrc('S2', src.s2);
+  }
+
+  modal.classList.add('open');
+}
+
+function closeCreateDisparoModal() {
+  document.getElementById('createDisparoModal')?.classList.remove('open');
+}
+
+function insertDisparoWithIndexShift(newDisp) {
+  // Insere em ordem cronológica (ou no fim) e remapeia sentStatus e activeOverrides sem perder histórico
+  let insertIdx = disparos.findIndex(d => (d.de || '') > newDisp.de);
+  if (insertIdx === -1) insertIdx = disparos.length;
+
+  const nextSent = {};
+  Object.keys(sentStatus || {}).forEach(k => {
+    const oldIdx = parseInt(k, 10);
+    if (isNaN(oldIdx) || !sentStatus[k]) return;
+    nextSent[oldIdx >= insertIdx ? oldIdx + 1 : oldIdx] = true;
+  });
+
+  const nextOverrides = {};
+  Object.keys(activeOverrides || {}).forEach(k => {
+    const oldIdx = parseInt(k, 10);
+    if (isNaN(oldIdx)) return;
+    nextOverrides[oldIdx >= insertIdx ? oldIdx + 1 : oldIdx] = activeOverrides[k];
+  });
+
+  disparos.splice(insertIdx, 0, newDisp);
+  sentStatus = nextSent;
+  activeOverrides = nextOverrides;
+  return insertIdx;
+}
+
+function saveNewDisparoFromModal() {
+  const de = document.getElementById('newDispDe')?.value;
+  const ate = document.getElementById('newDispAte')?.value || addDaysISO(de, 1);
+  const duracao = (document.getElementById('newDispDuracao')?.value || '24h').trim();
+  const dia = (document.getElementById('newDispDia')?.value || getDayOfWeek(de)).trim();
+
+  const p1Sku = (document.getElementById('newP1Sku')?.value || '').trim().toUpperCase();
+  if (!de || !p1Sku) {
+    showToast('⚠️ Preencha a Data Inicial e o SKU da Oferta 1.');
+    return;
+  }
+
+  const readSlot = (pr, fallbackCat) => {
+    const sku = (document.getElementById(`new${pr}Sku`)?.value || '').trim().toUpperCase();
+    if (!sku) return null;
+    const cat = document.getElementById(`new${pr}Cat`)?.value || fallbackCat;
+    const nome = (document.getElementById(`new${pr}Nome`)?.value || '').trim();
+    const preco = parseFloat(document.getElementById(`new${pr}Preco`)?.value || '0') || 0;
+    const pix = (parseFloat(document.getElementById(`new${pr}Pix`)?.value || '5') || 0) / 100;
+    const cupom = (parseFloat(document.getElementById(`new${pr}CupomPct`)?.value || '10') || 0) / 100;
+    const cpCode = (document.getElementById(`new${pr}CupomCode`)?.value || `VIPLG${Math.round(cupom * 100)}`).trim().toUpperCase();
+    const horario = (document.getElementById(`new${pr}Horario`)?.value || '').trim();
+
+    if (!productProfiles[sku]) productProfiles[sku] = {};
+    if (nome) productProfiles[sku].nome = nome;
+    if (preco > 0) productProfiles[sku].precoSite = preco;
+    productProfiles[sku].pixSite = pix;
+    if (cpCode) productProfiles[sku].cod_cupom = cpCode;
+    if (!productProfiles[sku].pageUrl) {
+      const mc = sku.split('.')[0];
+      productProfiles[sku].pageUrl = `https://www.lg.com/br/search?search=${encodeURIComponent(mc)}`;
+    }
+
+    const slotObj = { cat, sku, estoque: 100, preco, pix, cupom, manualPrice: preco > 0 };
+    if (horario) slotObj.horario = horario;
+    return slotObj;
+  };
+
+  const newDisp = {
+    de,
+    ate,
+    duracao,
+    dia,
+    p1: readSlot('P1', 'LTV')
+  };
+  const s1 = readSlot('S1', newDisp.p1.cat);
+  const p2 = readSlot('P2', 'IT');
+  const s2 = readSlot('S2', p2 ? p2.cat : 'IT');
+  if (s1) newDisp.s1 = s1;
+  if (p2) newDisp.p2 = p2;
+  if (s2) newDisp.s2 = s2;
+
+  const newIdx = insertDisparoWithIndexShift(newDisp);
+  selectedIndex = newIdx;
+
+  LS.set('profiles', productProfiles);
+  LS.set('data', disparos);
+  LS.set('sent', sentStatus);
+  LS.set('overrides', activeOverrides);
+
+  closeCreateDisparoModal();
+  renderSidebar();
+  renderCurrentDisparo();
+  renderCouponsDashboard();
+  showToast(`✅ Disparo de ${formatDateBR(de)} criado no cronograma!`);
+}
+
+function deleteCurrentDisparo() {
+  const disp = disparos[selectedIndex];
+  if (!disp) return;
+  if (disparos.length <= 1) {
+    showToast('⚠️ Mantenha pelo menos 1 disparo no cronograma.');
+    return;
+  }
+  if (!confirm(`Remover o disparo de ${formatDateBR(disp.de)} (${disp.dia || ''}) do cronograma?`)) {
+    return;
+  }
+
+  const delIdx = selectedIndex;
+  disparos.splice(delIdx, 1);
+
+  const nextSent = {};
+  Object.keys(sentStatus || {}).forEach(k => {
+    const oldIdx = parseInt(k, 10);
+    if (isNaN(oldIdx) || oldIdx === delIdx || !sentStatus[k]) return;
+    nextSent[oldIdx > delIdx ? oldIdx - 1 : oldIdx] = true;
+  });
+
+  const nextOverrides = {};
+  Object.keys(activeOverrides || {}).forEach(k => {
+    const oldIdx = parseInt(k, 10);
+    if (isNaN(oldIdx) || oldIdx === delIdx) return;
+    nextOverrides[oldIdx > delIdx ? oldIdx - 1 : oldIdx] = activeOverrides[k];
+  });
+
+  sentStatus = nextSent;
+  activeOverrides = nextOverrides;
+  selectedIndex = Math.min(delIdx, disparos.length - 1);
+
+  LS.set('data', disparos);
+  LS.set('sent', sentStatus);
+  LS.set('overrides', activeOverrides);
+
+  renderSidebar();
+  renderCurrentDisparo();
+  renderCouponsDashboard();
+  showToast('🗑️ Disparo removido do cronograma.');
 }
 
 /* ==========================================================================
