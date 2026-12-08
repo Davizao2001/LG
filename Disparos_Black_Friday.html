@@ -11,66 +11,88 @@ window.onerror = function(msg, url, line) {
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg-app: #f8fafc;
+    /* Apple HIG / macOS Sequoia Color & Surface Tokens */
+    --bg-app: #f5f5f7;
     --bg-surface: #ffffff;
-    --bg-subtle: #f1f5f9;
-    --border: #e2e8f0;
-    --border-strong: #cbd5e1;
-    --text-main: #0f172a;
-    --text-muted: #64748b;
-    --text-subtle: #94a3b8;
-    
+    --bg-subtle: rgba(118, 118, 128, 0.08);
+    --bg-elevated: rgba(255, 255, 255, 0.82);
+    --border: rgba(0, 0, 0, 0.07);
+    --border-strong: rgba(0, 0, 0, 0.14);
+    --text-main: #1d1d1f;
+    --text-muted: #6e6e73;
+    --text-subtle: #86868b;
+
+    --apple-blue: #0071e3;
+    --apple-blue-hover: #0077ed;
+    --apple-blue-soft: rgba(0, 113, 227, 0.10);
+    --apple-green: #28cd41;
+    --apple-green-dark: #1d8f33;
+
     --lg-red: #a50034;
     --lg-red-dark: #88002b;
-    --lg-red-soft: #fff1f2;
+    --lg-red-soft: rgba(165, 0, 52, 0.08);
     --brand-green: #25d366;
     --brand-green-dark: #128c7e;
     --brand-green-light: #dcf8c6;
-    --brand-green-subtle: #f0fdf4;
-    
-    --primary: #0f172a;
-    --primary-hover: #1e293b;
-    
-    --danger: #ef4444;
-    --warning: #f59e0b;
-    --info: #0284c7;
-    
-    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-    --shadow-md: 0 4px 12px -2px rgb(15 23 42 / 0.06), 0 2px 4px -2px rgb(15 23 42 / 0.04);
-    --shadow-lg: 0 12px 24px -4px rgb(15 23 42 / 0.08), 0 4px 8px -4px rgb(15 23 42 / 0.04);
-    
-    --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 16px;
-    --radius-full: 9999px;
-    
-    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
+    --brand-green-subtle: rgba(40, 205, 65, 0.11);
+
+    --primary: #1d1d1f;
+    --primary-hover: #000000;
+
+    --danger: #ff3b30;
+    --warning: #ff9500;
+    --info: #0071e3;
+
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.04), 0 1px 4px rgba(0, 0, 0, 0.03);
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.04);
+    --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.028), 0 10px 28px rgba(0, 0, 0, 0.032);
+
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-xl: 24px;
+    --radius-full: 980px;
+
+    --sidebar-collapsed: 78px;
+    --sidebar-expanded: 276px;
+    --apple-ease: cubic-bezier(0.32, 0.72, 0, 1);
+
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Plus Jakarta Sans", system-ui, sans-serif;
+    --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  
+
   body {
     font-family: var(--font-sans);
     background: var(--bg-app);
     color: var(--text-main);
-    line-height: 1.5;
+    line-height: 1.48;
+    letter-spacing: -0.011em;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
   }
 
+  /* Custom Apple Thin Scrollbars */
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.16); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.28); }
+
   /* SVGs */
   .icon {
-    width: 17px;
-    height: 17px;
+    width: 18px;
+    height: 18px;
     fill: none;
     stroke: currentColor;
-    stroke-width: 2;
+    stroke-width: 1.85;
     stroke-linecap: round;
     stroke-linejoin: round;
     display: inline-block;
@@ -78,113 +100,405 @@ window.onerror = function(msg, url, line) {
     flex-shrink: 0;
   }
 
-  /* Header & Top Navigation Menu */
-  header.app-header {
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--border);
-    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+  /* =========================================================
+     APPLE APP SHELL & EXPANDABLE LATERAL NAVIGATION RAIL
+     ========================================================= */
+  .apple-app-shell {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    background: var(--bg-app);
+  }
+
+  .apple-sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.24);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 55;
+    opacity: 0;
+    transition: opacity 0.28s var(--apple-ease);
+  }
+  .apple-sidebar-backdrop.open {
+    display: block;
+    opacity: 1;
+  }
+
+  aside.apple-sidebar {
+    width: var(--sidebar-collapsed);
+    min-width: var(--sidebar-collapsed);
+    height: 100vh;
     position: sticky;
     top: 0;
-    z-index: 40;
+    z-index: 60;
+    background: rgba(251, 251, 253, 0.84);
+    backdrop-filter: saturate(180%) blur(28px);
+    -webkit-backdrop-filter: saturate(180%) blur(28px);
+    border-right: 1px solid rgba(0, 0, 0, 0.075);
     display: flex;
     flex-direction: column;
+    padding: 16px 13px;
+    gap: 10px;
+    transition: width 0.36s var(--apple-ease), min-width 0.36s var(--apple-ease), box-shadow 0.36s var(--apple-ease);
+    user-select: none;
+    cursor: pointer;
   }
-  .header-top-row {
-    padding: 10px 28px;
+
+  aside.apple-sidebar.expanded {
+    width: var(--sidebar-expanded);
+    min-width: var(--sidebar-expanded);
+    background: rgba(255, 255, 255, 0.90);
+    box-shadow: 8px 0 36px rgba(0, 0, 0, 0.045);
+    cursor: default;
+  }
+
+  .apple-sidebar-brand {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-    border-bottom: 1px solid #f1f5f9;
+    gap: 12px;
+    padding: 6px;
+    border-radius: 16px;
+    transition: background 0.2s ease;
+    cursor: pointer;
   }
-  .header-left {
+  .apple-sidebar-brand:hover {
+    background: rgba(0, 0, 0, 0.04);
+  }
+  .apple-brand-left {
     display: flex;
     align-items: center;
     gap: 12px;
+    min-width: 0;
   }
   .brand-badge {
-    width: 38px;
-    height: 38px;
-    background: linear-gradient(135deg, #a50034 0%, #d11a52 100%);
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    background: linear-gradient(145deg, #c4003d 0%, #90002d 100%);
     color: #ffffff;
-    border-radius: 11px;
+    border-radius: 12px;
     display: grid;
     place-items: center;
-    box-shadow: 0 3px 10px rgba(165, 0, 52, 0.28);
+    box-shadow: 0 4px 14px rgba(165, 0, 52, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+  .apple-brand-copy {
+    opacity: 0;
+    width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    transition: opacity 0.22s ease, width 0.32s var(--apple-ease);
+  }
+  aside.apple-sidebar.expanded .apple-brand-copy {
+    opacity: 1;
+    width: 148px;
   }
   .brand-title {
-    font-size: 16px;
-    font-weight: 800;
+    font-size: 14.5px;
+    font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--text-main);
     line-height: 1.2;
   }
   .brand-subtitle {
-    font-size: 11.5px;
+    font-size: 11px;
     color: var(--text-muted);
-    font-weight: 600;
+    font-weight: 500;
   }
 
-  /* Menu Superior Estruturado por Funcao */
-  .header-nav-bar {
-    padding: 7px 28px;
-    background: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  .header-tabs {
-    display: flex;
-    align-items: center;
-    background: #f1f5f9;
-    padding: 4px;
-    border-radius: 12px;
-    gap: 4px;
-    border: 1px solid var(--border);
-    overflow-x: auto;
-  }
-  .header-tab-btn {
+  .apple-rail-toggle-btn {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    border-radius: 9px;
     border: none;
     background: transparent;
-    padding: 7px 15px;
-    border-radius: 9px;
-    font-size: 13px;
+    color: var(--text-muted);
+    display: none;
+    place-items: center;
+    padding: 0;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+  aside.apple-sidebar.expanded .apple-rail-toggle-btn {
+    display: grid;
+  }
+  .apple-rail-toggle-btn:hover {
+    background: rgba(0, 0, 0, 0.06);
+    color: var(--text-main);
+  }
+
+  /* Expand hint pill when collapsed */
+  .apple-expand-hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 0 2px 0;
+    color: var(--text-subtle);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    transition: opacity 0.2s ease;
+  }
+  aside.apple-sidebar.expanded .apple-expand-hint {
+    display: none;
+  }
+
+  .apple-nav-section-label {
+    font-size: 10.5px;
     font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-subtle);
+    padding: 8px 12px 2px 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    opacity: 0;
+    height: 0;
+    transition: opacity 0.2s ease, height 0.25s var(--apple-ease);
+  }
+  aside.apple-sidebar.expanded .apple-nav-section-label {
+    opacity: 1;
+    height: 24px;
+  }
+
+  .apple-nav-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .header-tab-btn, .apple-side-action {
+    position: relative;
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 10px 14px;
+    border-radius: 13px;
+    font-size: 13.5px;
+    font-weight: 600;
     color: var(--text-muted);
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 13px;
     white-space: nowrap;
-    transition: all 0.18s ease;
+    text-decoration: none;
+    transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease;
   }
-  .header-tab-btn:hover {
+  aside.apple-sidebar:not(.expanded) .header-tab-btn,
+  aside.apple-sidebar:not(.expanded) .apple-side-action {
+    justify-content: center;
+    padding: 12px 0;
+  }
+  .header-tab-btn:hover, .apple-side-action:hover {
     color: var(--text-main);
-    background: rgba(255, 255, 255, 0.65);
+    background: rgba(0, 0, 0, 0.05);
+    border-color: transparent;
   }
   .header-tab-btn.active {
     background: #ffffff;
+    color: var(--text-main);
+    font-weight: 700;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  }
+  .header-tab-btn .nav-icon-wrap,
+  .apple-side-action .nav-icon-wrap {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    transition: color 0.18s ease, transform 0.2s var(--apple-ease);
+  }
+  .header-tab-btn.active .nav-icon-wrap {
     color: var(--lg-red);
-    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
   }
   .header-tab-btn.active .icon {
     stroke: var(--lg-red);
+    stroke-width: 2.1;
   }
+
+  /* Collapsed badge dot indicator */
+  aside.apple-sidebar:not(.expanded) .header-tab-btn.active::before {
+    content: "";
+    position: absolute;
+    left: -6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 20px;
+    border-radius: 0 4px 4px 0;
+    background: var(--lg-red);
+  }
+
+  .apple-nav-label {
+    flex: 1;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 1;
+    transition: opacity 0.2s ease;
+  }
+  aside.apple-sidebar:not(.expanded) .apple-nav-label,
+  aside.apple-sidebar:not(.expanded) .tab-pill-badge {
+    display: none;
+  }
+
+  /* Floating macOS Tooltip when sidebar is collapsed */
+  aside.apple-sidebar:not(.expanded) [data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: calc(100% + 12px);
+    top: 50%;
+    transform: translateY(-50%) translateX(-4px);
+    background: rgba(29, 29, 31, 0.92);
+    backdrop-filter: blur(12px);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 9px;
+    white-space: nowrap;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.16s ease, transform 0.16s ease;
+    z-index: 120;
+  }
+  aside.apple-sidebar:not(.expanded) [data-tooltip]:hover::after {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+
   .tab-pill-badge {
     font-size: 10.5px;
-    font-weight: 800;
-    padding: 1px 7px;
+    font-weight: 700;
+    padding: 2px 8px;
     border-radius: 999px;
-    background: #e2e8f0;
-    color: #334155;
+    background: rgba(118, 118, 128, 0.12);
+    color: var(--text-muted);
+    letter-spacing: 0.01em;
   }
   .header-tab-btn.active .tab-pill-badge {
     background: var(--lg-red-soft);
     color: var(--lg-red);
+  }
+  .tab-pill-live {
+    background: rgba(40, 205, 65, 0.14) !important;
+    color: #15803d !important;
+  }
+
+  .apple-sidebar-divider {
+    height: 1px;
+    background: rgba(0, 0, 0, 0.06);
+    margin: 4px 8px;
+  }
+
+  .apple-sidebar-footer {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+  }
+
+  .apple-status-dot-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: rgba(118, 118, 128, 0.07);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  aside.apple-sidebar:not(.expanded) .apple-status-dot-wrap {
+    justify-content: center;
+    padding: 10px 0;
+  }
+  .apple-status-dot {
+    width: 9px;
+    height: 9px;
+    min-width: 9px;
+    border-radius: 50%;
+    background: #34c759;
+    box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.2);
+  }
+  aside.apple-sidebar:not(.expanded) .apple-status-text {
+    display: none;
+  }
+
+  /* =========================================================
+     MAIN STAGE & TRANSLUCENT FROSTED APPLE TOPBAR
+     ========================================================= */
+  .apple-main-stage {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  header.apple-topbar {
+    height: 60px;
+    padding: 0 28px;
+    background: rgba(245, 245, 247, 0.78);
+    backdrop-filter: saturate(180%) blur(22px);
+    -webkit-backdrop-filter: saturate(180%) blur(22px);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.065);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .apple-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .apple-mobile-menu-btn {
+    display: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #ffffff;
+    color: var(--text-main);
+    place-items: center;
+    padding: 0;
+    cursor: pointer;
+  }
+  .apple-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .apple-breadcrumb-root {
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .apple-breadcrumb-sep {
+    color: var(--text-subtle);
+    font-size: 12px;
+  }
+  .apple-breadcrumb-current {
+    color: var(--text-main);
+    font-weight: 700;
+    letter-spacing: -0.015em;
   }
 
   .header-actions {
@@ -193,117 +507,128 @@ window.onerror = function(msg, url, line) {
     gap: 8px;
     flex-wrap: wrap;
   }
-  .header-quick-links {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    color: var(--text-muted);
-  }
 
-  /* Buttons */
+  /* Apple HIG Pill & Squircle Buttons */
   button, .btn {
     font-family: var(--font-sans);
     font-size: 13px;
     font-weight: 600;
-    padding: 8px 14px;
+    letter-spacing: -0.01em;
+    padding: 8px 15px;
     border-radius: var(--radius-md);
-    border: 1px solid var(--border-strong);
+    border: 1px solid rgba(0, 0, 0, 0.10);
     background: #ffffff;
     color: var(--text-main);
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    transition: all 0.15s ease;
+    gap: 7px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    transition: all 0.18s var(--apple-ease);
     text-decoration: none;
   }
   button:hover, .btn:hover {
-    background: var(--bg-subtle);
-    border-color: var(--text-main);
+    background: #fbfbfd;
+    border-color: rgba(0, 0, 0, 0.20);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
   }
   button:active, .btn:active {
-    transform: translateY(1px);
+    transform: scale(0.98);
+  }
+  .btn-pill {
+    border-radius: var(--radius-full) !important;
   }
   .btn-primary {
-    background: var(--text-main);
+    background: var(--apple-blue);
     color: #ffffff;
-    border-color: var(--text-main);
+    border-color: transparent;
+    box-shadow: 0 2px 8px rgba(0, 113, 227, 0.24);
   }
   .btn-primary:hover {
-    background: #1e293b;
-    border-color: #1e293b;
+    background: var(--apple-blue-hover);
+    border-color: transparent;
     color: #ffffff;
+    box-shadow: 0 4px 14px rgba(0, 113, 227, 0.32);
   }
   .btn-whatsapp {
-    background: #25d366;
+    background: #22c55e;
     color: #ffffff;
-    border-color: #22c55e;
+    border-color: transparent;
+    box-shadow: 0 2px 8px rgba(34, 197, 94, 0.24);
   }
   .btn-whatsapp:hover {
     background: #16a34a;
-    border-color: #16a34a;
+    border-color: transparent;
     color: #ffffff;
   }
   .btn-ghost {
     background: transparent;
     border-color: transparent;
+    box-shadow: none;
     color: var(--text-muted);
   }
   .btn-ghost:hover {
-    background: var(--bg-subtle);
+    background: rgba(0, 0, 0, 0.05);
     color: var(--text-main);
     border-color: transparent;
+    box-shadow: none;
   }
   .btn-sm {
-    padding: 5px 10px;
+    padding: 6px 12px;
     font-size: 12px;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-full);
   }
   .btn-accent {
-    background: #0284c7;
+    background: var(--apple-blue);
     color: #ffffff;
-    border-color: #0284c7;
+    border-color: transparent;
   }
   .btn-accent:hover {
-    background: #0369a1;
-    border-color: #0369a1;
+    background: var(--apple-blue-hover);
+    border-color: transparent;
     color: #ffffff;
   }
 
   /* Views */
   .view-container {
     display: none;
+    animation: appleFadeIn 0.26s var(--apple-ease);
   }
   .view-container.active {
     display: flex;
     flex: 1;
   }
+  @keyframes appleFadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 
-  /* Main Layout Disparos */
+  /* Main Layout Disparos (Secondary Cronograma List + Workspace) */
   .app-container {
     display: grid;
-    grid-template-columns: 310px 1fr;
+    grid-template-columns: 304px 1fr;
     flex: 1;
-    min-height: calc(100vh - 106px);
+    min-height: calc(100vh - 60px);
     background: var(--bg-app);
   }
-  @media (max-width: 1024px) {
+  @media (max-width: 1080px) {
     .app-container { grid-template-columns: 1fr; }
     .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
   }
 
-  /* Sidebar */
+  /* Secondary Sidebar: Cronograma (Apple Notes / Mail List Column) */
   aside.sidebar {
-    background: #ffffff;
+    background: rgba(255, 255, 255, 0.66);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
     border-right: 1px solid var(--border);
     padding: 20px 16px;
     display: flex;
     flex-direction: column;
     gap: 14px;
-    height: calc(100vh - 106px);
+    height: calc(100vh - 60px);
     position: sticky;
-    top: 106px;
+    top: 60px;
     overflow: hidden;
   }
   .sidebar-header {
@@ -332,49 +657,59 @@ window.onerror = function(msg, url, line) {
   }
   .search-box input {
     width: 100%;
-    padding: 8px 12px 8px 34px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border);
-    background: var(--bg-subtle);
+    padding: 9px 12px 9px 36px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background: rgba(118, 118, 128, 0.11);
     font-size: 13px;
+    color: var(--text-main);
     outline: none;
-    transition: all 0.15s;
+    transition: all 0.2s var(--apple-ease);
   }
   .search-box input:focus {
     background: #ffffff;
-    border-color: var(--text-main);
+    border-color: var(--apple-blue);
+    box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.14);
   }
   .search-box .icon {
     position: absolute;
-    left: 10px;
+    left: 11px;
     top: 50%;
     transform: translateY(-50%);
     color: var(--text-subtle);
   }
 
+  /* Apple iOS/macOS Segmented Control */
   .filter-tabs {
     display: flex;
-    background: var(--bg-subtle);
+    background: rgba(118, 118, 128, 0.12);
     padding: 3px;
-    border-radius: var(--radius-md);
+    border-radius: 11px;
     gap: 2px;
   }
   .filter-tab {
     flex: 1;
     text-align: center;
-    padding: 6px;
+    padding: 6px 8px;
     font-size: 12px;
     font-weight: 600;
     border: none;
     background: transparent;
     color: var(--text-muted);
-    border-radius: var(--radius-sm);
+    border-radius: 8.5px;
+    box-shadow: none;
     cursor: pointer;
+    transition: all 0.2s var(--apple-ease);
+  }
+  .filter-tab:hover {
+    background: transparent;
+    color: var(--text-main);
+    box-shadow: none;
   }
   .filter-tab.active {
     background: #ffffff;
     color: var(--text-main);
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.10), 0 1px 1px rgba(0, 0, 0, 0.04);
   }
 
   .disparos-list {
@@ -382,29 +717,31 @@ window.onerror = function(msg, url, line) {
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding-right: 4px;
+    gap: 7px;
+    padding-right: 3px;
   }
   .disparo-item {
-    padding: 12px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border);
-    background: #ffffff;
+    padding: 13px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(0, 0, 0, 0.055);
+    background: rgba(255, 255, 255, 0.78);
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: all 0.2s var(--apple-ease);
     text-align: left;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
+    box-shadow: none;
   }
   .disparo-item:hover {
-    border-color: var(--border-strong);
-    background: var(--bg-subtle);
+    border-color: rgba(0, 0, 0, 0.12);
+    background: #ffffff;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.035);
   }
   .disparo-item.active {
-    border-color: var(--text-main);
+    border-color: var(--apple-blue);
     background: #ffffff;
-    box-shadow: 0 0 0 1px var(--text-main), var(--shadow-sm);
+    box-shadow: 0 0 0 1.5px var(--apple-blue), 0 6px 18px rgba(0, 113, 227, 0.10);
   }
   .item-top {
     display: flex;
@@ -412,8 +749,9 @@ window.onerror = function(msg, url, line) {
     justify-content: space-between;
   }
   .item-date {
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 700;
+    letter-spacing: -0.015em;
     color: var(--text-main);
   }
   .item-day {
@@ -427,15 +765,15 @@ window.onerror = function(msg, url, line) {
     gap: 4px;
     font-size: 11px;
     font-weight: 600;
-    padding: 2px 7px;
+    padding: 2px 8px;
     border-radius: var(--radius-full);
   }
   .status-pendente {
-    background: var(--bg-subtle);
+    background: rgba(118, 118, 128, 0.10);
     color: var(--text-muted);
   }
   .status-enviado {
-    background: #dcfce7;
+    background: rgba(40, 205, 65, 0.15);
     color: #15803d;
   }
   .item-products {
@@ -446,16 +784,16 @@ window.onerror = function(msg, url, line) {
     text-overflow: ellipsis;
   }
 
-  /* Main Workspace */
+  /* Main Workspace — Apple Light Canvas */
   main.workspace {
-    padding: 28px 36px;
-    max-width: 1400px;
+    padding: 30px 38px;
+    max-width: 1440px;
     margin: 0 auto;
     width: 100%;
     display: flex;
     flex-direction: column;
     gap: 24px;
-    background: #ffffff;
+    background: transparent;
   }
 
   /* Header of current disparo */
@@ -465,19 +803,19 @@ window.onerror = function(msg, url, line) {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 16px;
-    padding-bottom: 20px;
-    border-bottom: 1px solid var(--border);
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.07);
   }
   .current-info h1 {
-    font-size: 24px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.028em;
     color: var(--text-main);
   }
   .current-info p {
-    font-size: 13.5px;
+    font-size: 14px;
     color: var(--text-muted);
-    margin-top: 2px;
+    margin-top: 3px;
   }
   .current-controls {
     display: flex;
@@ -495,28 +833,29 @@ window.onerror = function(msg, url, line) {
     .offers-grid { grid-template-columns: 1fr; }
   }
 
-  /* Single Offer Card */
+  /* Single Offer Card — Apple Bento Surface */
   .offer-card {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 22px;
     background: #ffffff;
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--shadow-card);
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    transition: border-color 0.15s;
+    transition: transform 0.24s var(--apple-ease), box-shadow 0.24s var(--apple-ease), border-color 0.2s ease;
   }
   .offer-card:hover {
-    border-color: var(--border-strong);
+    border-color: rgba(0, 0, 0, 0.11);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.045), 0 18px 40px rgba(0, 0, 0, 0.045);
   }
 
   .offer-header {
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--border);
+    padding: 18px 22px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.055);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: #ffffff;
+    background: rgba(251, 251, 253, 0.65);
   }
   .offer-tag {
     display: flex;
@@ -528,80 +867,88 @@ window.onerror = function(msg, url, line) {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    padding: 3px 8px;
-    border-radius: var(--radius-sm);
+    background: rgba(118, 118, 128, 0.10);
+    border: none;
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
     color: var(--text-muted);
   }
   .badge-cat {
     white-space: nowrap;
     font-size: 11.5px;
     font-weight: 600;
-    color: #0369a1;
-    background: #e0f2fe;
-    padding: 3px 8px;
-    border-radius: var(--radius-sm);
+    color: var(--apple-blue);
+    background: var(--apple-blue-soft);
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
   }
 
-  /* Switch Principal / Substituto */
+  /* Switch Principal / Substituto — Apple Segmented Control */
   .switch-product {
     display: flex;
-    background: var(--bg-subtle);
+    background: rgba(118, 118, 128, 0.12);
     padding: 3px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border);
+    border-radius: 10px;
+    border: none;
   }
   .switch-btn {
     border: none;
     background: transparent;
     font-size: 12px;
     font-weight: 600;
-    padding: 4px 10px;
-    border-radius: var(--radius-sm);
+    padding: 5px 12px;
+    border-radius: 7.5px;
     color: var(--text-muted);
+    box-shadow: none;
     cursor: pointer;
+    transition: all 0.2s var(--apple-ease);
+  }
+  .switch-btn:hover {
+    background: transparent;
+    color: var(--text-main);
+    box-shadow: none;
   }
   .switch-btn.active {
     background: #ffffff;
     color: var(--text-main);
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.10), 0 1px 1px rgba(0, 0, 0, 0.04);
   }
 
   /* Card Body */
   .offer-body {
-    padding: 20px;
+    padding: 22px;
     display: grid;
     grid-template-columns: 1.15fr 1fr;
-    gap: 20px;
+    gap: 22px;
     align-items: start;
   }
   @media (max-width: 768px) {
     .offer-body { grid-template-columns: 1fr; }
   }
 
-  /* WhatsApp Preview Box */
+  /* WhatsApp iOS Preview Box */
   .preview-wrapper {
     display: flex;
     flex-direction: column;
     gap: 10px;
   }
   .preview-title {
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    color: var(--text-subtle);
     display: flex;
     align-items: center;
     gap: 6px;
   }
   .whatsapp-screen {
     background: #efeae2;
-    border-radius: var(--radius-md);
-    padding: 14px;
-    border: 1px solid #e2dcd2;
-    background-image: radial-gradient(#d1c7b7 0.75px, transparent 0.75px);
+    border-radius: 18px;
+    padding: 16px;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.04);
+    background-image: radial-gradient(#d4cbbd 0.75px, transparent 0.75px);
     background-size: 16px 16px;
     min-height: 380px;
     display: flex;
@@ -610,22 +957,22 @@ window.onerror = function(msg, url, line) {
   .whatsapp-bubble {
     background: #d9fdd3;
     color: #111b21;
-    border-radius: 10px 10px 10px 2px;
-    padding: 8px;
-    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
+    border-radius: 14px 14px 14px 4px;
+    padding: 9px 10px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
     font-size: 13.5px;
-    line-height: 1.45;
+    line-height: 1.46;
     word-break: break-word;
     position: relative;
   }
   .bubble-image-box {
     width: 100%;
-    border-radius: 8px;
+    border-radius: 10px;
     overflow: hidden;
     margin-bottom: 8px;
     background: #ffffff;
     position: relative;
-    border: 1px solid rgba(0, 0, 0, 0.06);
+    border: 1px solid rgba(0, 0, 0, 0.05);
   }
   .bubble-image-box img {
     width: 100%;
@@ -637,10 +984,10 @@ window.onerror = function(msg, url, line) {
     cursor: zoom-in;
   }
   .step-box {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 10px 12px;
+    background: #f9f9fb;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 14px;
+    padding: 12px 14px;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -652,53 +999,54 @@ window.onerror = function(msg, url, line) {
     gap: 6px;
     font-size: 11.5px;
     font-weight: 700;
-    color: #0f172a;
+    color: var(--text-main);
     text-transform: uppercase;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.03em;
   }
   .step-badge {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 2px 7px;
+    padding: 3px 9px;
     border-radius: 999px;
     font-size: 10.5px;
     font-weight: 700;
   }
   .step-badge-green {
-    background: #dcfce7;
+    background: rgba(40, 205, 65, 0.14);
     color: #15803d;
-    border: 1px solid #bbf7d0;
+    border: none;
   }
   .step-badge-blue {
-    background: #e0f2fe;
-    color: #0369a1;
-    border: 1px solid #bae6fd;
+    background: var(--apple-blue-soft);
+    color: var(--apple-blue);
+    border: none;
   }
   .price-calc-bar {
     background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 7px 10px;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    border-radius: 11px;
+    padding: 8px 12px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
     font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
   }
   .bubble-image-actions {
     position: absolute;
-    top: 6px;
-    right: 6px;
+    top: 8px;
+    right: 8px;
     display: flex;
     gap: 4px;
-    background: rgba(15, 23, 42, 0.8);
-    padding: 3px 6px;
-    border-radius: 6px;
-    backdrop-filter: blur(4px);
+    background: rgba(29, 29, 31, 0.78);
+    padding: 4px 7px;
+    border-radius: 9px;
+    backdrop-filter: blur(10px);
     opacity: 0;
-    transition: opacity 0.15s;
+    transition: opacity 0.18s ease;
   }
   .bubble-image-box:hover .bubble-image-actions {
     opacity: 1;
@@ -707,46 +1055,45 @@ window.onerror = function(msg, url, line) {
     background: transparent;
     color: #ffffff;
     border: none;
+    box-shadow: none;
     font-size: 11px;
-    padding: 2px 6px;
-    border-radius: 4px;
+    padding: 3px 7px;
+    border-radius: 6px;
     cursor: pointer;
     font-weight: 600;
   }
   .btn-img-action:hover {
-    background: rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
   }
   .bubble-no-image {
     background: #ffffff;
-    border: 2px dashed #cbd5e1;
-    border-radius: 8px;
+    border: 1.5px dashed rgba(0, 0, 0, 0.16);
+    border-radius: 10px;
     padding: 24px 16px;
     text-align: center;
     color: var(--text-muted);
     font-size: 12.5px;
     margin-bottom: 8px;
     cursor: pointer;
-    transition: all 0.15s;
+    transition: all 0.18s ease;
   }
   .bubble-no-image:hover, .bubble-no-image:focus, .offer-card.drag-hover .bubble-no-image {
-    border-color: #25d366;
-    background: #f0fdf4;
-    color: #15803d;
+    border-color: var(--apple-blue);
+    background: rgba(0, 113, 227, 0.05);
+    color: var(--apple-blue);
     outline: none;
   }
-  .offer-card {
-    transition: border-color 0.15s, box-shadow 0.15s;
-  }
   .offer-card.drag-hover {
-    border-color: #25d366 !important;
-    box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.25) !important;
+    border-color: var(--apple-blue) !important;
+    box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.18) !important;
   }
   .bubble-text {
     white-space: pre-wrap;
   }
   .bubble-text b, .bubble-text strong { font-weight: 700; }
   .bubble-text i, .bubble-text em { font-style: italic; }
-  .bubble-text .link { color: #027eb5; text-decoration: none; }
+  .bubble-text .link { color: #0071e3; text-decoration: none; }
   .bubble-meta {
     float: right;
     font-size: 10.5px;
@@ -772,10 +1119,10 @@ window.onerror = function(msg, url, line) {
 
   /* Tip Banner */
   .tip-banner {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid var(--border);
     border-radius: var(--radius-md);
-    padding: 10px 14px;
+    padding: 12px 16px;
     margin-bottom: 16px;
     display: flex;
     align-items: flex-start;
@@ -789,36 +1136,37 @@ window.onerror = function(msg, url, line) {
     gap: 12px;
   }
   .editor-header {
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    color: var(--text-subtle);
   }
   .field-group {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
   }
   .field-group label {
     font-size: 12px;
     font-weight: 600;
     color: var(--text-muted);
   }
-  .field-group input, .field-group textarea {
+  .field-group input, .field-group textarea, select {
     width: 100%;
-    padding: 7px 10px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border-strong);
+    padding: 8px 12px;
+    border-radius: 11px;
+    border: 1px solid rgba(0, 0, 0, 0.13);
     background: #ffffff;
     font-family: inherit;
     font-size: 13px;
     color: var(--text-main);
     outline: none;
-    transition: border-color 0.15s;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
   }
-  .field-group input:focus, .field-group textarea:focus {
-    border-color: var(--text-main);
+  .field-group input:focus, .field-group textarea:focus, select:focus, input[type="text"]:focus, input[type="date"]:focus {
+    border-color: var(--apple-blue) !important;
+    box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.14);
   }
   .field-row {
     display: grid;
@@ -828,10 +1176,10 @@ window.onerror = function(msg, url, line) {
 
   /* Box Rastreamento de Lead / Link Builder */
   .tracking-box {
-    background: #f0f9ff;
-    border: 1px solid #bae6fd;
-    border-radius: var(--radius-sm);
-    padding: 10px;
+    background: rgba(0, 113, 227, 0.055);
+    border: 1px solid rgba(0, 113, 227, 0.16);
+    border-radius: 13px;
+    padding: 12px;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -842,29 +1190,29 @@ window.onerror = function(msg, url, line) {
     justify-content: space-between;
     font-size: 11.5px;
     font-weight: 700;
-    color: #0369a1;
+    color: var(--apple-blue);
   }
   .tracking-actions {
     display: flex;
     gap: 6px;
     flex-wrap: wrap;
   }
-  
+
   /* Upload Creative Mini Box */
   .upload-box {
-    border: 1px dashed var(--border-strong);
-    border-radius: var(--radius-sm);
-    padding: 8px;
+    border: 1px dashed rgba(0, 0, 0, 0.16);
+    border-radius: 12px;
+    padding: 9px 11px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    background: var(--bg-subtle);
+    background: #f9f9fb;
   }
   .upload-box .preview-thumb {
     width: 38px;
     height: 38px;
-    border-radius: 4px;
+    border-radius: 8px;
     object-fit: cover;
     background: #ffffff;
     border: 1px solid var(--border);
@@ -880,21 +1228,21 @@ window.onerror = function(msg, url, line) {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 16px 20px;
+    padding: 16px 22px;
     background: #ffffff;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 20px;
+    box-shadow: var(--shadow-card);
     margin-top: 8px;
   }
 
   /* =========================================================
-     VIEW: DASHBOARD DE CUPONS & LEADS (DATABRICKS + AWIN)
+     VIEWS: CASHBACK, VALIDADOR MAGENTO & PERFORMANCE BENTO
      ========================================================= */
   .dashboard-wrapper {
     flex: 1;
     padding: 32px 40px;
-    max-width: 1400px;
+    max-width: 1440px;
     margin: 0 auto;
     width: 100%;
     display: flex;
@@ -907,66 +1255,74 @@ window.onerror = function(msg, url, line) {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 16px;
-    padding-bottom: 20px;
-    border-bottom: 1px solid var(--border);
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.07);
   }
   .dash-header h1 {
-    font-size: 24px;
-    font-weight: 800;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.028em;
     color: var(--text-main);
   }
   .dash-header p {
-    font-size: 13.5px;
+    font-size: 14px;
     color: var(--text-muted);
+    margin-top: 3px;
   }
   .dash-kpis {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
+    gap: 18px;
   }
   @media (max-width: 900px) {
     .dash-kpis { grid-template-columns: repeat(2, 1fr); }
   }
   .kpi-card {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: 18px 20px;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 20px;
+    padding: 20px 22px;
     background: #ffffff;
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--shadow-card);
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
+    transition: transform 0.22s var(--apple-ease), box-shadow 0.22s var(--apple-ease);
+  }
+  .kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.055);
   }
   .kpi-title {
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    color: var(--text-subtle);
   }
   .kpi-value {
-    font-size: 26px;
-    font-weight: 800;
+    font-size: 30px;
+    font-weight: 700;
     color: var(--text-main);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
   }
   .kpi-sub {
     font-size: 12px;
-    color: #16a34a;
+    color: var(--apple-green-dark);
     font-weight: 600;
   }
 
-  /* Tabela de Cupons */
+  /* Tabela de Cupons — macOS Bento Card */
   .table-card {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 22px;
     background: #ffffff;
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--shadow-card);
     overflow: hidden;
   }
   .table-toolbar {
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--border);
+    padding: 18px 24px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -974,132 +1330,147 @@ window.onerror = function(msg, url, line) {
     flex-wrap: wrap;
   }
   .table-toolbar h2 {
-    font-size: 16px;
+    font-size: 16.5px;
     font-weight: 700;
+    letter-spacing: -0.018em;
   }
   table.cupons-table {
     width: 100%;
     border-collapse: collapse;
     text-align: left;
     font-size: 13px;
+    font-variant-numeric: tabular-nums;
   }
   table.cupons-table th {
-    background: var(--bg-subtle);
-    padding: 12px 18px;
-    font-weight: 700;
-    color: var(--text-muted);
-    border-bottom: 1px solid var(--border);
-    font-size: 12px;
+    background: #fbfbfd;
+    padding: 12px 20px;
+    font-weight: 600;
+    color: var(--text-subtle);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    font-size: 11px;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
   }
   table.cupons-table td {
-    padding: 14px 18px;
-    border-bottom: 1px solid var(--border);
+    padding: 15px 20px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.045);
     color: var(--text-main);
   }
   table.cupons-table tr:hover {
-    background: #f8fafc;
+    background: rgba(0, 113, 227, 0.028);
   }
   .badge-coupon {
     font-family: var(--font-mono);
-    font-weight: 700;
-    background: #f1f5f9;
-    color: #0f172a;
-    padding: 3px 8px;
-    border-radius: 4px;
-    border: 1px solid var(--border-strong);
+    font-weight: 600;
+    background: rgba(118, 118, 128, 0.10);
+    color: var(--text-main);
+    padding: 4px 9px;
+    border-radius: 7px;
+    border: 1px solid rgba(0, 0, 0, 0.07);
   }
   .badge-perf {
     font-size: 11px;
     font-weight: 700;
-    padding: 3px 8px;
+    padding: 3px 9px;
     border-radius: var(--radius-full);
   }
-  .perf-alta { background: #dcfce7; color: #166534; }
-  .perf-media { background: #fef9c3; color: #854d0e; }
-  .perf-baixa { background: #f1f5f9; color: #475569; }
+  .perf-alta { background: rgba(40, 205, 65, 0.15); color: #166534; }
+  .perf-media { background: rgba(255, 149, 0, 0.15); color: #9a3412; }
+  .perf-baixa { background: rgba(118, 118, 128, 0.12); color: #475569; }
 
-  /* Modal */
+  /* Frosted Glass Apple Modal Sheet */
   .modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.45);
-    backdrop-filter: blur(2px);
+    background: rgba(0, 0, 0, 0.32);
+    backdrop-filter: saturate(160%) blur(14px);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
     display: grid;
     place-items: center;
-    z-index: 50;
+    z-index: 80;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.2s ease;
+    transition: opacity 0.24s var(--apple-ease);
   }
   .modal-overlay.open {
     opacity: 1;
     pointer-events: auto;
   }
   .modal-window {
-    background: #ffffff;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow-lg);
+    background: rgba(255, 255, 255, 0.96);
+    border-radius: 24px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.18), 0 4px 16px rgba(0, 0, 0, 0.06);
     width: min(840px, 94vw);
-    max-height: 85vh;
+    max-height: 86vh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    transform: scale(0.97);
+    transition: transform 0.26s var(--apple-ease);
+  }
+  .modal-overlay.open .modal-window {
+    transform: scale(1);
   }
   .modal-head {
-    padding: 18px 24px;
-    border-bottom: 1px solid var(--border);
+    padding: 20px 26px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
     display: flex;
     align-items: center;
     justify-content: space-between;
   }
-  .modal-head h2 { font-size: 18px; font-weight: 700; }
+  .modal-head h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
   .modal-body {
-    padding: 24px;
+    padding: 24px 26px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 16px;
   }
   .modal-foot {
-    padding: 14px 24px;
-    border-top: 1px solid var(--border);
-    background: var(--bg-subtle);
+    padding: 15px 26px;
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+    background: rgba(245, 245, 247, 0.7);
     display: flex;
     justify-content: flex-end;
     gap: 10px;
   }
 
-  /* Toast */
+  /* Dynamic Island Floating Capsule Toast */
   #toast {
     position: fixed;
-    bottom: 24px;
-    right: 24px;
-    background: #0f172a;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(14px) scale(0.96);
+    background: rgba(29, 29, 31, 0.92);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
     color: #ffffff;
-    padding: 12px 18px;
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-lg);
+    padding: 12px 22px;
+    border-radius: 999px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.12);
     font-size: 13.5px;
     font-weight: 600;
     display: flex;
     align-items: center;
     gap: 10px;
     opacity: 0;
-    transform: translateY(10px);
-    transition: all 0.2s ease;
-    z-index: 100;
+    transition: all 0.28s var(--apple-ease);
+    z-index: 150;
     pointer-events: none;
+    max-width: 90vw;
   }
-  #toast.show { opacity: 1; transform: translateY(0); }
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+
   /* Drag and Drop Fullscreen Overlay */
   .drag-drop-overlay {
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(15, 23, 42, 0.75);
-    backdrop-filter: blur(4px);
+    background: rgba(29, 29, 31, 0.55);
+    backdrop-filter: blur(12px);
     z-index: 99999;
     display: none;
     align-items: center;
@@ -1107,13 +1478,13 @@ window.onerror = function(msg, url, line) {
     pointer-events: auto;
   }
   .drop-zone-card {
-    background: #ffffff;
-    border: 3px dashed #16a34a;
-    border-radius: 16px;
-    padding: 40px 50px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 2px dashed var(--apple-blue);
+    border-radius: 26px;
+    padding: 44px 52px;
     text-align: center;
     max-width: 500px;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.22);
     pointer-events: none;
     animation: dropPulse 1.5s infinite ease-in-out;
   }
@@ -1122,20 +1493,21 @@ window.onerror = function(msg, url, line) {
     50% { transform: scale(1.02); }
   }
   .drop-zone-card h3 {
-    font-size: 20px;
-    color: #14532d;
+    font-size: 21px;
+    color: var(--text-main);
     margin: 10px 0 6px 0;
     font-weight: 700;
+    letter-spacing: -0.02em;
   }
   .drop-zone-card p {
     font-size: 13.5px;
-    color: #475569;
+    color: var(--text-muted);
     margin: 0;
-    line-height: 1.4;
+    line-height: 1.45;
   }
 
   /* ==========================================================================
-     RESPONSIVIDADE TOTAL — NOTEBOOKS, TELA DIVIDIDA (WHATSAPP) & ULTRAWIDE
+     RESPONSIVIDADE TOTAL — NOTEBOOKS, TELA DIVIDIDA (WHATSAPP) & MOBILE
      ========================================================================== */
   html, body {
     max-width: 100vw;
@@ -1164,31 +1536,24 @@ window.onerror = function(msg, url, line) {
     }
     .offer-body {
       grid-template-columns: minmax(300px, 1fr) minmax(340px, 1.15fr) !important;
-      gap: 18px !important;
-      padding: 16px !important;
+      gap: 20px !important;
+      padding: 18px !important;
     }
   }
 
-  /* Header compacto em telas menores que 1440px */
   @media (max-width: 1440px) {
-    header.app-header {
-      padding: 10px 16px !important;
-      gap: 10px !important;
+    header.apple-topbar {
+      padding: 0 18px !important;
     }
     .header-actions {
-      flex-wrap: wrap;
       gap: 6px !important;
     }
-    .header-actions .btn {
-      padding: 6px 10px !important;
-      font-size: 12px !important;
-    }
     aside.sidebar {
-      padding: 14px 12px !important;
+      padding: 16px 12px !important;
     }
   }
 
-  /* Modo Tela Dividida / Tablet (<= 1080px): sidebar sobe para o topo compacto */
+  /* Modo Tela Dividida / Tablet (<= 1080px): Cronograma sobe para o topo compacto */
   @media (max-width: 1080px) {
     .app-container {
       grid-template-columns: 1fr !important;
@@ -1196,21 +1561,41 @@ window.onerror = function(msg, url, line) {
     aside.sidebar {
       position: static !important;
       height: auto !important;
-      max-height: 240px !important;
+      max-height: 250px !important;
       border-right: none !important;
       border-bottom: 1px solid var(--border) !important;
     }
-    main.main-content {
-      padding: 16px !important;
+    main.workspace, .dashboard-wrapper {
+      padding: 20px !important;
     }
   }
 
-  /* Meia Tela com WhatsApp ao lado / Mobile (<= 780px): empilha Preview + Editor */
+  /* Mobile / Meia Tela estreita (<= 860px): Menu lateral vira Drawer deslizante Apple */
+  @media (max-width: 860px) {
+    .apple-mobile-menu-btn {
+      display: grid;
+    }
+    aside.apple-sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      transform: translateX(-105%);
+      width: var(--sidebar-expanded) !important;
+      min-width: var(--sidebar-expanded) !important;
+      transition: transform 0.34s var(--apple-ease);
+      box-shadow: 16px 0 48px rgba(0, 0, 0, 0.16);
+    }
+    aside.apple-sidebar.expanded {
+      transform: translateX(0);
+    }
+  }
+
   @media (max-width: 780px) {
     .offer-body {
       grid-template-columns: 1fr !important;
-      padding: 14px !important;
-      gap: 14px !important;
+      padding: 16px !important;
+      gap: 16px !important;
     }
     .field-row {
       grid-template-columns: 1fr 1fr !important;
@@ -1219,10 +1604,6 @@ window.onerror = function(msg, url, line) {
       flex-direction: column !important;
       align-items: flex-start !important;
       gap: 10px !important;
-    }
-    .header-tabs {
-      width: 100%;
-      overflow-x: auto;
     }
     .dash-kpis {
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -1247,78 +1628,154 @@ window.onerror = function(msg, url, line) {
   </div>
 </div>
 
-<!-- Header & Menu Superior Estruturado por Função -->
-<header class="app-header">
-  <!-- Linha 1: Marca + Ações Globais do Projeto -->
-  <div class="header-top-row">
-    <div class="header-left">
-      <div class="brand-badge">
-        <svg class="icon" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+<!-- Apple Lateral Sidebar Backdrop (Mobile / Split View) -->
+<div class="apple-sidebar-backdrop" id="appleSidebarBackdrop"></div>
+
+<div class="apple-app-shell">
+  <!-- Menu Lateral Estilo Apple (Expande ao Clicar) -->
+  <aside class="apple-sidebar" id="appleSidebar" aria-label="Menu principal lateral">
+    <div class="apple-sidebar-brand" id="appleSidebarBrandBtn" data-tooltip="Clique para expandir o menu">
+      <div class="apple-brand-left">
+        <div class="brand-badge">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+        </div>
+        <div class="apple-brand-copy">
+          <div class="brand-title">LG OBS Studio</div>
+          <div class="brand-subtitle">CRM &bull; Magento Live</div>
+        </div>
       </div>
-      <div>
-        <div class="brand-title">LG OBS — Central CRM, Disparos & Cupons</div>
-        <div class="brand-subtitle">WhatsApp Business &bull; Cashback &bull; Validador Magento Ao Vivo &bull; Leads & Databricks</div>
-      </div>
+      <button type="button" class="apple-rail-toggle-btn" id="btnCollapseSidebarTop" title="Recolher menu lateral">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 9l-3 3 3 3"/></svg>
+      </button>
     </div>
 
-    <div class="header-actions">
-      <span id="serverStatusBadge" style="font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;" title="Status da conexão com as APIs ao vivo (LG Coveo, Magento GraphQL e Awin)">
-        ⏳ Conectando API...
-      </span>
-      <label class="btn btn-sm btn-ghost" title="Carregar nova planilha Excel (.xlsx)">
-        <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-        <span>Trocar Planilha</span>
-        <input type="file" id="sheetFile" accept=".xlsx,.xls,.csv" hidden>
-      </label>
-      <button class="btn btn-sm" id="btnSyncLiveLg" onclick="syncLiveFromServer()" style="background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; font-weight: 700;" title="Consultar API oficial LG.com em 1 segundo e atualizar Preços 12x, PIX %, Estoque e Fotos HD">
-        <svg class="icon" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
-        <span>Atualizar Preços (1s)</span>
-      </button>
-      <button class="btn btn-sm" id="btnSaveHtmlState" onclick="saveStateToHtmlFile()" style="background: #dcfce7; color: #166534; border-color: #86efac; font-weight: 700;" title="Salvar preços, disparos enviados, links e cupons dentro do arquivo HTML para não perder nada ao fechar ou enviar">
-        <svg class="icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-        <span>Salvar Tudo</span>
-      </button>
-      <button class="btn btn-sm" id="btnOpenConfig">
-        <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
-        <span>UTMs & Templates</span>
-      </button>
+    <div class="apple-expand-hint" title="Clique no menu para expandir">
+      <svg class="icon" style="width:15px;height:15px;" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M13 9l3 3-3 3"/></svg>
     </div>
-  </div>
 
-  <!-- Linha 2: Menu Superior de Abas por Função -->
-  <nav class="header-nav-bar" aria-label="Menu principal por função">
-    <div class="header-tabs">
-      <button class="header-tab-btn active" data-view="viewDisparos">
-        <svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-        <span>1. Disparos WhatsApp</span>
+    <div class="apple-nav-section-label">Workspace</div>
+    <nav class="apple-nav-group" aria-label="Abas principais">
+      <button type="button" class="header-tab-btn active" data-view="viewDisparos" data-title="Disparos WhatsApp" data-tooltip="Disparos WhatsApp">
+        <span class="nav-icon-wrap">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        </span>
+        <span class="apple-nav-label">Disparos WhatsApp</span>
       </button>
-      <button class="header-tab-btn" data-view="viewCashback">
-        <svg class="icon" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
-        <span>2. Ação Cashback</span>
+
+      <button type="button" class="header-tab-btn" data-view="viewCashback" data-title="Ação Cashback" data-tooltip="Ação Cashback">
+        <span class="nav-icon-wrap">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        </span>
+        <span class="apple-nav-label">Ação Cashback</span>
         <span class="tab-pill-badge" id="cashbackTabCount">6</span>
       </button>
-      <button class="header-tab-btn" data-view="viewValidator">
-        <svg class="icon" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-        <span>3. Validador & Radar Magento</span>
-        <span class="tab-pill-badge">AO VIVO</span>
+
+      <button type="button" class="header-tab-btn" data-view="viewValidator" data-title="Validador & Radar Magento" data-tooltip="Validador & Radar Magento">
+        <span class="nav-icon-wrap">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </span>
+        <span class="apple-nav-label">Validador & Radar</span>
+        <span class="tab-pill-badge tab-pill-live">LIVE</span>
       </button>
-      <button class="header-tab-btn" data-view="viewPerformance">
-        <svg class="icon" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
-        <span>4. Performance & Leads</span>
+
+      <button type="button" class="header-tab-btn" data-view="viewPerformance" data-title="Performance & Leads" data-tooltip="Performance & Leads">
+        <span class="nav-icon-wrap">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+        </span>
+        <span class="apple-nav-label">Performance & Leads</span>
       </button>
+    </nav>
+
+    <div class="apple-sidebar-divider"></div>
+    <div class="apple-nav-section-label">Atalhos & Ferramentas</div>
+    <div class="apple-nav-group">
+      <button type="button" class="apple-side-action" onclick="event.stopPropagation(); syncLiveFromServer();" data-tooltip="Atualizar Preços LG (1s)">
+        <span class="nav-icon-wrap" style="color: var(--apple-blue);">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+        </span>
+        <span class="apple-nav-label">Sincronizar Preços LG</span>
+      </button>
+
+      <button type="button" class="apple-side-action" onclick="event.stopPropagation(); document.getElementById('sheetFile')?.click();" data-tooltip="Importar Planilha (.xlsx)">
+        <span class="nav-icon-wrap">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        </span>
+        <span class="apple-nav-label">Importar Planilha .xlsx</span>
+      </button>
+
+      <button type="button" class="apple-side-action" onclick="event.stopPropagation(); document.getElementById('btnOpenConfig')?.click();" data-tooltip="UTMs & Templates">
+        <span class="nav-icon-wrap">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        </span>
+        <span class="apple-nav-label">UTMs & Templates</span>
+      </button>
+
+      <a href="https://latamportal.lge.com/encurtador" target="_blank" onclick="event.stopPropagation();" class="apple-side-action" data-tooltip="Encurtador LG ↗">
+        <span class="nav-icon-wrap">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+        </span>
+        <span class="apple-nav-label">Encurtador LG ↗</span>
+      </a>
+
+      <a href="https://www.lg.com/br/" target="_blank" onclick="event.stopPropagation();" class="apple-side-action" data-tooltip="Loja Oficial LG.com/br ↗">
+        <span class="nav-icon-wrap">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+        </span>
+        <span class="apple-nav-label">Loja LG.com/br ↗</span>
+      </a>
     </div>
 
-    <div class="header-quick-links">
-      <a href="https://latamportal.lge.com/encurtador" target="_blank" class="btn btn-sm btn-ghost" title="Abrir Encurtador de URL do Latam Portal LG">
-        <svg class="icon" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
-        <span>Encurtador LG ↗</span>
-      </a>
-      <a href="https://www.lg.com/br/" target="_blank" class="btn btn-sm btn-ghost" title="Abrir Loja Oficial LG Brasil">
-        <span>Loja LG.com/br ↗</span>
-      </a>
+    <div class="apple-sidebar-footer">
+      <div class="apple-status-dot-wrap" data-tooltip="API Conectada">
+        <span class="apple-status-dot" id="sidebarApiDot"></span>
+        <span class="apple-status-text" id="sidebarApiText">Conectando API...</span>
+      </div>
+      <button type="button" class="apple-side-action" id="btnSidebarToggleFooter" data-tooltip="Expandir Menu">
+        <span class="nav-icon-wrap">
+          <svg class="icon" id="sidebarToggleIcon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/></svg>
+        </span>
+        <span class="apple-nav-label">Recolher Menu</span>
+      </button>
     </div>
-  </nav>
-</header>
+  </aside>
+
+  <!-- Palco Principal Apple -->
+  <div class="apple-main-stage">
+    <header class="apple-topbar">
+      <div class="apple-topbar-left">
+        <button type="button" class="apple-mobile-menu-btn" id="btnMobileMenuOpen" title="Abrir menu">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="apple-breadcrumb">
+          <span class="apple-breadcrumb-root">LG OBS</span>
+          <span class="apple-breadcrumb-sep">/</span>
+          <span class="apple-breadcrumb-current" id="topbarCurrentViewTitle">Disparos WhatsApp</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span id="serverStatusBadge" style="font-size: 11.5px; font-weight: 600; padding: 5px 12px; border-radius: 999px; background: rgba(118,118,128,0.10); color: var(--text-muted); border: 1px solid transparent;" title="Status da conexão com as APIs ao vivo (LG Coveo, Magento GraphQL e Awin)">
+          ⏳ Conectando API...
+        </span>
+        <label class="btn btn-sm btn-ghost" title="Carregar nova planilha Excel (.xlsx)">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          <span>Planilha</span>
+          <input type="file" id="sheetFile" accept=".xlsx,.xls,.csv" hidden>
+        </label>
+        <button class="btn btn-sm btn-primary" id="btnSyncLiveLg" onclick="syncLiveFromServer()" title="Consultar API oficial LG.com em 1 segundo e atualizar Preços 12x, PIX %, Estoque e Fotos HD">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+          <span>Atualizar Preços</span>
+        </button>
+        <button class="btn btn-sm" id="btnSaveHtmlState" onclick="saveStateToHtmlFile()" title="Salvar backup completo com dados, preços e cupons">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span>Salvar</span>
+        </button>
+        <button class="btn btn-sm btn-ghost" id="btnOpenConfig" title="Configurações de UTMs & Templates">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          <span>UTMs</span>
+        </button>
+      </div>
+    </header>
 
 <!-- =========================================================
      VIEW 1: DISPAROS DE VENDAS (WORKSPACE PRINCIPAL)
@@ -1441,37 +1898,37 @@ window.onerror = function(msg, url, line) {
     </div>
 
     <!-- Validador Sob Demanda de Cupom Específico & Radar 100% Magento LG.com/br -->
-    <div class="table-card" id="liveCouponValidatorCard" style="margin-bottom: 20px; border: 2px solid #fecdd3; background: #fff;">
-      <div class="table-toolbar" style="background: linear-gradient(90deg, #fff1f2 0%, #ffffff 100%); border-bottom: 1px solid #fecdd3; flex-wrap: wrap; gap: 10px;">
+    <div class="table-card" id="liveCouponValidatorCard" style="margin-bottom: 20px;">
+      <div class="table-toolbar" style="background: linear-gradient(180deg, rgba(165,0,52,0.035) 0%, rgba(255,255,255,0) 100%); flex-wrap: wrap; gap: 12px;">
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-          <span style="background: #a50034; color: #fff; font-weight: 800; font-size: 11px; padding: 4px 8px; border-radius: 6px; letter-spacing: 0.5px;">100% MAGENTO REAL-TIME · LG.COM/BR</span>
-          <h2 style="margin: 0; font-size: 16px;">Consultar Cupom ou Descobrir Todos os Ativos Agora</h2>
+          <span style="background: rgba(165, 0, 52, 0.10); color: #a50034; font-weight: 700; font-size: 11px; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.04em;">● MAGENTO REAL-TIME</span>
+          <h2 style="margin: 0; font-size: 16.5px;">Consultar Cupom ou Descobrir Todos os Ativos Agora</h2>
         </div>
-        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <button class="btn btn-sm" id="btnRunMagentoRadar" onclick="runLiveMagentoCouponRadarFromUi(false)" style="background: #0f172a; color: #ffffff; border-color: #0f172a; font-weight: 800; padding: 6px 12px; font-size: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.2);" title="Varre ao vivo no Magento as Tags do Site + 79 Cupons da Planilha + Cupons Extras para descobrir TODOS os cupons que estão ativos agora na LG.com/br">
-            <span>🔍 Radar Magento: Descobrir Todos os Cupons Ativos Agora</span>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <button class="btn btn-sm" id="btnRunMagentoRadar" onclick="runLiveMagentoCouponRadarFromUi(false)" style="background: #1d1d1f; color: #ffffff; border-color: transparent; font-weight: 600; padding: 7px 15px; font-size: 12.5px; box-shadow: 0 3px 10px rgba(0,0,0,0.14);" title="Varre ao vivo no Magento as Tags do Site + 79 Cupons da Planilha + Cupons Extras para descobrir TODOS os cupons que estão ativos agora na LG.com/br">
+            <span>🔍 Radar Magento: Descobrir Cupons Ativos</span>
           </button>
-          <span style="font-size: 12px; color: var(--text-muted); font-weight: 600;" id="liveValidationMetaStatus">Valida direto em 100% dos produtos disponíveis no carrinho Magento</span>
+          <span style="font-size: 12px; color: var(--text-muted); font-weight: 500;" id="liveValidationMetaStatus">100% dos produtos em estoque no carrinho Magento</span>
         </div>
       </div>
 
-      <div style="padding: 16px; border-bottom: 1px solid var(--border); background: #fafafa;">
-        <div style="display: grid; grid-template-columns: 1.4fr 1.6fr 1.1fr auto; gap: 10px; align-items: end;">
+      <div style="padding: 20px 24px; border-bottom: 1px solid var(--border); background: rgba(245, 245, 247, 0.45);">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; align-items: end;">
           <div>
-            <label style="font-size: 11.5px; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 5px;">
-              1. DIGITE QUALQUER CUPOM (mesmo fora da planilha, antigo ou novo):
+            <label style="font-size: 11.5px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 6px;">
+              Cupom para validar (planilha ou novo)
             </label>
             <input type="text" id="liveCouponsInput" value=""
-                   placeholder="Ex: VIPLG12, CUPOMLG10, BEST12 ou qualquer cupom novo..."
-                   style="width: 100%; padding: 9px 12px; font-family: var(--font-mono); font-size: 13.5px; font-weight: 800; border: 2px solid #a50034; border-radius: 8px; background: #fff; text-transform: uppercase;"
+                   placeholder="Ex: VIPLG10, CUPOMLG10, LGLOVERS15..."
+                   style="width: 100%; padding: 10px 14px; font-family: var(--font-mono); font-size: 13.5px; font-weight: 700; border: 1.5px solid rgba(0,0,0,0.15); border-radius: 12px; background: #fff; text-transform: uppercase; height: 42px;"
                    onkeydown="if(event.key==='Enter'){event.preventDefault();runLiveCouponValidationFromUi(false);}">
           </div>
           <div>
-            <label style="font-size: 11.5px; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 5px;">
-              2. ESCOPO NO CARRINHO MAGENTO LG.COM/BR:
+            <label style="font-size: 11.5px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 6px;">
+              Escopo no carrinho LG.com/br
             </label>
             <select id="liveCategoryScopeSelect"
-                    style="width: 100%; padding: 9px 10px; font-size: 12.5px; font-weight: 700; border: 1.5px solid #cbd5e1; border-radius: 8px; background: #fff; color: #0f172a; height: 41px;">
+                    style="width: 100%; padding: 9px 12px; font-size: 12.5px; font-weight: 600; border: 1px solid rgba(0,0,0,0.14); border-radius: 12px; background: #fff; color: var(--text-main); height: 42px;">
               <option value="ALL_FAST">⚡ Loja Toda — 100% dos Produtos do Carrinho Magento (~190 SKUs em todas as BUs)</option>
               <option value="IT">🖥️ BU: IT / Monitores (100% dos Monitores em Estoque no Magento)</option>
               <option value="TV">📺 BU: TV / Smart TVs (100% das TVs OLED, QNED, NanoCell, UHD no Magento)</option>
@@ -1488,50 +1945,50 @@ window.onerror = function(msg, url, line) {
             </select>
           </div>
           <div>
-            <label style="font-size: 11.5px; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 5px;">
-              3. SKU / MODELO ESPECÍFICO (OPCIONAL):
+            <label style="font-size: 11.5px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 6px;">
+              SKU ou Modelo específico (opcional)
             </label>
             <input type="text" id="liveExtraSkusInput" value=""
-                   placeholder="Opcional — ex: 34G600A-B.AWZM, OLED48C6PSA"
-                   style="width: 100%; padding: 9px 10px; font-family: var(--font-mono); font-size: 12px; border: 1.5px solid #cbd5e1; border-radius: 8px; background: #fff; height: 41px;"
+                   placeholder="Ex: 34G600A-B.AWZM, OLED55C4PSA"
+                   style="width: 100%; padding: 9px 12px; font-family: var(--font-mono); font-size: 12.5px; border: 1px solid rgba(0,0,0,0.14); border-radius: 12px; background: #fff; height: 42px;"
                    onkeydown="if(event.key==='Enter'){event.preventDefault();runLiveCouponValidationFromUi(false);}">
           </div>
-          <div style="display: flex; gap: 6px;">
-            <button class="btn" id="btnRunLiveValidator" onclick="runLiveCouponValidationFromUi(false)" style="background: #a50034; color: #fff; border-color: #a50034; font-weight: 800; padding: 9px 16px; height: 41px;">
-              <span>⚡ Validar no Magento</span>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn" id="btnRunLiveValidator" onclick="runLiveCouponValidationFromUi(false)" style="background: var(--lg-red); color: #fff; border-color: transparent; font-weight: 700; padding: 9px 18px; height: 42px; border-radius: 12px; box-shadow: 0 3px 10px rgba(165,0,52,0.24); flex: 1; justify-content: center;">
+              <span>⚡ Validar</span>
             </button>
-            <button class="btn" id="btnClearLiveValidator" onclick="clearLiveValidatorResults()" style="background: #fff; color: #64748b; border-color: #cbd5e1; font-weight: 600; padding: 9px 10px; height: 41px;" title="Limpar resultados da tela">
+            <button class="btn" id="btnClearLiveValidator" onclick="clearLiveValidatorResults()" style="background: #fff; color: var(--text-muted); border-color: rgba(0,0,0,0.12); font-weight: 600; padding: 9px 14px; height: 42px; border-radius: 12px;" title="Limpar resultados da tela">
               <span>Limpar</span>
             </button>
           </div>
         </div>
 
         <!-- Seletor Rapido de Cupons da Planilha All BUs NOVEMBER Cupom FINAL REVIEW - V2 2 -->
-        <div style="margin-top: 12px; padding: 10px 12px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
+        <div style="margin-top: 14px; padding: 12px 14px; background: #fff; border: 1px solid var(--border); border-radius: 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
             <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-              <span style="font-size: 11.5px; font-weight: 800; color: #0f172a;">📋 Cupons da Planilha "All BUs NOVEMBER Cupom FINAL REVIEW - V2 2":</span>
-              <button class="btn btn-sm" id="chipGrp_CRM" onclick="setMasterSheetCouponGroup('CRM')" style="font-size:11px;padding:2px 9px;background:#a50034;color:#fff;border-color:#a50034;font-weight:700;">CRM / VIP (VIPLG)</button>
-              <button class="btn btn-sm" id="chipGrp_REGULAR" onclick="setMasterSheetCouponGroup('REGULAR')" style="font-size:11px;padding:2px 9px;background:#fff;color:#334155;border-color:#cbd5e1;font-weight:700;">Site TAG (CUPOMLG)</button>
-              <button class="btn btn-sm" id="chipGrp_INFLU" onclick="setMasterSheetCouponGroup('INFLU')" style="font-size:11px;padding:2px 9px;background:#fff;color:#334155;border-color:#cbd5e1;font-weight:700;">Influ & Live (LGLOVERS)</button>
-              <button class="btn btn-sm" id="chipGrp_BESTDAY" onclick="setMasterSheetCouponGroup('BESTDAY')" style="font-size:11px;padding:2px 9px;background:#fff;color:#334155;border-color:#cbd5e1;font-weight:700;">Double Date (LGBESTDAY)</button>
-              <button class="btn btn-sm" id="chipGrp_AFIL" onclick="setMasterSheetCouponGroup('AFIL')" style="font-size:11px;padding:2px 9px;background:#fff;color:#334155;border-color:#cbd5e1;font-weight:700;">Afiliados (9 Parceiros)</button>
+              <span style="font-size: 11.5px; font-weight: 700; color: var(--text-main);">Catálogo All BUs:</span>
+              <button class="btn btn-sm" id="chipGrp_CRM" onclick="setMasterSheetCouponGroup('CRM')" style="font-size:11px;padding:4px 11px;background:#a50034;color:#fff;border-color:transparent;font-weight:600;">CRM / VIP (VIPLG)</button>
+              <button class="btn btn-sm" id="chipGrp_REGULAR" onclick="setMasterSheetCouponGroup('REGULAR')" style="font-size:11px;padding:4px 11px;background:#f5f5f7;color:#1d1d1f;border-color:transparent;font-weight:600;">Site TAG (CUPOMLG)</button>
+              <button class="btn btn-sm" id="chipGrp_INFLU" onclick="setMasterSheetCouponGroup('INFLU')" style="font-size:11px;padding:4px 11px;background:#f5f5f7;color:#1d1d1f;border-color:transparent;font-weight:600;">Influ & Live (LGLOVERS)</button>
+              <button class="btn btn-sm" id="chipGrp_BESTDAY" onclick="setMasterSheetCouponGroup('BESTDAY')" style="font-size:11px;padding:4px 11px;background:#f5f5f7;color:#1d1d1f;border-color:transparent;font-weight:600;">Double Date (LGBESTDAY)</button>
+              <button class="btn btn-sm" id="chipGrp_AFIL" onclick="setMasterSheetCouponGroup('AFIL')" style="font-size:11px;padding:4px 11px;background:#f5f5f7;color:#1d1d1f;border-color:transparent;font-weight:600;">Afiliados (9 Parceiros)</button>
             </div>
             <div style="display: flex; gap: 6px;">
-              <button class="btn btn-sm" id="btnLiveTabByCoupon" onclick="switchLiveValidatorTab('byCoupon')" style="background: #0f172a; color: #fff; border-color: #0f172a; font-weight: 700; font-size: 11.5px; padding: 4px 10px;">
-                🎫 Visão 1: Produtos Onde o Cupom Está Ativo
+              <button class="btn btn-sm" id="btnLiveTabByCoupon" onclick="switchLiveValidatorTab('byCoupon')" style="background: #1d1d1f; color: #fff; border-color: transparent; font-weight: 600; font-size: 11.5px; padding: 5px 12px;">
+                🎫 Produtos Elegíveis
               </button>
-              <button class="btn btn-sm" id="btnLiveTabBySku" onclick="switchLiveValidatorTab('bySku')" style="background: #fff; color: #334155; border-color: #cbd5e1; font-weight: 700; font-size: 11.5px; padding: 4px 10px;">
-                📦 Visão 2: Carrinho Testado no Site
+              <button class="btn btn-sm" id="btnLiveTabBySku" onclick="switchLiveValidatorTab('bySku')" style="background: #f5f5f7; color: #1d1d1f; border-color: transparent; font-weight: 600; font-size: 11.5px; padding: 5px 12px;">
+                📦 Carrinho Testado
               </button>
             </div>
           </div>
-          <div id="masterSheetCouponChipsBar" style="display: flex; gap: 5px; align-items: center; flex-wrap: wrap;"></div>
+          <div id="masterSheetCouponChipsBar" style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;"></div>
         </div>
       </div>
 
       <!-- Conteudo Renderizado das 2 Visoes -->
-      <div id="liveValidatorOutputContainer" style="padding: 16px;"></div>
+      <div id="liveValidatorOutputContainer" style="padding: 20px;"></div>
     </div>
 
   </div>
@@ -1634,6 +2091,9 @@ window.onerror = function(msg, url, line) {
 
   </div>
 </div>
+
+  </div><!-- /.apple-main-stage -->
+</div><!-- /.apple-app-shell -->
 
 <!-- Modal: Template & Configurações de UTM -->
 <div class="modal-overlay" id="configModal">
@@ -4875,8 +5335,44 @@ document.getElementById('searchDisparos').oninput = (e) => {
 };
 
 /* ==========================================================================
-   CONTROLE DO MENU SUPERIOR POR FUNÇÃO (4 ABAS DEDICADAS)
+   CONTROLE DO MENU LATERAL ESTILO APPLE (EXPANDE AO CLICAR + 4 ABAS)
    ========================================================================== */
+const VIEW_TITLES_MAP = {
+  viewDisparos: 'Disparos WhatsApp',
+  viewCashback: 'Ação Cashback',
+  viewValidator: 'Validador & Radar Magento',
+  viewPerformance: 'Performance & Leads'
+};
+
+function setAppleSidebarExpanded(expand) {
+  const sb = document.getElementById('appleSidebar');
+  const backdrop = document.getElementById('appleSidebarBackdrop');
+  const brandBtn = document.getElementById('appleSidebarBrandBtn');
+  const footerToggle = document.getElementById('btnSidebarToggleFooter');
+  if (!sb) return;
+
+  sb.classList.toggle('expanded', Boolean(expand));
+  if (backdrop) {
+    const isMobile = window.innerWidth <= 860;
+    backdrop.classList.toggle('open', Boolean(expand) && isMobile);
+  }
+  if (brandBtn) {
+    brandBtn.setAttribute('data-tooltip', expand ? 'Recolher menu' : 'Clique para expandir o menu');
+  }
+  if (footerToggle) {
+    footerToggle.setAttribute('data-tooltip', expand ? 'Recolher Menu' : 'Expandir Menu');
+    const lbl = footerToggle.querySelector('.apple-nav-label');
+    if (lbl) lbl.textContent = expand ? 'Recolher Menu' : 'Expandir Menu';
+  }
+}
+
+function toggleAppleSidebar(forceState) {
+  const sb = document.getElementById('appleSidebar');
+  if (!sb) return;
+  const next = typeof forceState === 'boolean' ? forceState : !sb.classList.contains('expanded');
+  setAppleSidebarExpanded(next);
+}
+
 function switchMainView(viewId) {
   document.querySelectorAll('.header-tab-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.view === viewId);
@@ -4884,6 +5380,11 @@ function switchMainView(viewId) {
   document.querySelectorAll('.view-container').forEach(v => {
     v.classList.toggle('active', v.id === viewId);
   });
+
+  const titleEl = document.getElementById('topbarCurrentViewTitle');
+  if (titleEl && VIEW_TITLES_MAP[viewId]) {
+    titleEl.textContent = VIEW_TITLES_MAP[viewId];
+  }
 
   if (viewId === 'viewCashback') {
     renderCashbackView();
@@ -4895,9 +5396,71 @@ function switchMainView(viewId) {
   }
 }
 
+// Clique em qualquer aba do menu lateral: troca a visão e expande o menu se estiver recolhido
 document.querySelectorAll('.header-tab-btn').forEach(btn => {
-  btn.onclick = () => switchMainView(btn.dataset.view);
+  btn.onclick = (e) => {
+    e.stopPropagation();
+    const sb = document.getElementById('appleSidebar');
+    const isMobile = window.innerWidth <= 860;
+    if (sb && !sb.classList.contains('expanded') && !isMobile) {
+      setAppleSidebarExpanded(true);
+    } else if (isMobile) {
+      setAppleSidebarExpanded(false);
+    }
+    switchMainView(btn.dataset.view);
+  };
 });
+
+// Clique na barra lateral recolhida ou nos botões de toggle expande/recolhe com fluidez Apple
+(function initAppleSidebarEvents() {
+  const sb = document.getElementById('appleSidebar');
+  const brandBtn = document.getElementById('appleSidebarBrandBtn');
+  const topCollapseBtn = document.getElementById('btnCollapseSidebarTop');
+  const footerToggleBtn = document.getElementById('btnSidebarToggleFooter');
+  const mobileOpenBtn = document.getElementById('btnMobileMenuOpen');
+  const backdrop = document.getElementById('appleSidebarBackdrop');
+
+  if (sb) {
+    sb.addEventListener('click', () => {
+      if (!sb.classList.contains('expanded')) {
+        setAppleSidebarExpanded(true);
+      }
+    });
+  }
+  if (brandBtn) {
+    brandBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleAppleSidebar();
+    });
+  }
+  if (topCollapseBtn) {
+    topCollapseBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setAppleSidebarExpanded(false);
+    });
+  }
+  if (footerToggleBtn) {
+    footerToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleAppleSidebar();
+    });
+  }
+  if (mobileOpenBtn) {
+    mobileOpenBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setAppleSidebarExpanded(true);
+    });
+  }
+  if (backdrop) {
+    backdrop.addEventListener('click', () => setAppleSidebarExpanded(false));
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && sb && sb.classList.contains('expanded')) {
+      const anyModalOpen = document.querySelector('.modal-overlay.open');
+      if (!anyModalOpen) setAppleSidebarExpanded(false);
+    }
+  });
+})();
 
 /* ==========================================================================
    VIEW 2: DASHBOARD DE PERFORMANCE DE CUPONS & LEADS
@@ -6611,13 +7174,16 @@ let __detectServerPromise = null;
 
 async function detectLocalServer() {
   const badge = document.getElementById('serverStatusBadge');
+  const sideDot = document.getElementById('sidebarApiDot');
+  const sideTxt = document.getElementById('sidebarApiText');
   if (location.protocol === 'file:') {
     if (badge) {
-      badge.textContent = '📁 Modo Arquivo Local';
-      badge.style.background = '#fef3c7';
-      badge.style.color = '#92400e';
-      badge.style.borderColor = '#fde68a';
+      badge.textContent = '📁 Arquivo Local';
+      badge.style.background = 'rgba(255, 149, 0, 0.14)';
+      badge.style.color = '#9a3412';
     }
+    if (sideDot) { sideDot.style.background = '#ff9500'; sideDot.style.boxShadow = '0 0 0 3px rgba(255,149,0,0.2)'; }
+    if (sideTxt) sideTxt.textContent = 'Arquivo Local';
     return false;
   }
   try {
@@ -6631,31 +7197,34 @@ async function detectLocalServer() {
 
       const saveBtn = document.getElementById('btnSaveHtmlState');
       if (window.__IS_LOCAL_HOST_OS__) {
-        if (saveBtn) saveBtn.querySelector('span').textContent = 'Auto-Save Ativo';
+        if (saveBtn) saveBtn.querySelector('span').textContent = 'Auto-Save';
         if (badge) {
-          badge.textContent = '🖥️ Servidor Local Ativo';
-          badge.style.background = '#dcfce7';
-          badge.style.color = '#166534';
-          badge.style.borderColor = '#86efac';
+          badge.textContent = '● Servidor Local';
+          badge.style.background = 'rgba(40, 205, 65, 0.14)';
+          badge.style.color = '#15803d';
         }
+        if (sideDot) { sideDot.style.background = '#34c759'; sideDot.style.boxShadow = '0 0 0 3px rgba(52,199,89,0.2)'; }
+        if (sideTxt) sideTxt.textContent = 'Servidor Local Ativo';
       } else {
-        if (saveBtn) saveBtn.querySelector('span').textContent = 'Baixar Backup';
+        if (saveBtn) saveBtn.querySelector('span').textContent = 'Backup';
         if (badge) {
-          badge.textContent = '☁️ Vercel Online · API Ativa';
-          badge.style.background = '#eff6ff';
-          badge.style.color = '#1d4ed8';
-          badge.style.borderColor = '#93c5fd';
+          badge.textContent = '☁️ Vercel Cloud · Live';
+          badge.style.background = 'rgba(0, 113, 227, 0.11)';
+          badge.style.color = '#0071e3';
         }
+        if (sideDot) { sideDot.style.background = '#0071e3'; sideDot.style.boxShadow = '0 0 0 3px rgba(0,113,227,0.2)'; }
+        if (sideTxt) sideTxt.textContent = 'Vercel Cloud Ativa';
       }
       return true;
     }
   } catch (e) {}
   if (badge) {
     badge.textContent = '⚠️ API Offline';
-    badge.style.background = '#fee2e2';
-    badge.style.color = '#991b1b';
-    badge.style.borderColor = '#fecaca';
+    badge.style.background = 'rgba(255, 59, 48, 0.12)';
+    badge.style.color = '#c81e1e';
   }
+  if (sideDot) { sideDot.style.background = '#ff3b30'; sideDot.style.boxShadow = '0 0 0 3px rgba(255,59,48,0.2)'; }
+  if (sideTxt) sideTxt.textContent = 'API Offline';
   return false;
 }
 
