@@ -2262,7 +2262,6 @@ window.onerror = function(msg, url, line) {
               <option value="SAC">🏢 BU: SAC / Ar Comercial</option>
               <option value="AIRCARE">🍃 AirCare / Purificadores PuriCare</option>
               <option value="PROJ">📽️ Projetores CineBeam & Telas</option>
-              <option value="ALL_PLANILHA">📊 Apenas SKUs da Planilha All BUs</option>
               <option value="PANEL_ONLY">📋 Apenas SKUs dos Disparos da Semana</option>
             </select>
           </div>
@@ -8828,9 +8827,9 @@ function renderMasterSheetCouponChipsBar() {
 
   const grpObj = MASTER_NOVEMBER_COUPON_GROUPS[activeMasterCouponGroup] || MASTER_NOVEMBER_COUPON_GROUPS.CRM;
   const chips = (grpObj.coupons || []).map(c =>
-    `<button type="button" class="btn btn-sm" style="font-size:11.5px;padding:5px 12px;border-radius:999px;font-family:var(--font-mono);font-weight:700;background:rgba(165,0,52,0.08);color:#a50034;border:1px solid rgba(165,0,52,0.18);" onclick="quickTestSingleCoupon('${c.code}')" title="Validar ${c.code} ao vivo na LG.com/br (${c.pct}% OFF · ${c.skus} SKUs na planilha: ${c.bus})">⚡ ${c.code} <span style="font-family:var(--font-sans);font-weight:600;font-size:10.5px;opacity:0.8;">${c.pct}% · ${c.skus} SKUs</span></button>`
+    `<button type="button" class="btn btn-sm" style="font-size:11.5px;padding:5px 12px;border-radius:999px;font-family:var(--font-mono);font-weight:700;background:rgba(165,0,52,0.08);color:#a50034;border:1px solid rgba(165,0,52,0.18);" onclick="quickTestSingleCoupon('${c.code}')" title="Validar ${c.code} ao vivo direto no carrinho Magento da LG.com/br">⚡ ${c.code} <span style="font-family:var(--font-sans);font-weight:600;font-size:10.5px;opacity:0.8;">${c.pct}%</span></button>`
   ).join('');
-  bar.innerHTML = `<span style="font-size:11px;color:var(--text-muted);font-weight:700;">Validar 1 clique:</span> ${chips}`;
+  bar.innerHTML = `<span style="font-size:11px;color:var(--text-muted);font-weight:700;">Atalhos Magento:</span> ${chips}`;
 }
 
 function setLiveValidatorCouponBuFilter(bu) {
@@ -9062,9 +9061,9 @@ function renderLiveCouponValidatorOutput() {
 
   if (!liveCouponReport || !Array.isArray(liveCouponReport.coupons) || !liveCouponReport.coupons.length) {
     outEl.innerHTML = `
-      <div style="padding: 20px; text-align: center; background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: 10px; color: #334155;">
-        <div style="font-size: 14px; font-weight: 800; margin-bottom: 4px; color: #0f172a;">Pronto para consultar qualquer cupom na LG.com/br + Planilha All BUs NOVEMBER</div>
-        <div style="font-size: 12.5px; color: #475569;">Digite no <b>Campo 1</b> qualquer cupom (da planilha <b>All BUs NOVEMBER Cupom FINAL REVIEW - V2 2</b>, cupom antigo ou criado hoje), ou clique em um dos <b>79 cupons oficiais acima</b> para validar direto no carrinho da LG.com/br em ~2 segundos!</div>
+      <div style="padding: 24px; text-align: center; background: #fbfbfd; border: 1.5px dashed rgba(0,0,0,0.12); border-radius: 14px; color: var(--text-muted);">
+        <div style="font-size: 14.5px; font-weight: 800; margin-bottom: 4px; color: var(--text-main);">Validador 100% Magento Ao Vivo (LG.com/br)</div>
+        <div style="font-size: 12.5px;">Digite no <b>Campo 1</b> qualquer cupom (novo ou existente) e clique em <b>⚡ Validar Cupom</b> para testar diretamente no carrinho oficial do Magento da LG Brasil.</div>
       </div>
     `;
     return;
@@ -9095,23 +9094,18 @@ function renderLiveCouponValidatorOutput() {
                 ? `<span style="background:#ffedd5;color:#9a3412;border:1px solid #fed7aa;font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px;">⏰ EXPIRADO NO MAGENTO</span>`
                 : `<span style="background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px;">INATIVO / INVÁLIDO NO MAGENTO ❌</span>`));
 
-      const sheetBusList = Array.isArray(c.sheetBus) ? c.sheetBus : (c.sheetBus ? [String(c.sheetBus)] : []);
-      const masterBadge = c.inMasterSheet
-        ? `<span style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;">📋 Planilha All BUs NOVEMBER &bull; Canal: <b>${escapeHtml(c.channelGroup || 'Oficial')}</b> &bull; ${c.sheetTotalSkus || 0} SKUs na planilha [${escapeHtml(sheetBusList.join(', '))}]</span>`
-        : `<span style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px;">🆕 Cupom Fora da Planilha de Novembro (Validado 100% no Magento!)</span>`;
+      const masterBadge = isAct
+        ? `<span style="background:rgba(0,113,227,0.09);color:#0071e3;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;">🛒 Base 100% Magento Ao Vivo</span>`
+        : `<span style="background:#f2f2f7;color:#6e6e73;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;">🛒 Verificado no Magento Ao Vivo</span>`;
 
       const rawItems = isAct
-        ? (Array.isArray(c.eligibleSkus) ? c.eligibleSkus : [])
-        : (Array.isArray(c.sheetMappedSkus) ? c.sheetMappedSkus : []);
+        ? (Array.isArray(c.eligibleSkus) ? c.eligibleSkus.filter(es => es.verifiedInCart) : [])
+        : (Array.isArray(c.sheetMappedSkus) ? c.sheetMappedSkus.filter(es => es.coveoTagged) : []);
 
       const inStockCount = rawItems.filter(es => es.stockStatus === 'IN_STOCK').length;
       const verifiedCartCount = rawItems.filter(es => es.verifiedInCart).length;
-      const outsideSheetCount = rawItems.filter(es => es.verifiedInCart && es.discoveredOutsideSheet).length;
 
-      // Se estamos vendo um cupom inativo (so tem itens da planilha), ajusta filtro padrao para ALL
-      const effStockFilter = (!isAct && liveValidatorCouponStockFilter === 'CART_ONLY') ? 'ALL' : liveValidatorCouponStockFilter;
-
-      // Contagem por BU
+      // Contagem por BU real do Magento
       const buCounts = {};
       rawItems.forEach(es => {
         const b = es.bu || es.categoria || 'LG';
@@ -9124,20 +9118,13 @@ function renderLiveCouponValidatorOutput() {
         return `<button type="button" class="btn btn-sm" style="font-size:11px;padding:4px 10px;border-radius:999px;${isSel ? 'background:#1d1d1f;color:#fff;border-color:transparent;font-weight:700;' : 'background:#f2f2f7;color:#1d1d1f;border-color:transparent;font-weight:600;'}" onclick="setLiveValidatorCouponBuFilter('${escapeHtml(b)}')">${escapeHtml(lbl)}</button>`;
       }).join(' ') : '';
 
-      const stockFilterHtml = rawItems.length > 0 ? `
-        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-          ${verifiedCartCount > 0 ? `<button type="button" class="btn btn-sm" style="font-size:11px;padding:4px 11px;border-radius:999px;${effStockFilter === 'CART_ONLY' ? 'background:#15803d;color:#fff;border-color:transparent;font-weight:700;' : 'background:#f2f2f7;color:#1d1d1f;border-color:transparent;font-weight:600;'}" onclick="setLiveValidatorCouponStockFilter('CART_ONLY')">🛒 Confirmados no Magento (${verifiedCartCount})</button>` : ''}
-          ${outsideSheetCount > 0 ? `<button type="button" class="btn btn-sm" style="font-size:11px;padding:4px 11px;border-radius:999px;${effStockFilter === 'OUTSIDE_SHEET' ? 'background:#d97706;color:#fff;border-color:transparent;font-weight:700;' : 'background:#fef3c7;color:#92400e;border-color:transparent;font-weight:600;'}" onclick="setLiveValidatorCouponStockFilter('OUTSIDE_SHEET')">🆕 Fora da Planilha (${outsideSheetCount})</button>` : ''}
-          <button type="button" class="btn btn-sm" style="font-size:11px;padding:4px 11px;border-radius:999px;${effStockFilter === 'ALL' ? 'background:#1d1d1f;color:#fff;border-color:transparent;font-weight:700;' : 'background:#f2f2f7;color:#1d1d1f;border-color:transparent;font-weight:600;'}" onclick="setLiveValidatorCouponStockFilter('ALL')">📋 Todos (${rawItems.length})</button>
-        </div>
+      const stockFilterHtml = rawItems.length > 0 && verifiedCartCount > 0 ? `
+        <span style="font-size:11.5px;font-weight:700;color:#15803d;background:rgba(40,205,65,0.12);padding:4px 11px;border-radius:999px;">🛒 ${verifiedCartCount} produto(s) confirmado(s) no carrinho Magento</span>
       ` : '';
 
       const filteredItems = rawItems.filter(es => {
         const b = es.bu || es.categoria || 'LG';
         if (liveValidatorCouponBuFilter !== 'ALL' && b !== liveValidatorCouponBuFilter) return false;
-        if (effStockFilter === 'CART_ONLY' && !es.verifiedInCart) return false;
-        if (effStockFilter === 'OUTSIDE_SHEET' && !(es.verifiedInCart && es.discoveredOutsideSheet)) return false;
-        if (effStockFilter === 'IN_STOCK' && es.stockStatus !== 'IN_STOCK') return false;
         return true;
       });
 
@@ -9145,18 +9132,9 @@ function renderLiveCouponValidatorOutput() {
       if (rawItems.length > 0) {
         const rows = filteredItems.map(es => {
           const isInStock = es.stockStatus === 'IN_STOCK';
-          let stockBadge = '';
-          if (es.verifiedInCart) {
-            stockBadge = es.discoveredOutsideSheet
-              ? `<span style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;font-weight:800;font-size:10px;padding:2px 6px;border-radius:4px;">🛒 MAGENTO OK &bull; 🆕 Fora da Planilha!</span>`
-              : `<span style="background:#dcfce7;color:#166534;border:1px solid #86efac;font-weight:800;font-size:10px;padding:2px 6px;border-radius:4px;">🛒 CONFIRMADO NO MAGENTO ✅</span>`;
-          } else if (es.coveoTagged) {
-            stockBadge = `<span style="background:#fef9c3;color:#854d0e;border:1px solid #fde047;font-weight:800;font-size:10px;padding:2px 6px;border-radius:4px;">⚠️ Tag na Vitrine (${isInStock ? 'Em Estoque' : 'Sem Estoque'})</span>`;
-          } else if (isInStock) {
-            stockBadge = `<span style="background:#ffedd5;color:#9a3412;border:1px solid #fed7aa;font-weight:700;font-size:10px;padding:2px 6px;border-radius:4px;">⚠️ Na Planilha (Sem Desconto no Magento)</span>`;
-          } else {
-            stockBadge = `<span style="background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;font-weight:700;font-size:10px;padding:2px 6px;border-radius:4px;">🔴 SEM ESTOQUE NO MAGENTO</span>`;
-          }
+          let stockBadge = es.verifiedInCart
+            ? `<span style="background:#dcfce7;color:#166534;border:1px solid #86efac;font-weight:800;font-size:10px;padding:2px 6px;border-radius:4px;">🛒 CONFIRMADO NO MAGENTO ✅</span>`
+            : `<span style="background:#fef9c3;color:#854d0e;border:1px solid #fde047;font-weight:800;font-size:10px;padding:2px 6px;border-radius:4px;">⚠️ Tag na Vitrine (Inativo no Carrinho)</span>`;
 
           const buPfLabel = `${es.bu || es.categoria || 'LG'}${es.pf ? ' · ' + es.pf : ''}`;
 
@@ -9182,23 +9160,22 @@ function renderLiveCouponValidatorOutput() {
 
         skusTableHtml = `
           ${!isAct ? `
-            <div style="margin-top: 8px; font-size: 12.5px; color: #991b1b; background: #fff5f5; padding: 10px 14px; border-radius: 6px; border: 1px solid #fecaca;">
-              <b>Resposta oficial do carrinho LG.com/br agora:</b> ${escapeHtml(c.message || 'O código do cupom não está ativo no carrinho no momento.')}
-              <div style="margin-top:4px;font-size:11.5px;color:#1e40af;">📋 <b>Abaixo estão os ${rawItems.length} SKUs mapeados para <code>${escapeHtml(c.code)}</code> (${c.sheetDiscountPct}% OFF) na planilha "All BUs NOVEMBER Cupom FINAL REVIEW - V2 2":</b></div>
+            <div style="margin-top: 8px; font-size: 12.5px; color: #991b1b; background: #fff5f5; padding: 10px 14px; border-radius: 8px; border: 1px solid #fecaca;">
+              <b>Resposta oficial do carrinho Magento (LG.com/br):</b> ${escapeHtml(c.message || 'O código do cupom não está ativo no carrinho no momento.')}
             </div>
           ` : ''}
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;margin-bottom:8px;">
             <div style="display:flex;gap:4px;flex-wrap:wrap;">${buFilterHtml}</div>
             ${stockFilterHtml}
           </div>
-          <div style="overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; max-height: 460px; overflow-y: auto;">
+          <div style="overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; max-height: 460px; overflow-y: auto;">
             <table class="cupons-table" style="margin: 0; font-size: 12px;">
               <thead style="position: sticky; top: 0; z-index: 2;">
                 <tr style="background: #f8fafc;">
                   <th style="padding: 7px 10px;">BU · Família (PF)</th>
                   <th style="padding: 7px 10px;">SKU</th>
-                  <th style="padding: 7px 10px;">Produto (LG.com/br & Planilha Novembro)</th>
-                  <th style="padding: 7px 10px;">Estoque & Validação</th>
+                  <th style="padding: 7px 10px;">Produto (100% Magento LG.com/br)</th>
+                  <th style="padding: 7px 10px;">Validação Magento</th>
                   <th style="padding: 7px 10px;">Preço 12x Site</th>
                   <th style="padding: 7px 10px;">Desconto Cupom</th>
                   <th style="padding: 7px 10px;">PIX</th>
@@ -9206,15 +9183,15 @@ function renderLiveCouponValidatorOutput() {
                   <th style="padding: 7px 10px;">Ação</th>
                 </tr>
               </thead>
-              <tbody>${rows || `<tr><td colspan="9" style="text-align:center;padding:16px;color:#64748b;">Nenhum SKU para o filtro selecionado. Clique em "📋 Todos da Planilha (${rawItems.length})" ou "Todas as BUs".</td></tr>`}</tbody>
+              <tbody>${rows || `<tr><td colspan="9" style="text-align:center;padding:16px;color:#64748b;">Nenhum SKU para a BU selecionada. Clique em "Todas as BUs (${rawItems.length})".</td></tr>`}</tbody>
             </table>
           </div>
         `;
       } else {
         skusTableHtml = `
-          <div style="margin-top: 8px; font-size: 12.5px; color: #991b1b; background: #fff5f5; padding: 10px 14px; border-radius: 6px; border: 1px solid #fecaca;">
-            <b>Resposta oficial da LG.com/br:</b> ${escapeHtml(c.message || 'O código do cupom é inválido, expirado ou não se aplica aos produtos desta categoria.')}
-            ${scopeLabel === 'ALL_FAST' ? `<div style="margin-top:4px;font-size:11.5px;color:#7f1d1d;">💡 <i>Dica:</i> Se este cupom foi criado apenas para 1 modelo específico fora da planilha de Novembro, selecione a BU correspondente no <b>Campo 2</b> ou escolha <b>"🌐 Varredura 100% Completa da Loja"</b> para testar todos os ~238 produtos em estoque no site.</div>` : ''}
+          <div style="margin-top: 8px; font-size: 12.5px; color: #991b1b; background: #fff5f5; padding: 10px 14px; border-radius: 8px; border: 1px solid #fecaca;">
+            <b>Resposta oficial do Magento (LG.com/br):</b> ${escapeHtml(c.message || 'O código do cupom é inválido, expirado ou não se aplica aos produtos em estoque.')}
+            <div style="margin-top:4px;font-size:11.5px;color:#7f1d1d;">💡 <i>Dica:</i> Se este cupom foi criado há poucos minutos ou para 1 SKU específico, informe o SKU no <b>Campo 3</b> ou clique em <b>🔄 Forçar Carrinho Novo</b>.</div>
           </div>
         `;
       }
