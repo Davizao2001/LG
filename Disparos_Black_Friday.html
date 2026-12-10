@@ -1906,9 +1906,9 @@ window.onerror = function(msg, url, line) {
 <!-- Drag & Drop Fullscreen Overlay -->
 <div id="dragDropOverlay" class="drag-drop-overlay">
   <div class="drop-zone-card">
-    <svg class="icon" style="width: 52px; height: 52px; color: #16a34a; margin: 0 auto 10px auto; display: block;" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-    <h3>Solte a nova planilha aqui</h3>
-    <p>Arraste o arquivo <b>.xlsx</b> da semana para atualizar o cronograma, ofertas e cupons automaticamente.</p>
+    <svg class="icon" style="width: 52px; height: 52px; color: var(--apple-blue); margin: 0 auto 10px auto; display: block;" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+    <h3>Solte o arquivo aqui</h3>
+    <p>Detecção automática: <b>CSV/Excel do GA4</b>, <b>Databricks (Cupons)</b> ou <b>Planilha de Disparos (.xlsx)</b>.</p>
   </div>
 </div>
 
@@ -2457,10 +2457,16 @@ window.onerror = function(msg, url, line) {
           </p>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button type="button" class="btn btn-sm btn-primary" onclick="document.getElementById('csvGa4Input').click()" title="Importar relatório exportado direto do Google Analytics 4 (.csv ou .xlsx)">
+          <button type="button" class="btn btn-sm btn-primary" onclick="document.getElementById('csvGa4Input').click()" title="Importar relatório exportado direto do Google Analytics 4 (.csv ou .xlsx) — ou arraste o arquivo para qualquer lugar da tela!">
             <span>📊 Importar CSV / Excel GA4</span>
           </button>
           <input type="file" id="csvGa4Input" accept=".csv,.xlsx,.xls,text/csv" style="display:none;">
+          <button type="button" class="btn btn-sm" id="btnSyncGa4Sheets" onclick="syncGa4FromGoogleSheets(false)" title="Puxar automaticamente do Google Sheets (Add-on GA4 Reports Builder) em 1 clique">
+            <span>🔗 Sincronizar Google Sheets</span>
+          </button>
+          <button type="button" class="btn btn-sm btn-ghost" onclick="openGa4SheetsModal()" title="Configurar ou trocar o link do Google Sheets do GA4">
+            <span>⚙️ Link Sheets</span>
+          </button>
           <button type="button" class="btn btn-sm" onclick="document.getElementById('pasteGa4Modal').classList.add('open')" title="Colar linhas copiadas da tabela do Google Analytics 4">
             <span>📋 Colar do GA4</span>
           </button>
@@ -3023,6 +3029,34 @@ window.onerror = function(msg, url, line) {
     <div class="modal-foot">
       <button type="button" class="btn" onclick="document.getElementById('pasteGa4Modal').classList.remove('open')">Cancelar</button>
       <button type="button" class="btn btn-primary" onclick="importGa4FromPastedText()">Importar para Painel GA4</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Sincronizar Google Sheets (GA4 Automático) -->
+<div class="modal-overlay" id="ga4SheetsModal">
+  <div class="modal-window" style="width: min(640px, 94vw);">
+    <div class="modal-head">
+      <div>
+        <h2>Sincronizar GA4 via Google Sheets (1 Clique)</h2>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Use o complemento gratuito <b>GA4 Reports Builder</b> no Google Sheets para atualizar sozinho todo dia e puxar aqui.</p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('ga4SheetsModal').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background: rgba(0, 113, 227, 0.06); border: 1px solid rgba(0, 113, 227, 0.16); border-radius: 12px; padding: 12px 14px; font-size: 12.5px; line-height: 1.5;">
+        <b>Como configurar 1 única vez:</b><br>
+        1. No Google Sheets, use o Add-on <i>GA4 Reports Builder</i> com seu próprio login e agende o relatório <code>_wpp_business</code>.<br>
+        2. Clique em <b>Arquivo → Compartilhar → Publicar na web (CSV)</b> (ou compartilhe como <i>Qualquer pessoa com o link · Leitor</i>) e cole a URL abaixo:
+      </div>
+      <div class="field-group">
+        <label>Link do Google Sheets (será salvo para os próximos cliques)</label>
+        <input type="url" id="ga4SheetsUrlInput" placeholder="https://docs.google.com/spreadsheets/d/..." style="font-family: var(--font-mono); font-size: 12px;">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" onclick="document.getElementById('ga4SheetsModal').classList.remove('open')">Cancelar</button>
+      <button type="button" class="btn btn-primary" onclick="saveAndSyncGa4Sheets()">Salvar & Sincronizar Agora</button>
     </div>
   </div>
 </div>
@@ -8927,6 +8961,73 @@ function parseCsvDelimitedLines(text) {
   });
 }
 
+function processDatabricksMatrix(rowsMatrix, sourceName) {
+  if (!rowsMatrix || rowsMatrix.length < 2) throw new Error('Arquivo vazio ou sem linhas de dados.');
+
+  const header = rowsMatrix[0].map(h => String(h || '').toLowerCase().trim());
+  const findColByPriority = (preds, excludeSet = new Set()) => {
+    for (const p of preds) {
+      const idx = header.findIndex((h, i) => !excludeSet.has(i) && h.includes(p));
+      if (idx >= 0) return idx;
+    }
+    return -1;
+  };
+
+  const usedCols = new Set();
+  const idxCoupon = findColByPriority(['cupom', 'coupon_code', 'coupon', 'voucher', 'codigo', 'code'], usedCols);
+  if (idxCoupon >= 0) usedCols.add(idxCoupon);
+  const idxPedidos = findColByPriority(['total_pedidos', 'pedidos_fechados', 'pedidos', 'orders', 'qtd_pedidos', 'count'], usedCols);
+  if (idxPedidos >= 0) usedCols.add(idxPedidos);
+  const idxValue = findColByPriority(['receita_total_reais', 'receita_reais', 'receita_itens_reais', 'receita', 'total_purchased_value', 'sku_purchased_value', 'base_grand_total', 'grand_total', 'valor_pedido', 'valor', 'revenue', 'amount', 'price'], usedCols);
+  if (idxValue >= 0) usedCols.add(idxValue);
+  const idxLastDate = findColByPriority(['ultimo_pedido', 'ultima_venda', 'purchase_date', 'created_at', 'data_compra', 'data'], usedCols);
+
+  const isAggregated = idxPedidos >= 0;
+  const freshCounts = {};
+  let importedCount = 0;
+
+  for (let i = 1; i < rowsMatrix.length; i++) {
+    const cols = rowsMatrix[i];
+    if (!cols || !cols.length) continue;
+    const couponCode = String(cols[idxCoupon >= 0 ? idxCoupon : 0] || '').trim().toUpperCase();
+    if (!couponCode) continue;
+
+    const pedidosRow = isAggregated ? Math.round(parseSmartNumber(cols[idxPedidos])) : 1;
+    const receitaRow = parseSmartNumber(cols[idxValue >= 0 ? idxValue : (isAggregated ? 2 : 1)]);
+    const lastDateRow = idxLastDate >= 0 ? String(cols[idxLastDate] || '').trim() : '';
+
+    if (!freshCounts[couponCode]) {
+      freshCounts[couponCode] = {
+        pedidos: 0,
+        receita: 0,
+        canal: classifyCouponChannelUi(couponCode),
+        ultimoPedido: lastDateRow
+      };
+    }
+    freshCounts[couponCode].pedidos += pedidosRow;
+    freshCounts[couponCode].receita += receitaRow;
+    if (lastDateRow && lastDateRow > (freshCounts[couponCode].ultimoPedido || '')) {
+      freshCounts[couponCode].ultimoPedido = lastDateRow;
+    }
+    importedCount++;
+  }
+
+  Object.keys(freshCounts).forEach(code => {
+    couponPerformance[code] = {
+      pedidos: freshCounts[code].pedidos,
+      receita: Math.round(freshCounts[code].receita * 100) / 100,
+      canal: freshCounts[code].canal,
+      ultimoPedido: freshCounts[code].ultimoPedido
+    };
+  });
+
+  LS.set('coupon_perf', couponPerformance);
+  renderCouponsDashboard();
+  const subEl = document.getElementById('perfSyncSubtitle');
+  if (subEl) subEl.textContent = `Base importada de "${sourceName}" (${Object.keys(freshCounts).length} cupons · ${isAggregated ? 'Modo Agregado Databricks' : 'Modo Pedido a Pedido'}).`;
+  showToast(`✅ ${Object.keys(freshCounts).length} cupons do Databricks importados (${importedCount} linhas)!`);
+}
+
 /* Importação Inteligente de CSV ou Excel (.csv, .xlsx) do Databricks */
 document.getElementById('csvDatabricks').onchange = async (e) => {
   const file = e.target.files && e.target.files[0];
@@ -8943,71 +9044,7 @@ document.getElementById('csvDatabricks').onchange = async (e) => {
       const text = await file.text();
       rowsMatrix = parseCsvDelimitedLines(text);
     }
-
-    if (rowsMatrix.length < 2) throw new Error('Arquivo vazio ou sem linhas de dados.');
-
-    const header = rowsMatrix[0].map(h => String(h || '').toLowerCase().trim());
-    const findColByPriority = (preds, excludeSet = new Set()) => {
-      for (const p of preds) {
-        const idx = header.findIndex((h, i) => !excludeSet.has(i) && h.includes(p));
-        if (idx >= 0) return idx;
-      }
-      return -1;
-    };
-
-    const usedCols = new Set();
-    const idxCoupon = findColByPriority(['cupom', 'coupon_code', 'coupon', 'voucher', 'codigo', 'code'], usedCols);
-    if (idxCoupon >= 0) usedCols.add(idxCoupon);
-    const idxPedidos = findColByPriority(['total_pedidos', 'pedidos_fechados', 'pedidos', 'orders', 'qtd_pedidos', 'count'], usedCols);
-    if (idxPedidos >= 0) usedCols.add(idxPedidos);
-    const idxValue = findColByPriority(['receita_total_reais', 'receita_reais', 'receita_itens_reais', 'receita', 'total_purchased_value', 'sku_purchased_value', 'base_grand_total', 'grand_total', 'valor_pedido', 'valor', 'revenue', 'amount', 'price'], usedCols);
-    if (idxValue >= 0) usedCols.add(idxValue);
-    const idxLastDate = findColByPriority(['ultimo_pedido', 'ultima_venda', 'purchase_date', 'created_at', 'data_compra', 'data'], usedCols);
-
-    const isAggregated = idxPedidos >= 0;
-    const freshCounts = {};
-    let importedCount = 0;
-
-    for (let i = 1; i < rowsMatrix.length; i++) {
-      const cols = rowsMatrix[i];
-      if (!cols || !cols.length) continue;
-      const couponCode = String(cols[idxCoupon >= 0 ? idxCoupon : 0] || '').trim().toUpperCase();
-      if (!couponCode) continue;
-
-      const pedidosRow = isAggregated ? Math.round(parseSmartNumber(cols[idxPedidos])) : 1;
-      const receitaRow = parseSmartNumber(cols[idxValue >= 0 ? idxValue : (isAggregated ? 2 : 1)]);
-      const lastDateRow = idxLastDate >= 0 ? String(cols[idxLastDate] || '').trim() : '';
-
-      if (!freshCounts[couponCode]) {
-        freshCounts[couponCode] = {
-          pedidos: 0,
-          receita: 0,
-          canal: classifyCouponChannelUi(couponCode),
-          ultimoPedido: lastDateRow
-        };
-      }
-      freshCounts[couponCode].pedidos += pedidosRow;
-      freshCounts[couponCode].receita += receitaRow;
-      if (lastDateRow && lastDateRow > (freshCounts[couponCode].ultimoPedido || '')) {
-        freshCounts[couponCode].ultimoPedido = lastDateRow;
-      }
-      importedCount++;
-    }
-
-    Object.keys(freshCounts).forEach(code => {
-      couponPerformance[code] = {
-        pedidos: freshCounts[code].pedidos,
-        receita: Math.round(freshCounts[code].receita * 100) / 100,
-        canal: freshCounts[code].canal,
-        ultimoPedido: freshCounts[code].ultimoPedido
-      };
-    });
-
-    LS.set('coupon_perf', couponPerformance);
-    renderCouponsDashboard();
-    const subEl = document.getElementById('perfSyncSubtitle');
-    if (subEl) subEl.textContent = `Base importada de "${file.name}" (${Object.keys(freshCounts).length} cupons · ${isAggregated ? 'Modo Agregado Databricks' : 'Modo Pedido a Pedido'}).`;
-    showToast(`✅ ${Object.keys(freshCounts).length} cupons importados (${importedCount} linhas processadas)!`);
+    processDatabricksMatrix(rowsMatrix, file.name);
   } catch (err) {
     alert('Erro ao ler arquivo do Databricks: ' + err.message);
   } finally {
@@ -9394,6 +9431,96 @@ window.addEventListener('dragover', (e) => {
   e.preventDefault();
 });
 
+function openGa4SheetsModal() {
+  const saved = LS.get('ga4_sheets_url', '');
+  const inp = document.getElementById('ga4SheetsUrlInput');
+  if (inp) inp.value = saved || '';
+  document.getElementById('ga4SheetsModal')?.classList.add('open');
+}
+
+async function saveAndSyncGa4Sheets() {
+  const url = (document.getElementById('ga4SheetsUrlInput')?.value || '').trim();
+  if (!url) {
+    showToast('⚠️ Cole o link do Google Sheets primeiro.');
+    return;
+  }
+  LS.set('ga4_sheets_url', url);
+  document.getElementById('ga4SheetsModal')?.classList.remove('open');
+  await syncGa4FromGoogleSheets(true, url);
+}
+
+async function syncGa4FromGoogleSheets(skipModalCheck = false, overrideUrl = '') {
+  const targetUrl = overrideUrl || LS.get('ga4_sheets_url', '');
+  if (!targetUrl && !skipModalCheck) {
+    openGa4SheetsModal();
+    return;
+  }
+  await ensureBackendReady();
+  if (!window.__LOCAL_SERVER__) {
+    showToast('⚠️ Abra pela Vercel para sincronizar Google Sheets sem bloqueio CORS.');
+    return;
+  }
+
+  const btn = document.getElementById('btnSyncGa4Sheets');
+  const orig = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span>⏳ Sincronizando Sheets...</span>'; }
+
+  try {
+    const r = await fetch('/api/fetch-sheets-csv', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: targetUrl })
+    });
+    const payload = await r.json();
+    if (!r.ok || !payload.ok || !payload.csvText) {
+      throw new Error(payload.error || 'Falha ao ler Google Sheets.');
+    }
+    const matrix = parseCsvDelimitedLines(payload.csvText);
+    processGa4Matrix(matrix, 'Google Sheets (GA4)');
+  } catch (err) {
+    alert('Aviso Google Sheets: ' + (err.message || err));
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+  }
+}
+
+async function smartHandleDroppedFile(file) {
+  let matrix = [];
+  if (/\.xlsx?$/i.test(file.name) && typeof XLSX !== 'undefined') {
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array' });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+  } else if (/\.csv$/i.test(file.name)) {
+    matrix = parseCsvDelimitedLines(await file.text());
+  } else {
+    alert('Por favor, solte um arquivo .csv, .xlsx ou .xls.');
+    return;
+  }
+
+  // Detecta se é GA4 (linhas # do Analytics ou colunas de Campanha/Sessões/add_to_cart/purchase)
+  const hasGa4Comments = matrix.slice(0, 12).some(r => String(r?.[0] || '').trim().startsWith('#') && /analytics|ga4|google/i.test(r.join(' ')));
+  const cleanRows = matrix.filter(r => r && r.some(c => String(c || '').trim() !== '') && !String(r[0] || '').trim().startsWith('#'));
+  const headerStr = (cleanRows[0] || []).map(h => String(h || '').toLowerCase()).join(' | ');
+
+  if (hasGa4Comments || /(campanha da sessão|session campaign|sessões engajadas|engaged sessions|add_to_cart|eventos principais|key events)/i.test(headerStr)) {
+    processGa4Matrix(matrix, file.name);
+    switchMainView('viewPerformance');
+    setTimeout(() => document.getElementById('ga4AnalyticsSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+    return;
+  }
+
+  // Detecta se é Databricks (colunas cupom, coupon_code, total_pedidos, receita_total_reais, etc.)
+  if (/(cupom|coupon_code|total_pedidos|receita_total_reais|total_purchased_value|voucher)/i.test(headerStr)) {
+    processDatabricksMatrix(cleanRows, file.name);
+    switchMainView('viewPerformance');
+    return;
+  }
+
+  // Caso contrário, trata como Planilha Semanal de Disparos (.xlsx)
+  await processUploadedExcel(file);
+}
+
 window.addEventListener('drop', async (e) => {
   e.preventDefault();
   dragCounter = 0;
@@ -9403,9 +9530,9 @@ window.addEventListener('drop', async (e) => {
   const file = e.dataTransfer?.files?.[0];
   if (file) {
     if (/\.(xlsx|xls|csv)$/i.test(file.name)) {
-      await processUploadedExcel(file);
+      await smartHandleDroppedFile(file);
     } else {
-      alert('Por favor, solte um arquivo Excel (.xlsx ou .xls).');
+      alert('Por favor, solte um arquivo .csv, .xlsx ou .xls.');
     }
   }
 });
