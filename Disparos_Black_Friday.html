@@ -2386,6 +2386,104 @@ window.onerror = function(msg, url, line) {
       </div>
     </div>
 
+    <!-- =========================================================
+         SEÇÃO GA4: LINKS PARAMETRIZADOS (CRM · WPP BUSINESS · BF)
+         ========================================================= -->
+    <div class="table-card" id="ga4AnalyticsSection" style="padding: 22px 24px; display: flex; flex-direction: column; gap: 18px; margin-top: 8px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid rgba(0,0,0,0.06); padding-bottom: 16px;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span style="background: rgba(0, 113, 227, 0.11); color: var(--apple-blue); font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; letter-spacing: 0.04em;">GOOGLE ANALYTICS 4 · CRM</span>
+            <h2 style="font-size: 18px; font-weight: 700; margin: 0;">Links Parametrizados (wpp_business, BF, SFMC & Formulários)</h2>
+          </div>
+          <p id="ga4Subtitle" style="font-size: 12.5px; color: var(--text-muted); margin-top: 4px;">
+            Desempenho de sessões, engajamento, add_to_cart e compras (purchase) por campanha UTM parametrizada no GA4.
+          </p>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-sm btn-primary" onclick="document.getElementById('csvGa4Input').click()" title="Importar relatório exportado direto do Google Analytics 4 (.csv ou .xlsx)">
+            <span>📊 Importar CSV / Excel GA4</span>
+          </button>
+          <input type="file" id="csvGa4Input" accept=".csv,.xlsx,.xls,text/csv" style="display:none;">
+          <button type="button" class="btn btn-sm" onclick="document.getElementById('pasteGa4Modal').classList.add('open')" title="Colar linhas copiadas da tabela do Google Analytics 4">
+            <span>📋 Colar do GA4</span>
+          </button>
+          <button type="button" class="btn btn-sm" onclick="exportGa4Excel()" title="Exportar estatísticas de links parametrizados para Excel (.xlsx)">
+            <span>📥 Exportar Excel GA4</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KPIs do GA4 -->
+      <div class="dash-kpis">
+        <div class="kpi-card" style="box-shadow: none; background: #f9f9fb;">
+          <span class="kpi-title">Sessões Parametrizadas</span>
+          <span class="kpi-value" id="ga4KpiSessoes">0</span>
+          <span class="kpi-sub" id="ga4KpiSessoesSub">Filtro _wpp_business / CRM</span>
+        </div>
+        <div class="kpi-card" style="box-shadow: none; background: #f9f9fb;">
+          <span class="kpi-title">Sessões Engajadas</span>
+          <span class="kpi-value" id="ga4KpiEngajadas">0</span>
+          <span class="kpi-sub" id="ga4KpiTaxaEng">0% de engajamento</span>
+        </div>
+        <div class="kpi-card" style="box-shadow: none; background: #f9f9fb;">
+          <span class="kpi-title">Add to Cart (Eventos)</span>
+          <span class="kpi-value" id="ga4KpiAddToCart" style="color: var(--apple-blue);">0</span>
+          <span class="kpi-sub" id="ga4KpiAddRate">0% das sessões</span>
+        </div>
+        <div class="kpi-card" style="box-shadow: none; background: #f9f9fb;">
+          <span class="kpi-title">Compras (Purchase)</span>
+          <span class="kpi-value" id="ga4KpiPurchase" style="color: var(--lg-red);">0</span>
+          <span class="kpi-sub" id="ga4KpiConvRate">0% conversão</span>
+        </div>
+      </div>
+
+      <!-- Breakdown por Parametrização CRM -->
+      <div id="ga4TagSummaryGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px;"></div>
+
+      <!-- Filtros & Tabela GA4 -->
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+        <span style="font-size: 12.5px; font-weight: 600; color: var(--text-muted);" id="ga4TableCount">0 campanhas parametrizadas</span>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <input type="text" id="ga4SearchInput" placeholder="Buscar utm_campaign, SKU, bf..." oninput="renderGa4AnalyticsSection()" style="width: 210px; padding: 6px 11px; font-size: 12.5px; border-radius: 10px; border: 1px solid rgba(0,0,0,0.13);">
+          <select id="ga4TagFilter" onchange="renderGa4AnalyticsSection()" style="width: auto; padding: 6px 10px; font-size: 12px;">
+            <option value="ALL">Todas as Parametrizações</option>
+            <option value="WPP_BUSINESS">_wpp_business (Canal WhatsApp)</option>
+            <option value="BF">Black Friday (bf / blackfriday)</option>
+            <option value="FORMULARIO">Formulário BF (formulariobf)</option>
+            <option value="CUPOM">Cupom / Promo (cupom15off, etc.)</option>
+            <option value="SKU">Disparo Produto (SKU Direto)</option>
+            <option value="LIVE">Live Commerce (livelg)</option>
+          </select>
+          <select id="ga4SortSelect" onchange="renderGa4AnalyticsSection()" style="width: auto; padding: 6px 10px; font-size: 12px;">
+            <option value="SESSOES_DESC">Ordenar: Mais Sessões</option>
+            <option value="PURCHASE_DESC">Ordenar: Mais Compras (Purchase)</option>
+            <option value="ATC_DESC">Ordenar: Mais Add to Cart</option>
+            <option value="ENG_DESC">Ordenar: Maior Taxa Engajamento</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="overflow-x: auto; border: 1px solid rgba(0,0,0,0.06); border-radius: 14px;">
+        <table class="cupons-table">
+          <thead>
+            <tr>
+              <th>Campanha da Sessão (utm_campaign)</th>
+              <th>Parametrização CRM</th>
+              <th>Sessões</th>
+              <th>Engajadas</th>
+              <th>Taxa Eng.</th>
+              <th>Tempo Médio</th>
+              <th>Add to Cart</th>
+              <th>Compras (Purchase)</th>
+              <th>Conv. %</th>
+            </tr>
+          </thead>
+          <tbody id="ga4TableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
   </div>
 </div>
 
@@ -2840,6 +2938,29 @@ window.onerror = function(msg, url, line) {
     <div class="modal-foot">
       <button type="button" class="btn" onclick="document.getElementById('databricksConnectModal').classList.remove('open')">Cancelar</button>
       <button type="button" class="btn btn-primary" onclick="submitDatabricksModalSync()">⚡ Sincronizar Agora</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Colar Dados do Google Analytics 4 (GA4) -->
+<div class="modal-overlay" id="pasteGa4Modal">
+  <div class="modal-window" style="width: min(720px, 94vw);">
+    <div class="modal-head">
+      <div>
+        <h2>Colar Tabela do Google Analytics 4 (GA4)</h2>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Copie as linhas da tabela de Campanhas da Sessão no GA4 e cole abaixo.</p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('pasteGa4Modal').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-group">
+        <label>Formato aceito: Campanha | Sessões | Engajadas | Taxa Eng. | Add to Cart | Purchase (separado por TAB, ; ou ,)</label>
+        <textarea id="pasteGa4Textarea" placeholder="BR_25112026_WM_cupom15off_SP_wpp_business&#9;147&#9;121&#9;82,31%&#9;45&#9;7,66" style="min-height: 180px; font-family: var(--font-mono); font-size: 12px;"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" onclick="document.getElementById('pasteGa4Modal').classList.remove('open')">Cancelar</button>
+      <button type="button" class="btn btn-primary" onclick="importGa4FromPastedText()">Importar para Painel GA4</button>
     </div>
   </div>
 </div>
@@ -7526,8 +7647,253 @@ function renderCouponsDashboard() {
     `;
   }).join('');
 
+  renderGa4AnalyticsSection();
   renderLiveCouponValidatorOutput();
   renderMasterSheetCouponChipsBar();
+}
+
+/* ==========================================================================
+   GOOGLE ANALYTICS 4 (GA4) — LINKS PARAMETRIZADOS (CRM · WPP_BUSINESS · BF)
+   ========================================================================== */
+const DEFAULT_GA4_DATA = {
+  sourceLabel: 'Relatório GA4 (_wpp_business · Top 10 + Totais do período)',
+  totalsOverride: { sessoes: 3699, engajadas: 2840, taxaEng: 76.78, tempoMedio: '1 min 59 s', addToCart: 636, purchase: 75.48 },
+  rows: [
+    { campaign: 'BR_19112026_formulariobf_t2_wpp_business', sessoes: 329, engajadas: 249, taxaEng: 75.68, tempoMedio: '1 min 28 s', addToCart: 16, purchase: 0.00 },
+    { campaign: 'BR_24112026_blackfriday_t1_wpp_business', sessoes: 242, engajadas: 188, taxaEng: 77.69, tempoMedio: '1 min 19 s', addToCart: 15, purchase: 2.19 },
+    { campaign: 'BR_06112026_formulariobf_wpp_business', sessoes: 199, engajadas: 150, taxaEng: 75.38, tempoMedio: '2 min 34 s', addToCart: 24, purchase: 4.38 },
+    { campaign: 'BR_25112026_WM_cupom15off_SP_wpp_business', sessoes: 147, engajadas: 121, taxaEng: 82.31, tempoMedio: '2 min 51 s', addToCart: 45, purchase: 7.66 },
+    { campaign: 'BR_26112026_WM_cupom15off_SP_wpp_business', sessoes: 114, engajadas: 95, taxaEng: 83.33, tempoMedio: '3 min 00 s', addToCart: 44, purchase: 6.56 },
+    { campaign: 'BR_19112026_s3-q24k233c_wpp_business', sessoes: 102, engajadas: 74, taxaEng: 72.55, tempoMedio: '1 min 17 s', addToCart: 9, purchase: 0.00 },
+    { campaign: 'BR_27112026_blackfriday-lg_00h_wpp_business', sessoes: 95, engajadas: 81, taxaEng: 85.26, tempoMedio: '2 min 34 s', addToCart: 25, purchase: 2.19 },
+    { campaign: 'BR_27112026_livelg_wpp_business', sessoes: 85, engajadas: 67, taxaEng: 78.82, tempoMedio: '1 min 37 s', addToCart: 13, purchase: 3.28 },
+    { campaign: 'BR_06112026_gn-b392pxgb-1_wpp_business', sessoes: 84, engajadas: 61, taxaEng: 72.62, tempoMedio: '1 min 16 s', addToCart: 8, purchase: 2.19 },
+    { campaign: 'BR_05112026_s3-q24k233c_wpp_business', sessoes: 79, engajadas: 66, taxaEng: 83.54, tempoMedio: '3 min 28 s', addToCart: 37, purchase: 5.47 }
+  ]
+};
+
+let ga4AnalyticsData = LS.get('ga4_stats_v1', DEFAULT_GA4_DATA);
+
+function classifyGa4ParamTag(campaignName) {
+  const c = String(campaignName || '').toLowerCase();
+  if (/formulariobf|formulario/.test(c)) return { key: 'FORMULARIO', label: 'Formulário BF', color: '#7c3aed', bg: 'rgba(124,58,237,0.11)' };
+  if (/cupom|off/.test(c)) return { key: 'CUPOM', label: 'Cupom / Promo CRM', color: '#a50034', bg: 'rgba(165,0,52,0.10)' };
+  if (/blackfriday|black_friday|_bf_/.test(c)) return { key: 'BF', label: 'Black Friday (BF)', color: '#ea580c', bg: 'rgba(234,88,12,0.11)' };
+  if (/livelg|live/.test(c)) return { key: 'LIVE', label: 'Live Commerce', color: '#0284c7', bg: 'rgba(2,132,199,0.11)' };
+  if (/(s3-|gn-|gc-|oled|qned|nu85|34g600|32ur|27u|24u|wd18|cv90|as301)/.test(c)) return { key: 'SKU', label: 'Disparo Produto (SKU)', color: '#15803d', bg: 'rgba(40,205,65,0.14)' };
+  return { key: 'WPP_BUSINESS', label: 'CRM / WhatsApp Business', color: '#0071e3', bg: 'rgba(0,113,227,0.11)' };
+}
+
+function renderGa4AnalyticsSection() {
+  const tbody = document.getElementById('ga4TableBody');
+  if (!tbody) return;
+
+  const data = ga4AnalyticsData && Array.isArray(ga4AnalyticsData.rows) ? ga4AnalyticsData : DEFAULT_GA4_DATA;
+  const rows = data.rows || [];
+
+  const q = (document.getElementById('ga4SearchInput')?.value || '').trim().toLowerCase();
+  const tagFilter = document.getElementById('ga4TagFilter')?.value || 'ALL';
+  const sortMode = document.getElementById('ga4SortSelect')?.value || 'SESSOES_DESC';
+
+  const enriched = rows.map(r => ({ ...r, tagInfo: classifyGa4ParamTag(r.campaign) }));
+
+  // KPIs (usa totalsOverride se presente e sem filtro ativo, senão soma dinâmica das linhas filtradas)
+  let filtered = enriched.filter(r => {
+    const campLower = String(r.campaign || '').toLowerCase();
+    if (tagFilter === 'WPP_BUSINESS' && !campLower.includes('wpp_business')) return false;
+    else if (tagFilter !== 'ALL' && tagFilter !== 'WPP_BUSINESS' && r.tagInfo.key !== tagFilter) return false;
+    if (q && !campLower.includes(q) && !r.tagInfo.label.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  filtered.sort((a, b) => {
+    if (sortMode === 'PURCHASE_DESC') return (b.purchase || 0) - (a.purchase || 0) || (b.sessoes || 0) - (a.sessoes || 0);
+    if (sortMode === 'ATC_DESC') return (b.addToCart || 0) - (a.addToCart || 0) || (b.sessoes || 0) - (a.sessoes || 0);
+    if (sortMode === 'ENG_DESC') return (b.taxaEng || 0) - (a.taxaEng || 0);
+    return (b.sessoes || 0) - (a.sessoes || 0);
+  });
+
+  const useOverride = data.totalsOverride && tagFilter === 'ALL' && !q;
+  const totSessoes = useOverride ? data.totalsOverride.sessoes : filtered.reduce((acc, x) => acc + (Number(x.sessoes) || 0), 0);
+  const totEng = useOverride ? data.totalsOverride.engajadas : filtered.reduce((acc, x) => acc + (Number(x.engajadas) || 0), 0);
+  const totAtc = useOverride ? data.totalsOverride.addToCart : filtered.reduce((acc, x) => acc + (Number(x.addToCart) || 0), 0);
+  const totPur = useOverride ? data.totalsOverride.purchase : filtered.reduce((acc, x) => acc + (Number(x.purchase) || 0), 0);
+  const taxaEngGeral = useOverride ? data.totalsOverride.taxaEng : (totSessoes > 0 ? (totEng / totSessoes) * 100 : 0);
+  const atcRate = totSessoes > 0 ? (totAtc / totSessoes) * 100 : 0;
+  const convRate = totSessoes > 0 ? (totPur / totSessoes) * 100 : 0;
+
+  document.getElementById('ga4KpiSessoes').textContent = Math.round(totSessoes).toLocaleString('pt-BR');
+  document.getElementById('ga4KpiSessoesSub').textContent = useOverride ? 'Total GA4 (116 campanhas _wpp_business)' : `${filtered.length} campanha(s) filtrada(s)`;
+  document.getElementById('ga4KpiEngajadas').textContent = Math.round(totEng).toLocaleString('pt-BR');
+  document.getElementById('ga4KpiTaxaEng').textContent = `${taxaEngGeral.toFixed(2).replace('.', ',')}% engajamento${useOverride && data.totalsOverride.tempoMedio ? ' · ' + data.totalsOverride.tempoMedio : ''}`;
+  document.getElementById('ga4KpiAddToCart').textContent = Math.round(totAtc).toLocaleString('pt-BR');
+  document.getElementById('ga4KpiAddRate').textContent = `${atcRate.toFixed(2).replace('.', ',')}% das sessões`;
+  document.getElementById('ga4KpiPurchase').textContent = totPur.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  document.getElementById('ga4KpiConvRate').textContent = `${convRate.toFixed(2).replace('.', ',')}% conversão`;
+  document.getElementById('ga4Subtitle').textContent = `${data.sourceLabel || 'GA4 CRM'} · Parametrizações _wpp_business, BF, formulários e cupons.`;
+  document.getElementById('ga4TableCount').textContent = `Exibindo ${filtered.length} de ${rows.length} campanhas parametrizadas`;
+
+  // Cards resumo por tipo de parametrização
+  const tagSummaryEl = document.getElementById('ga4TagSummaryGrid');
+  if (tagSummaryEl) {
+    const groups = {};
+    enriched.forEach(r => {
+      const k = r.tagInfo.key;
+      if (!groups[k]) groups[k] = { ...r.tagInfo, count: 0, sessoes: 0, atc: 0, purchase: 0 };
+      groups[k].count += 1;
+      groups[k].sessoes += Number(r.sessoes) || 0;
+      groups[k].atc += Number(r.addToCart) || 0;
+      groups[k].purchase += Number(r.purchase) || 0;
+    });
+    tagSummaryEl.innerHTML = Object.values(groups).sort((a, b) => b.sessoes - a.sessoes).map(g => `
+      <div onclick="document.getElementById('ga4TagFilter').value='${g.key}'; renderGa4AnalyticsSection();" style="cursor:pointer;padding:11px 13px;border-radius:14px;background:#fff;border:1px solid rgba(0,0,0,0.065);display:flex;flex-direction:column;gap:4px;transition:transform 0.16s ease;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <span style="font-size:11px;font-weight:700;color:${g.color};background:${g.bg};padding:2px 8px;border-radius:999px;">${g.label}</span>
+          <span style="font-size:11px;color:var(--text-subtle);">${g.count} camp.</span>
+        </div>
+        <div style="font-size:16px;font-weight:800;color:var(--text-main);font-variant-numeric:tabular-nums;">${Math.round(g.sessoes).toLocaleString('pt-BR')} <span style="font-size:11px;font-weight:600;color:var(--text-muted);">sessões</span></div>
+        <div style="font-size:11px;color:var(--text-muted);font-variant-numeric:tabular-nums;">🛒 ${Math.round(g.atc)} cart &bull; 💰 <b>${g.purchase.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b> comp.</div>
+      </div>
+    `).join('');
+  }
+
+  tbody.innerHTML = filtered.map(r => {
+    const conv = r.sessoes > 0 ? ((r.purchase / r.sessoes) * 100) : 0;
+    return `
+      <tr>
+        <td><span style="font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--text-main); word-break: break-all;">${escapeHtml(r.campaign)}</span></td>
+        <td><span style="font-size: 11px; font-weight: 700; color: ${r.tagInfo.color}; background: ${r.tagInfo.bg}; padding: 3px 9px; border-radius: 999px; white-space: nowrap;">${r.tagInfo.label}</span></td>
+        <td style="font-weight: 700;">${Math.round(r.sessoes || 0).toLocaleString('pt-BR')}</td>
+        <td>${Math.round(r.engajadas || 0).toLocaleString('pt-BR')}</td>
+        <td><span style="font-weight: 600; color: ${(r.taxaEng || 0) >= 80 ? '#15803d' : 'var(--text-main)'};">${Number(r.taxaEng || 0).toFixed(2).replace('.', ',')}%</span></td>
+        <td style="font-size: 12px; color: var(--text-muted); white-space: nowrap;">${escapeHtml(r.tempoMedio || '--')}</td>
+        <td style="font-weight: 700; color: var(--apple-blue);">${Math.round(r.addToCart || 0).toLocaleString('pt-BR')}</td>
+        <td style="font-weight: 800; color: ${(r.purchase || 0) > 0 ? 'var(--lg-red)' : 'var(--text-subtle)'};">${Number(r.purchase || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+        <td style="font-weight: 700;">${conv.toFixed(2).replace('.', ',')}%</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function processGa4Matrix(rowsMatrix, sourceName) {
+  // GA4 CSVs trazem linhas de comentário iniciadas com '#' no topo
+  const cleanRows = (rowsMatrix || []).filter(r => r && r.some(c => String(c || '').trim() !== '') && !String(r[0] || '').trim().startsWith('#'));
+  if (cleanRows.length < 2) throw new Error('Nenhuma linha de campanha encontrada no arquivo do GA4.');
+
+  const header = cleanRows[0].map(h => String(h || '').toLowerCase().trim());
+  const findCol = (preds, excl = new Set()) => {
+    for (const p of preds) {
+      const idx = header.findIndex((h, i) => !excl.has(i) && h.includes(p));
+      if (idx >= 0) return idx;
+    }
+    return -1;
+  };
+  const used = new Set();
+  const iCamp = findCol(['campanha', 'campaign', 'utm_campaign', 'sessão', 'session'], used); if (iCamp >= 0) used.add(iCamp);
+  const iEng = findCol(['engajada', 'engaged'], used); if (iEng >= 0) used.add(iEng);
+  const iTaxa = findCol(['taxa de engajamento', 'engagement rate', 'taxa'], used); if (iTaxa >= 0) used.add(iTaxa);
+  const iTempo = findCol(['engajamento médio', 'tempo', 'average engagement', 'duration'], used); if (iTempo >= 0) used.add(iTempo);
+  const iAtc = findCol(['add_to_cart', 'contagem de eventos', 'event count', 'cart'], used); if (iAtc >= 0) used.add(iAtc);
+  const iPur = findCol(['purchase', 'principais', 'key events', 'conversions', 'compras'], used); if (iPur >= 0) used.add(iPur);
+  const iSess = findCol(['sessões', 'sessions', 'sessoes'], used); if (iSess >= 0) used.add(iSess);
+
+  const parsedRows = [];
+  for (let i = 1; i < cleanRows.length; i++) {
+    const cols = cleanRows[i];
+    const camp = String(cols[iCamp >= 0 ? iCamp : 0] || '').trim();
+    if (!camp || /^(total|grand total|\(not set\))$/i.test(camp)) continue;
+
+    const sessoes = parseSmartNumber(cols[iSess >= 0 ? iSess : 1]);
+    const engajadas = iEng >= 0 ? parseSmartNumber(cols[iEng]) : 0;
+    let taxaEng = iTaxa >= 0 ? parseSmartNumber(String(cols[iTaxa]).replace('%', '')) : 0;
+    if (taxaEng > 0 && taxaEng <= 1) taxaEng = taxaEng * 100;
+    if (!taxaEng && sessoes > 0 && engajadas > 0) taxaEng = (engajadas / sessoes) * 100;
+    const tempoMedio = iTempo >= 0 ? String(cols[iTempo] || '').trim() : '--';
+    const addToCart = iAtc >= 0 ? parseSmartNumber(cols[iAtc]) : 0;
+    const purchase = iPur >= 0 ? parseSmartNumber(cols[iPur]) : 0;
+
+    parsedRows.push({ campaign: camp, sessoes, engajadas, taxaEng, tempoMedio, addToCart, purchase });
+  }
+
+  if (!parsedRows.length) throw new Error('Nenhuma campanha válida encontrada após o cabeçalho.');
+
+  ga4AnalyticsData = {
+    sourceLabel: `Importado de "${sourceName}" (${new Date().toLocaleDateString('pt-BR')})`,
+    totalsOverride: null,
+    rows: parsedRows
+  };
+  LS.set('ga4_stats_v1', ga4AnalyticsData);
+  renderGa4AnalyticsSection();
+  showToast(`✅ GA4 atualizado: ${parsedRows.length} campanhas parametrizadas importadas!`);
+}
+
+const csvGa4El = document.getElementById('csvGa4Input');
+if (csvGa4El) {
+  csvGa4El.onchange = async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      let matrix = [];
+      if (/\.xlsx?$/i.test(file.name) && typeof XLSX !== 'undefined') {
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: 'array' });
+        matrix = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+      } else {
+        matrix = parseCsvDelimitedLines(await file.text());
+      }
+      processGa4Matrix(matrix, file.name);
+    } catch (err) {
+      alert('Erro ao importar arquivo do GA4: ' + err.message);
+    } finally {
+      e.target.value = '';
+    }
+  };
+}
+
+function importGa4FromPastedText() {
+  const txt = (document.getElementById('pasteGa4Textarea')?.value || '').trim();
+  if (!txt) {
+    showToast('⚠️ Cole as linhas da tabela do GA4 antes de importar.');
+    return;
+  }
+  try {
+    const matrix = parseCsvDelimitedLines(txt);
+    // Se colaram sem cabeçalho, injeta cabeçalho padrão
+    const firstIsHeader = /campanha|campaign|sess/i.test(String(matrix[0]?.[0] || ''));
+    const fullMatrix = firstIsHeader
+      ? matrix
+      : [['campaign', 'sessoes', 'engajadas', 'taxa', 'add_to_cart', 'purchase'], ...matrix];
+    processGa4Matrix(fullMatrix, 'Tabela Colada GA4');
+    document.getElementById('pasteGa4Modal')?.classList.remove('open');
+  } catch (err) {
+    alert('Erro ao ler dados colados do GA4: ' + err.message);
+  }
+}
+
+function exportGa4Excel() {
+  if (typeof XLSX === 'undefined') {
+    showToast('⚠️ Biblioteca Excel não carregada.');
+    return;
+  }
+  const rows = (ga4AnalyticsData?.rows || DEFAULT_GA4_DATA.rows).map(r => {
+    const tag = classifyGa4ParamTag(r.campaign);
+    return {
+      'Campanha (utm_campaign)': r.campaign,
+      'Parametrização CRM': tag.label,
+      'Sessões': r.sessoes,
+      'Sessões Engajadas': r.engajadas,
+      'Taxa de Engajamento (%)': Math.round((r.taxaEng || 0) * 100) / 100,
+      'Tempo Médio': r.tempoMedio || '',
+      'Add to Cart': r.addToCart,
+      'Compras (Purchase)': r.purchase,
+      'Taxa de Conversão (%)': r.sessoes > 0 ? Math.round((r.purchase / r.sessoes) * 10000) / 100 : 0
+    };
+  });
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'GA4 Links Parametrizados');
+  XLSX.writeFile(wb, `GA4_Links_Parametrizados_CRM_LG_${getLocalISODate()}.xlsx`);
+  showToast(`📥 Excel GA4 exportado com ${rows.length} campanhas!`);
 }
 
 const MASTER_NOVEMBER_COUPON_GROUPS = {
