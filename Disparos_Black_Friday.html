@@ -786,10 +786,11 @@ window.onerror = function(msg, url, line) {
 
   /* Main Workspace — Apple Light Canvas */
   main.workspace {
-    padding: 30px 38px;
+    padding: 28px 34px;
     max-width: 1440px;
     margin: 0 auto;
     width: 100%;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 24px;
@@ -807,7 +808,7 @@ window.onerror = function(msg, url, line) {
     border-bottom: 1px solid rgba(0, 0, 0, 0.07);
   }
   .current-info h1 {
-    font-size: 28px;
+    font-size: clamp(20px, 2.2vw, 28px);
     font-weight: 700;
     letter-spacing: -0.028em;
     color: var(--text-main);
@@ -1241,13 +1242,14 @@ window.onerror = function(msg, url, line) {
      ========================================================= */
   .dashboard-wrapper {
     flex: 1;
-    padding: 32px 40px;
+    padding: 28px 36px;
     max-width: 1440px;
     margin: 0 auto;
     width: 100%;
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 22px;
   }
   .dash-header {
     display: flex;
@@ -1259,7 +1261,7 @@ window.onerror = function(msg, url, line) {
     border-bottom: 1px solid rgba(0, 0, 0, 0.07);
   }
   .dash-header h1 {
-    font-size: 28px;
+    font-size: clamp(20px, 2.2vw, 28px);
     font-weight: 700;
     letter-spacing: -0.028em;
     color: var(--text-main);
@@ -1535,7 +1537,7 @@ window.onerror = function(msg, url, line) {
       max-width: 1120px;
     }
     .offer-body {
-      grid-template-columns: minmax(300px, 1fr) minmax(340px, 1.15fr) !important;
+      grid-template-columns: minmax(290px, 1fr) minmax(330px, 1.15fr) !important;
       gap: 20px !important;
       padding: 18px !important;
     }
@@ -1543,13 +1545,31 @@ window.onerror = function(msg, url, line) {
 
   @media (max-width: 1440px) {
     header.apple-topbar {
-      padding: 0 18px !important;
+      padding: 8px 18px !important;
+      min-height: 60px;
+      height: auto;
     }
     .header-actions {
       gap: 6px !important;
     }
+    .app-container {
+      grid-template-columns: 274px 1fr;
+    }
     aside.sidebar {
       padding: 16px 12px !important;
+    }
+    main.workspace, .dashboard-wrapper {
+      padding: 22px 26px !important;
+    }
+  }
+
+  /* Performance Analytics 2-col -> 1-col abaixo de 1020px */
+  #perfAnalyticsGrid > * {
+    min-width: 0;
+  }
+  @media (max-width: 1020px) {
+    #perfAnalyticsGrid {
+      grid-template-columns: 1fr !important;
     }
   }
 
@@ -1566,7 +1586,7 @@ window.onerror = function(msg, url, line) {
       border-bottom: 1px solid var(--border) !important;
     }
     main.workspace, .dashboard-wrapper {
-      padding: 20px !important;
+      padding: 18px 20px !important;
     }
   }
 
@@ -1589,12 +1609,17 @@ window.onerror = function(msg, url, line) {
     aside.apple-sidebar.expanded {
       transform: translateX(0);
     }
+    header.apple-topbar {
+      flex-wrap: wrap;
+      gap: 8px !important;
+      padding: 10px 14px !important;
+    }
   }
 
   @media (max-width: 780px) {
     .offer-body {
       grid-template-columns: 1fr !important;
-      padding: 16px !important;
+      padding: 15px !important;
       gap: 16px !important;
     }
     .field-row {
@@ -1607,12 +1632,33 @@ window.onerror = function(msg, url, line) {
     }
     .dash-kpis {
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 12px !important;
+    }
+    .kpi-value {
+      font-size: 24px;
     }
   }
 
-  @media (max-width: 480px) {
+  @media (max-width: 540px) {
+    main.workspace, .dashboard-wrapper {
+      padding: 14px !important;
+      gap: 16px !important;
+    }
     .dash-kpis {
       grid-template-columns: 1fr !important;
+    }
+    .field-row {
+      grid-template-columns: 1fr !important;
+    }
+    .header-actions .btn span {
+      display: none;
+    }
+    #serverStatusBadge {
+      font-size: 10.5px !important;
+      padding: 4px 8px !important;
+    }
+    .modal-body, .modal-head, .modal-foot {
+      padding: 16px !important;
     }
   }
 
@@ -1645,7 +1691,7 @@ window.onerror = function(msg, url, line) {
   }
   .vitrine-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 295px), 1fr));
     gap: 20px;
     padding-bottom: 84px;
   }
@@ -2752,7 +2798,7 @@ window.onerror = function(msg, url, line) {
       </div>
 
       <!-- Seção 2: Ofertas Principais -->
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px;">
         <!-- Oferta 1 (P1) -->
         <div style="border: 1px solid var(--border); border-radius: 16px; padding: 16px; background: #fff; display: flex; flex-direction: column; gap: 10px;">
           <div style="display: flex; align-items: center; justify-content: space-between;">
