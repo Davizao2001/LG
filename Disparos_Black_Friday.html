@@ -1513,7 +1513,7 @@ window.onerror = function(msg, url, line) {
      ========================================================================== */
   html, body {
     max-width: 100vw;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
   .offer-card, .offer-body, .inline-editor, .preview-col, .step-box {
     min-width: 0;
@@ -1563,11 +1563,18 @@ window.onerror = function(msg, url, line) {
     }
   }
 
-  /* Performance Analytics 2-col -> 1-col abaixo de 1020px */
+  /* Performance Analytics 2-col -> 1-col abaixo de 1080px */
   #perfAnalyticsGrid > * {
     min-width: 0;
   }
-  @media (max-width: 1020px) {
+  @media (max-width: 1140px) {
+    header.apple-topbar {
+      flex-wrap: wrap;
+      gap: 8px !important;
+      padding: 8px 16px !important;
+    }
+  }
+  @media (max-width: 1080px) {
     #perfAnalyticsGrid {
       grid-template-columns: 1fr !important;
     }
@@ -1592,6 +1599,9 @@ window.onerror = function(msg, url, line) {
 
   /* Mobile / Meia Tela estreita (<= 860px): Menu lateral vira Drawer deslizante Apple */
   @media (max-width: 860px) {
+    aside.apple-sidebar:not(.expanded) [data-tooltip]::after {
+      display: none !important;
+    }
     .apple-mobile-menu-btn {
       display: grid;
     }
