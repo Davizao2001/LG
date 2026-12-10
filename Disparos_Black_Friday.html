@@ -7744,8 +7744,6 @@ function renderCouponsDashboard() {
   }).join('');
 
   renderGa4AnalyticsSection();
-  renderLiveCouponValidatorOutput();
-  renderMasterSheetCouponChipsBar();
 }
 
 /* ==========================================================================
@@ -7770,12 +7768,10 @@ const DEFAULT_GA4_DATA = {
 
 let ga4AnalyticsData = LS.get('ga4_stats_v1', DEFAULT_GA4_DATA);
 
-function classifyGa4ParamTag(campaignName) {
+function classifyGa4ParamTag(campaignName, knownModelsList = null) {
   const c = String(campaignName || '').toLowerCase();
-  const knownModelHit = Object.keys(productProfiles || {}).some(sku => {
-    const mc = sku.toLowerCase().split('.')[0];
-    return mc.length >= 5 && c.includes(mc);
-  });
+  const models = knownModelsList || Object.keys(productProfiles || {}).map(sku => sku.toLowerCase().split('.')[0]).filter(mc => mc.length >= 5);
+  const knownModelHit = models.some(mc => c.includes(mc));
   const buMatch = c.match(/_(ref|rac|ltv|mnt|wm|av|aircare|cooking)_/);
   const buLabel = buMatch ? buMatch[1].toUpperCase() : '';
   const tierMatch = c.match(/_(t1|t2|t3)_/);
@@ -7802,7 +7798,8 @@ function renderGa4AnalyticsSection() {
   const tagFilter = document.getElementById('ga4TagFilter')?.value || 'ALL';
   const sortMode = document.getElementById('ga4SortSelect')?.value || 'SESSOES_DESC';
 
-  const enriched = rows.map(r => ({ ...r, tagInfo: classifyGa4ParamTag(r.campaign) }));
+  const knownModelsList = Object.keys(productProfiles || {}).map(sku => sku.toLowerCase().split('.')[0]).filter(mc => mc.length >= 5);
+  const enriched = rows.map(r => ({ ...r, tagInfo: classifyGa4ParamTag(r.campaign, knownModelsList) }));
 
   // KPIs (usa totalsOverride se presente e sem filtro ativo, senão soma dinâmica das linhas filtradas)
   let filtered = enriched.filter(r => {
@@ -9724,8 +9721,8 @@ function init() {
 
     renderSidebar();
     renderCurrentDisparo();
-    renderCashbackView();
-    renderCouponsDashboard();
+    if (document.getElementById('viewCashback')?.classList.contains('active')) renderCashbackView();
+    if (document.getElementById('viewPerformance')?.classList.contains('active')) renderCouponsDashboard();
   } catch (err) {
     console.error('Erro na inicialização:', err);
     try {
