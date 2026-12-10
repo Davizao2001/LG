@@ -35,34 +35,63 @@ module.exports = async function handler(req, res) {
     const startDate = /^\d{4}-\d{2}-\d{2}$/.test(String(body.startDate || ''))
       ? String(body.startDate)
       : '2026-11-01';
+    const endDate = /^\d{4}-\d{2}-\d{2}$/.test(String(body.endDate || ''))
+      ? String(body.endDate)
+      : '';
     const tableName = /^[a-zA-Z0-9_.-]+$/.test(String(body.tableName || ''))
       ? String(body.tableName)
       : 'digital_marketing.gold.gold_magento_custom_orders';
 
+    const endDateFilter = endDate ? `\n    AND c.purchase_date < '${endDate}'` : '';
+
     const statement = `
-WITH pedidos_unicos AS (
+WITH itens_aprovados AS (
   SELECT
     c.id AS order_id,
+    DATE_FORMAT(c.purchase_date, 'yyyy-MM') AS ano_mes,
     UPPER(TRIM(c.coupon_code)) AS cupom,
-    MAX(CAST(c.total_purchased_value AS DOUBLE)) AS valor_pedido,
-    MIN(c.purchase_date) AS data_compra
+    c.purchase_date,
+    CAST(COALESCE(c.sku_purchased_value, 0) AS DOUBLE) AS valor_item_liquido,
+    CAST(COALESCE(c.sku_coupon_discount_amount, 0) AS DOUBLE) AS desconto_item,
+    CAST(COALESCE(c.total_purchased_value, 0) AS DOUBLE) AS valor_pedido_fallback,
+    CAST(COALESCE(c.coupon_discount_amount, 0) AS DOUBLE) AS desconto_pedido_fallback
   FROM ${tableName} c
-  WHERE c.purchase_date >= '${startDate}'
+  WHERE c.purchase_date >= '${startDate}'${endDateFilter}
     AND NULLIF(TRIM(c.coupon_code), '') IS NOT NULL
-    AND LOWER(COALESCE(c.status, '')) NOT IN ('canceled', 'cancelled')
-  GROUP BY c.id, UPPER(TRIM(c.coupon_code))
+    AND LOWER(TRIM(COALESCE(c.status, ''))) IN ('completed', 'confirmed', 'processing')
+    AND LOWER(TRIM(COALESCE(c.status_detailed, ''))) NOT IN (
+      'holded', 'payment_analyzing', 'awaiting_transfer', 'awaiting_refund',
+      'canceled', 'cancelled', 'closed', 'transfer_cancelled',
+      'customer_canceled', 'payment_denied', 'awaiting_cancel_on_gerp', 'cancel_failed_on_gerp'
+    )
+    AND COALESCE(CAST(c.qty_canceled AS DOUBLE), 0) = 0
+    AND COALESCE(CAST(c.qty_refunded AS DOUBLE), 0) = 0
+    AND COALESCE(CAST(c.qty_returned AS DOUBLE), 0) = 0
+),
+pedidos_limpos AS (
+  SELECT
+    order_id,
+    ano_mes,
+    cupom,
+    MIN(purchase_date) AS data_compra,
+    CASE WHEN SUM(valor_item_liquido) > 0 THEN SUM(valor_item_liquido) ELSE MAX(valor_pedido_fallback) END AS valor_pedido,
+    CASE WHEN SUM(desconto_item) > 0 THEN SUM(desconto_item) ELSE MAX(desconto_pedido_fallback) END AS desconto_pedido
+  FROM itens_aprovados
+  GROUP BY order_id, ano_mes, cupom
 )
 SELECT
+  ano_mes,
   cupom,
   COUNT(DISTINCT order_id) AS total_pedidos,
   ROUND(SUM(valor_pedido), 2) AS receita_total_reais,
   ROUND(AVG(valor_pedido), 2) AS ticket_medio,
+  ROUND(SUM(desconto_pedido), 2) AS desconto_concedido_reais,
   MIN(CAST(data_compra AS STRING)) AS primeiro_pedido,
   MAX(CAST(data_compra AS STRING)) AS ultimo_pedido
-FROM pedidos_unicos
-GROUP BY cupom
-ORDER BY receita_total_reais DESC
-LIMIT 500
+FROM pedidos_limpos
+GROUP BY ano_mes, cupom
+ORDER BY ano_mes DESC, receita_total_reais DESC
+LIMIT 5000
 `.trim();
 
     const apiUrl = `https://${host}/api/2.0/sql/statements/`;
@@ -108,18 +137,22 @@ LIMIT 500
     };
 
     const coupons = rowsRaw.map((r) => {
-      const cupom = String(r[idx('cupom', 0)] || '').trim().toUpperCase();
-      const pedidos = Number(r[idx('total_pedidos', 1)] || 0);
-      const receita = Number(r[idx('receita_total_reais', 2)] || 0);
-      const ticketMedio = Number(r[idx('ticket_medio', 3)] || (pedidos > 0 ? receita / pedidos : 0));
-      const primeiroPedido = r[idx('primeiro_pedido', 4)] ? String(r[idx('primeiro_pedido', 4)]) : '';
-      const ultimoPedido = r[idx('ultimo_pedido', 5)] ? String(r[idx('ultimo_pedido', 5)]) : '';
+      const anoMes = String(r[idx('ano_mes', 0)] || '').trim();
+      const cupom = String(r[idx('cupom', 1)] || '').trim().toUpperCase();
+      const pedidos = Number(r[idx('total_pedidos', 2)] || 0);
+      const receita = Number(r[idx('receita_total_reais', 3)] || 0);
+      const ticketMedio = Number(r[idx('ticket_medio', 4)] || (pedidos > 0 ? receita / pedidos : 0));
+      const desconto = Number(r[idx('desconto_concedido_reais', 5)] || 0);
+      const primeiroPedido = r[idx('primeiro_pedido', 6)] ? String(r[idx('primeiro_pedido', 6)]) : '';
+      const ultimoPedido = r[idx('ultimo_pedido', 7)] ? String(r[idx('ultimo_pedido', 7)]) : '';
       return {
+        anoMes,
         cupom,
         canal: classifyCouponChannel(cupom),
         pedidos,
         receita: Math.round(receita * 100) / 100,
         ticketMedio: Math.round(ticketMedio * 100) / 100,
+        desconto: Math.round(desconto * 100) / 100,
         primeiroPedido,
         ultimoPedido
       };
@@ -129,6 +162,7 @@ LIMIT 500
       ok: true,
       syncedAt: new Date().toISOString(),
       startDate,
+      endDate,
       count: coupons.length,
       coupons
     });

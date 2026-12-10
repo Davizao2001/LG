@@ -6,8 +6,14 @@ module.exports = async function handler(req, res) {
 
   try {
     const body = parseJsonBody(req);
-    const advId = process.env.AWIN_ADVERTISER_ID || '33061';
-    const token = process.env.AWIN_API_TOKEN || 'a09ff836-d4d5-4e7f-a336-7efd0279e892';
+    const advId = String(process.env.AWIN_ADVERTISER_ID || body.advId || '33061').trim();
+    const token = String(process.env.AWIN_API_TOKEN || body.token || '').trim();
+    if (!token) {
+      return res.status(200).json({
+        ok: false,
+        error: 'Token AWIN_API_TOKEN não configurado nas variáveis de ambiente da Vercel. Exporte o CSV do Databricks/Awin e arraste direto para o painel.'
+      });
+    }
 
     const now = new Date();
     const endDate = body.endDate || now.toISOString().slice(0, 10);

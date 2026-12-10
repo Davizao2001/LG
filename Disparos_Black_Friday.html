@@ -2314,39 +2314,73 @@ window.onerror = function(msg, url, line) {
     <div class="dash-header">
       <div>
         <h1>Performance dos Cupons, Leads & Databricks</h1>
-        <p id="perfSyncSubtitle">Desempenho real por cupom (Databricks + CRM + Awin), ranking de receita, ticket médio e participação por canal.</p>
+        <p id="perfSyncSubtitle">Sessão segura sob demanda (zero dados financeiros salvos no servidor). Importe 1 ou vários CSVs/Excels do Databricks e GA4 para validar mês a mês.</p>
       </div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <button class="btn" id="btnCopySqlDatabricks" title="1º Passo: Copiar query SQL pronta para rodar e exportar do Databricks">
+        <button class="btn" id="btnCopySqlDatabricks" title="1º Passo: Copiar query SQL Mensal Anti-Inflação pronta para rodar no Databricks">
           <svg class="icon" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-          <span>1. Query SQL Databricks</span>
+          <span>1. Query SQL Mensal</span>
         </button>
-        <button type="button" class="btn btn-primary" id="btnImportDatabricksCsv" onclick="document.getElementById('csvDatabricks').click()" title="2º Passo: Subir CSV ou Excel (.csv, .xlsx) exportado do Databricks">
+        <button type="button" class="btn btn-primary" id="btnImportDatabricksCsv" onclick="document.getElementById('csvDatabricks').click()" title="2º Passo: Subir 1 ou múltiplos arquivos (.csv, .xlsx) do Databricks — suporta bases pequenas ou gigantes (100k+ linhas)">
           <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
-          <span>2. Importar CSV / Excel (Databricks)</span>
+          <span>2. Importar Databricks</span>
         </button>
-        <input type="file" id="csvDatabricks" accept=".csv,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none;">
-        <button class="btn" id="btnOpenPasteModal" title="Colar tabela direto do Databricks ou editar vendas manualmente">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-          <span>Colar / Editar</span>
+        <input type="file" id="csvDatabricks" multiple accept=".csv,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none;">
+        <button type="button" class="btn" style="background: #1d1d1f; color: #fff; border-color: transparent;" onclick="exportUnifiedMonthlyReportExcel()" title="Gerar Report Executivo em Excel (.xlsx com 4 abas: Resumo Mensal, Canais, Cupons e GA4 Links)">
+          <span>📊 Gerar Report (.xlsx)</span>
         </button>
-        <button type="button" class="btn" onclick="exportPerformanceExcel()" title="Exportar relatório completo de desempenho por cupom em Excel (.xlsx)">
-          <span>📊 Exportar Excel</span>
+        <button type="button" class="btn" onclick="exportExecutiveReportHtml()" title="Abrir Relatório Executivo Visual (pronto para Imprimir ou Salvar em PDF)">
+          <span>📄 Report PDF / HTML</span>
+        </button>
+        <button class="btn" id="btnOpenPasteModal" title="Colar tabela rápida do Databricks ou editar vendas manualmente">
+          <span>📋 Colar</span>
         </button>
         <button type="button" class="btn btn-ghost" id="btnSyncDatabricksApi" onclick="syncDatabricksPerformanceFromApi()" title="Opcional: Conectar via API SQL do Databricks">
-          <span>⚡ API Databricks</span>
+          <span>⚡ API</span>
         </button>
-        <button class="btn btn-ghost" id="btnSyncAwin" title="Consultar transações na API da Awin">
-          <span>Awin</span>
-        </button>
-        <button class="btn btn-ghost" id="btnValidateAllCoupons" onclick="validateAllCoupons()" title="Marcar todos os cupons VIPLG ativos como validados no CRM">
-          <span>✓ Validar CRM</span>
-        </button>
-        <button class="btn btn-ghost" id="btnValidateLiveLgCoupons" onclick="switchMainView('viewValidator'); document.getElementById('liveCouponsInput')?.focus();" title="Abrir a aba Validador & Radar Magento Ao Vivo">
-          <span>⚡ Validador Magento</span>
+        <button type="button" class="btn btn-ghost" id="btnClearPerfSession" onclick="clearPerformanceSessionData()" style="color: #b91c1c;" title="Apagar imediatamente todos os dados importados desta sessão (Databricks e GA4)">
+          <span>🔒 Limpar Sessão</span>
         </button>
       </div>
     </div>
+
+    <!-- Barra Unificada: Validação por Mês + Blindagem Anti-Inflação + Status de Privacidade -->
+    <div class="table-card" id="perfMonthlyControlBar" style="padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; background: linear-gradient(180deg, #ffffff 0%, #fbfbfd 100%);">
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span style="font-size: 12px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em;">📅 Validar Mês:</span>
+          <div id="perfMonthPillsContainer" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;"></div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span id="perfActiveDateWindowBadge" style="font-size: 11.5px; font-weight: 700; color: var(--apple-blue); background: rgba(0,113,227,0.09); padding: 4px 10px; border-radius: 999px; display: none;"></span>
+          <span id="perfSessionSecurityBadge" style="font-size: 11.5px; font-weight: 700; color: #15803d; background: rgba(40,205,65,0.12); padding: 4px 11px; border-radius: 999px;">🔒 Sessão Limpa · Zero dados sensíveis salvos no site</span>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 10px; border-top: 1px solid rgba(0,0,0,0.055);">
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span style="font-size: 11.5px; font-weight: 700; color: var(--text-muted);">🛡️ Filtros Anti-Inflação:</span>
+          <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--text-main); background: #f2f2f7; padding: 5px 11px; border-radius: 999px; cursor: pointer; user-select: none;">
+            <input type="checkbox" id="chkHideSingleOrder" onchange="togglePerfHygieneFilters()" style="accent-color: var(--apple-blue);">
+            <span id="lblHideSingleOrder">Ocultar Vouchers Únicos (1 pedido)</span>
+          </label>
+          <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--text-main); background: #f2f2f7; padding: 5px 11px; border-radius: 999px; cursor: pointer; user-select: none;">
+            <input type="checkbox" id="chkHideB2bSmb" onchange="togglePerfHygieneFilters()" style="accent-color: var(--apple-blue);">
+            <span>Ocultar B2B / SMB</span>
+          </label>
+          <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--text-main); background: #f2f2f7; padding: 5px 11px; border-radius: 999px; cursor: pointer; user-select: none;">
+            <input type="checkbox" id="chkFocusCrmOnly" onchange="togglePerfHygieneFilters()" style="accent-color: var(--lg-red);">
+            <span>Foco CRM & Parceiros (Ocultar CUPOMLG site)</span>
+          </label>
+        </div>
+        <div id="perfAuditHintText" style="font-size: 11.5px; color: var(--text-muted);">
+          Arraste qualquer arquivo <b>.csv</b> ou <b>.xlsx</b> (Databricks ou GA4) em qualquer lugar da tela.
+        </div>
+      </div>
+    </div>
+
+    <!-- Comparativo Mensal Lado a Lado (aparece automaticamente quando há 2+ meses carregados) -->
+    <div id="perfMonthComparisonStrip" style="display: none; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;"></div>
 
     <!-- KPIs -->
     <div class="dash-kpis">
@@ -2457,10 +2491,10 @@ window.onerror = function(msg, url, line) {
           </p>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button type="button" class="btn btn-sm btn-primary" onclick="document.getElementById('csvGa4Input').click()" title="Importar relatório exportado direto do Google Analytics 4 (.csv ou .xlsx) — ou arraste o arquivo para qualquer lugar da tela!">
+          <button type="button" class="btn btn-sm btn-primary" onclick="document.getElementById('csvGa4Input').click()" title="Importar 1 ou vários relatórios exportados direto do Google Analytics 4 (.csv ou .xlsx) — ou arraste o arquivo para qualquer lugar da tela!">
             <span>📊 Importar CSV / Excel GA4</span>
           </button>
-          <input type="file" id="csvGa4Input" accept=".csv,.xlsx,.xls,text/csv" style="display:none;">
+          <input type="file" id="csvGa4Input" multiple accept=".csv,.xlsx,.xls,text/csv" style="display:none;">
           <button type="button" class="btn btn-sm" id="btnSyncGa4Sheets" onclick="syncGa4FromGoogleSheets(false)" title="Puxar automaticamente do Google Sheets (Add-on GA4 Reports Builder) em 1 clique">
             <span>🔗 Sincronizar Google Sheets</span>
           </button>
@@ -2731,16 +2765,25 @@ window.onerror = function(msg, url, line) {
 
 <!-- Modal: Query SQL Databricks -->
 <div class="modal-overlay" id="sqlModal">
-  <div class="modal-window">
+  <div class="modal-window" style="max-width: 720px;">
     <div class="modal-head">
-      <h2>Query SQL para o Databricks</h2>
+      <h2>Query SQL Mensal Anti-Inflação (Databricks)</h2>
       <button class="btn btn-ghost btn-sm" id="btnCloseSql">✕</button>
     </div>
-    <div class="modal-body">
-      <p style="font-size: 13px; color: var(--text-muted);">
-        Execute esta query no Databricks da LG para puxar as vendas reais atribuídas aos cupons e ao WhatsApp. Depois, clique em <b>Export CSV</b> e importe direto aqui no painel!
+    <div class="modal-body" style="display: flex; flex-direction: column; gap: 12px;">
+      <p style="font-size: 13px; color: var(--text-muted); margin: 0;">
+        Esta query separa automaticamente as vendas por <b>Mês (<code>ano_mes</code>)</b> e remove 100% das inflações do Magento (exclui <code>holded</code>, <code>awaiting_transfer</code>, <code>payment_analyzing</code> e itens cancelados/devolvidos). Exporte um único CSV e filtre qualquer mês aqui no painel!
       </p>
-      <textarea id="sqlQueryText" readonly style="min-height: 280px; font-family: var(--font-mono); font-size: 12px; background: #0f172a; color: #f8fafc; padding: 12px; border-radius: 8px;"></textarea>
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <span style="font-size: 12px; font-weight: 700; color: var(--text-main);">Janela da Query:</span>
+        <select id="sqlPeriodPreset" onchange="refreshDatabricksSqlModalText()" style="width: auto; padding: 6px 10px; font-size: 12.5px;">
+          <option value="MULTI_2026_H2">Recomendado: Outubro + Novembro + Dezembro/2026 (Separa cada mês automaticamente)</option>
+          <option value="NOV_2026">Apenas Novembro/2026 Fechado (01/11/2026 a 30/11/2026)</option>
+          <option value="DEC_2026">Apenas Dezembro/2026 (01/12/2026 a 31/12/2026)</option>
+          <option value="FULL_2026">Ano Inteiro 2026 (01/01/2026 em diante · Todos os meses)</option>
+        </select>
+      </div>
+      <textarea id="sqlQueryText" readonly style="min-height: 310px; font-family: var(--font-mono); font-size: 11.8px; background: #0f172a; color: #f8fafc; padding: 12px; border-radius: 10px;"></textarea>
     </div>
     <div class="modal-foot">
       <button class="btn btn-primary" id="btnCopySqlModal">Copiar Query SQL</button>
@@ -3958,8 +4001,9 @@ const LS = {
     try { const v = localStorage.getItem('bf_app_' + k); return v ? JSON.parse(v) : def; } catch(e) { return def; }
   },
   set: (k, v) => {
+    if (k === 'coupon_perf' || k === 'ga4_stats_v1') return; // Dados financeiros/GA4 nunca ficam presos no localStorage
     try { localStorage.setItem('bf_app_' + k, JSON.stringify(v)); } catch(e) {}
-    if (window.__LOCAL_SERVER__ && ['data','profiles','sent','overrides','coupon_registry','coupon_perf','live_coupon_report','template','utms'].includes(k)) { scheduleAutoSaveToDisk(); }
+    if (window.__LOCAL_SERVER__ && ['data','profiles','sent','overrides','coupon_registry','live_coupon_report','template','utms'].includes(k)) { scheduleAutoSaveToDisk(); }
   }
 };
 
@@ -4435,8 +4479,8 @@ let utmSettings = LS.get('utms', {
   channelUrl: 'https://whatsapp.com/channel/0029Vb5qbnr2975BDBMzht2I'
 });
 
-// Dados de Performance de Cupons (Awin / Databricks)
-let couponPerformance = LS.get('coupon_perf', {}); // cod_cupom -> { pedidos, receita }
+// Dados de Performance de Cupons (Sessão Efêmera — Zero dados financeiros persistidos em localStorage/GitHub)
+let couponPerformance = {}; // cod_cupom -> { pedidos, receita, desconto, primeiroPedido, ultimoPedido } (sincronizado do mês ativo)
 let couponRegistry = LS.get('coupon_registry', {}); // cod_cupom -> { status: 'validado'|'pendente'|'inativo', note: '' }
 let liveCouponReport = LS.get('live_coupon_report', null);
 let liveValidatorActiveTab = 'byCoupon';
@@ -7531,7 +7575,7 @@ async function saveStateToHtmlFile() {
       sentStatus,
       activeOverrides,
       couponRegistry,
-      couponPerformance,
+      couponPerformance: {}, // Segurança: nunca embutir dados financeiros/vendas no HTML salvo
       liveCouponReport,
       currentTemplate,
       utmSettings
@@ -7556,8 +7600,398 @@ async function saveStateToHtmlFile() {
   }
 }
 
+/* ==========================================================================
+   MOTOR DE SESSÃO EFÊMERA, VALIDAÇÃO POR MÊS & BLINDAGEM ANTI-INFLAÇÃO
+   (Zero dados sensíveis salvos no código, localStorage ou servidor)
+   ========================================================================== */
+const MONTH_NAMES_PT = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+const EMPTY_GA4_DATA = { sourceLabel: '', totalsOverride: null, rows: [] };
+
+let perfSessionStore = {
+  activeMonth: 'ALL',
+  hideSingleOrder: false,
+  hideB2bSmb: false,
+  focusCrmOnly: false,
+  db: {
+    sources: [],
+    totalImportedRows: 0,
+    rejectedUnapprovedRows: 0,
+    hasLegacyMultiBucket: false,
+    byMonth: {} // ym -> { code -> { cupom, canal, pedidos, receita, desconto, primeiroPedido, ultimoPedido } }
+  },
+  ga4: {
+    sources: [],
+    byMonth: {} // ym -> { camp -> { campaign, anoMes, sessoes, engajadas, taxaEng, tempoMedio, addToCart, purchase } }
+  }
+};
+
+let ga4AnalyticsData = { ...EMPTY_GA4_DATA };
+
+function formatMonthKeyLabel(ym) {
+  if (!ym || ym === 'ALL') return 'Todos os Períodos';
+  if (ym === 'MULTI') return 'Multi-mês (s/ coluna ano_mes)';
+  if (ym === 'SEM_DATA') return 'Sem Mês';
+  const m = String(ym).match(/^(\d{4})-(\d{2})$/);
+  if (m) {
+    const idx = parseInt(m[2], 10) - 1;
+    if (idx >= 0 && idx < 12) return `${MONTH_NAMES_PT[idx]}/${m[1]}`;
+  }
+  return String(ym);
+}
+
+function extractMonthFromAnyDate(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  let m = s.match(/^(202\d)-(0[1-9]|1[0-2])/);
+  if (m) return `${m[1]}-${m[2]}`;
+  m = s.match(/^(202\d)(0[1-9]|1[0-2])(?:\d{2})?$/);
+  if (m) return `${m[1]}-${m[2]}`;
+  m = s.match(/^(\d{2})\/(0[1-9]|1[0-2])\/(202\d)/);
+  if (m) return `${m[3]}-${m[2]}`;
+  m = s.match(/^(0[1-9]|1[0-2])\/(202\d)$/);
+  if (m) return `${m[2]}-${m[1]}`;
+  return '';
+}
+
+function extractMonthFromGa4Campaign(campaignName, fallbackMonth = '') {
+  const c = String(campaignName || '').trim();
+  // Padrão LG CRM: BR_19112026_... (DDMMYYYY)
+  let m = c.match(/(?:^|[_-])([0-3]\d)(0[1-9]|1[0-2])(202\d)(?:[_-]|$)/);
+  if (m) return `${m[3]}-${m[2]}`;
+  // Padrão YYYY-MM ou YYYYMM
+  m = c.match(/(?:^|[_-])(202\d)[_-]?(0[1-9]|1[0-2])(?:\d{2})?(?:[_-]|$)/);
+  if (m) return `${m[1]}-${m[2]}`;
+  return fallbackMonth || 'SEM_DATA';
+}
+
+function getAllLoadedPerfMonths() {
+  const set = new Set([
+    ...Object.keys(perfSessionStore.db.byMonth || {}),
+    ...Object.keys(perfSessionStore.ga4.byMonth || {})
+  ]);
+  return Array.from(set).sort((a, b) => {
+    const aIso = /^\d{4}-\d{2}$/.test(a);
+    const bIso = /^\d{4}-\d{2}$/.test(b);
+    if (aIso && bIso) return a.localeCompare(b);
+    if (aIso) return -1;
+    if (bIso) return 1;
+    return a.localeCompare(b);
+  });
+}
+
+function syncActiveMonthToStores() {
+  const ym = perfSessionStore.activeMonth || 'ALL';
+  const months = getAllLoadedPerfMonths();
+  if (ym !== 'ALL' && !months.includes(ym)) {
+    perfSessionStore.activeMonth = 'ALL';
+  }
+  const targetYm = perfSessionStore.activeMonth;
+
+  // 1. Reconstrói couponPerformance para o mês ativo (ou soma de todos os meses)
+  const mergedDb = {};
+  const dbBuckets = targetYm === 'ALL'
+    ? Object.values(perfSessionStore.db.byMonth || {})
+    : [perfSessionStore.db.byMonth[targetYm] || {}];
+
+  dbBuckets.forEach(bucket => {
+    Object.values(bucket).forEach(item => {
+      const code = item.cupom;
+      if (!mergedDb[code]) {
+        mergedDb[code] = {
+          cupom: code,
+          canal: item.canal || classifyCouponChannelUi(code),
+          pedidos: 0,
+          receita: 0,
+          desconto: 0,
+          primeiroPedido: item.primeiroPedido || '',
+          ultimoPedido: item.ultimoPedido || ''
+        };
+      }
+      mergedDb[code].pedidos += Number(item.pedidos || 0);
+      mergedDb[code].receita = Math.round((mergedDb[code].receita + Number(item.receita || 0)) * 100) / 100;
+      mergedDb[code].desconto = Math.round((mergedDb[code].desconto + Number(item.desconto || 0)) * 100) / 100;
+      if (item.primeiroPedido && (!mergedDb[code].primeiroPedido || item.primeiroPedido < mergedDb[code].primeiroPedido)) {
+        mergedDb[code].primeiroPedido = item.primeiroPedido;
+      }
+      if (item.ultimoPedido && (!mergedDb[code].ultimoPedido || item.ultimoPedido > mergedDb[code].ultimoPedido)) {
+        mergedDb[code].ultimoPedido = item.ultimoPedido;
+      }
+    });
+  });
+  couponPerformance = mergedDb;
+
+  // 2. Reconstrói ga4AnalyticsData para o mês ativo
+  const ga4Map = {};
+  const ga4Buckets = targetYm === 'ALL'
+    ? Object.values(perfSessionStore.ga4.byMonth || {})
+    : [perfSessionStore.ga4.byMonth[targetYm] || {}];
+
+  ga4Buckets.forEach(bucket => {
+    Object.values(bucket).forEach(r => {
+      const key = `${r.anoMes || 'SEM_DATA'}||${r.campaign}`;
+      ga4Map[key] = { ...r };
+    });
+  });
+  const activeGa4Rows = Object.values(ga4Map);
+  ga4AnalyticsData = {
+    sourceLabel: perfSessionStore.ga4.sources.length
+      ? `${perfSessionStore.ga4.sources.join(' + ')} · ${formatMonthKeyLabel(targetYm)}`
+      : '',
+    totalsOverride: null,
+    rows: activeGa4Rows
+  };
+}
+
+function saveEphemeralPerfSession() {
+  try {
+    const serialized = JSON.stringify(perfSessionStore);
+    // Salva apenas em sessionStorage (apaga ao fechar a aba!) e respeita limite seguro de memória
+    if (serialized.length <= 2400000) {
+      sessionStorage.setItem('lg_ephemeral_perf_v2', serialized);
+    } else {
+      sessionStorage.removeItem('lg_ephemeral_perf_v2');
+    }
+  } catch (e) {}
+}
+
+function restoreEphemeralPerfSession() {
+  try {
+    const raw = sessionStorage.getItem('lg_ephemeral_perf_v2');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.db && parsed.ga4) {
+        perfSessionStore = parsed;
+        syncActiveMonthToStores();
+      }
+    }
+  } catch (e) {}
+}
+
+function clearPerformanceSessionData(silent = false) {
+  perfSessionStore = {
+    activeMonth: 'ALL',
+    hideSingleOrder: false,
+    hideB2bSmb: false,
+    focusCrmOnly: false,
+    db: { sources: [], totalImportedRows: 0, rejectedUnapprovedRows: 0, hasLegacyMultiBucket: false, byMonth: {} },
+    ga4: { sources: [], byMonth: {} }
+  };
+  couponPerformance = {};
+  ga4AnalyticsData = { ...EMPTY_GA4_DATA };
+  try {
+    sessionStorage.removeItem('lg_ephemeral_perf_v2');
+    localStorage.removeItem('bf_app_coupon_perf');
+    localStorage.removeItem('bf_app_ga4_stats_v1');
+  } catch (e) {}
+  const chk1 = document.getElementById('chkHideSingleOrder'); if (chk1) chk1.checked = false;
+  const chk2 = document.getElementById('chkHideB2bSmb'); if (chk2) chk2.checked = false;
+  const chk3 = document.getElementById('chkFocusCrmOnly'); if (chk3) chk3.checked = false;
+  window.__perfTableLimit = 80;
+  window.__ga4TableLimit = 100;
+  renderCouponsDashboard();
+  const subEl = document.getElementById('perfSyncSubtitle');
+  if (subEl) subEl.textContent = 'Sessão limpa com sucesso · Zero dados financeiros em memória. Importe um CSV/Excel quando quiser analisar.';
+  if (!silent) showToast('🔒 Dados da sessão apagados da memória!');
+}
+
+function setPerfActiveMonth(ym) {
+  perfSessionStore.activeMonth = ym || 'ALL';
+  window.__perfTableLimit = 80;
+  window.__ga4TableLimit = 100;
+  syncActiveMonthToStores();
+  saveEphemeralPerfSession();
+  renderCouponsDashboard();
+}
+
+function togglePerfHygieneFilters() {
+  perfSessionStore.hideSingleOrder = !!document.getElementById('chkHideSingleOrder')?.checked;
+  perfSessionStore.hideB2bSmb = !!document.getElementById('chkHideB2bSmb')?.checked;
+  perfSessionStore.focusCrmOnly = !!document.getElementById('chkFocusCrmOnly')?.checked;
+  window.__perfTableLimit = 80;
+  saveEphemeralPerfSession();
+  renderCouponsDashboard();
+}
+
+function isCouponExcludedByHygiene(c) {
+  const code = String(c.cupom || '').toUpperCase();
+  const hasSales = (c.pedidos > 0 || c.receita > 0);
+  if (perfSessionStore.hideSingleOrder && hasSales && c.pedidos === 1 && (!c.skus || c.skus.size === 0)) {
+    return true;
+  }
+  if (perfSessionStore.hideB2bSmb && /(SMB|B2B|CORP|EMPRESA)/i.test(code)) {
+    return true;
+  }
+  if (perfSessionStore.focusCrmOnly && (c.canal === 'Site TAG' || /^CUPOMLG\d*$/i.test(code))) {
+    return true;
+  }
+  return false;
+}
+
+function computeMonthBucketSummary(ym) {
+  const dbBucket = perfSessionStore.db.byMonth[ym] || {};
+  let pedidos = 0, receita = 0, desconto = 0, cupons = 0, minD = '', maxD = '';
+  Object.values(dbBucket).forEach(item => {
+    const fakeObj = { cupom: item.cupom, canal: item.canal, pedidos: item.pedidos, receita: item.receita, skus: new Set() };
+    if (isCouponExcludedByHygiene(fakeObj)) return;
+    if (item.pedidos > 0 || item.receita > 0) cupons++;
+    pedidos += Number(item.pedidos || 0);
+    receita += Number(item.receita || 0);
+    desconto += Number(item.desconto || 0);
+    const d1 = String(item.primeiroPedido || '').slice(0, 10);
+    const d2 = String(item.ultimoPedido || '').slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d1) && (!minD || d1 < minD)) minD = d1;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d2) && (!maxD || d2 > maxD)) maxD = d2;
+  });
+  const ga4Bucket = perfSessionStore.ga4.byMonth[ym] || {};
+  let sessoes = 0, engajadas = 0, atc = 0, purchase = 0, campCount = 0;
+  Object.values(ga4Bucket).forEach(r => {
+    campCount++;
+    sessoes += Number(r.sessoes || 0);
+    engajadas += Number(r.engajadas || 0);
+    atc += Number(r.addToCart || 0);
+    purchase += Number(r.purchase || 0);
+  });
+  return {
+    ym,
+    label: formatMonthKeyLabel(ym),
+    pedidos,
+    receita: Math.round(receita * 100) / 100,
+    desconto: Math.round(desconto * 100) / 100,
+    ticketMedio: pedidos > 0 ? receita / pedidos : 0,
+    cupons,
+    minD,
+    maxD,
+    sessoes,
+    engajadas,
+    atc,
+    purchase: Math.round(purchase * 100) / 100,
+    campCount
+  };
+}
+
+function renderPerfMonthlyControls(rawCouponsBeforeHygiene) {
+  const pillsEl = document.getElementById('perfMonthPillsContainer');
+  const dateBadgeEl = document.getElementById('perfActiveDateWindowBadge');
+  const secBadgeEl = document.getElementById('perfSessionSecurityBadge');
+  const hintEl = document.getElementById('perfAuditHintText');
+  const stripEl = document.getElementById('perfMonthComparisonStrip');
+  const lblSingle = document.getElementById('lblHideSingleOrder');
+
+  // Atualiza contador de vouchers únicos (1 pedido) no filtro
+  const singleOrderVouchers = (rawCouponsBeforeHygiene || []).filter(c => c.pedidos === 1 && (!c.skus || c.skus.size === 0)).length;
+  if (lblSingle) {
+    lblSingle.textContent = singleOrderVouchers > 0
+      ? `Ocultar Vouchers Únicos (1 ped. · ${singleOrderVouchers.toLocaleString('pt-BR')})`
+      : 'Ocultar Vouchers Únicos (1 pedido)';
+  }
+
+  const chk1 = document.getElementById('chkHideSingleOrder'); if (chk1) chk1.checked = !!perfSessionStore.hideSingleOrder;
+  const chk2 = document.getElementById('chkHideB2bSmb'); if (chk2) chk2.checked = !!perfSessionStore.hideB2bSmb;
+  const chk3 = document.getElementById('chkFocusCrmOnly'); if (chk3) chk3.checked = !!perfSessionStore.focusCrmOnly;
+
+  const months = getAllLoadedPerfMonths();
+  const activeYm = perfSessionStore.activeMonth || 'ALL';
+  const hasAnyData = months.length > 0;
+
+  if (pillsEl) {
+    if (!hasAnyData) {
+      pillsEl.innerHTML = `<span style="font-size: 12px; color: var(--text-subtle); font-weight: 600;">Nenhum arquivo importado nesta sessão</span>`;
+    } else {
+      const monthSummaries = months.map(m => computeMonthBucketSummary(m));
+      const allBtnActive = activeYm === 'ALL';
+      let html = `<button type="button" class="btn btn-sm ${allBtnActive ? 'btn-primary' : ''}" style="border-radius: 999px; padding: 4px 12px; font-size: 12px;" onclick="setPerfActiveMonth('ALL')">Todos (${months.length})</button>`;
+      monthSummaries.forEach(ms => {
+        const isAct = activeYm === ms.ym;
+        const subMeta = ms.pedidos > 0 ? `${ms.pedidos.toLocaleString('pt-BR')} ped.` : `${Math.round(ms.sessoes).toLocaleString('pt-BR')} sess.`;
+        html += `<button type="button" class="btn btn-sm ${isAct ? 'btn-primary' : ''}" style="border-radius: 999px; padding: 4px 12px; font-size: 12px;" onclick="setPerfActiveMonth('${ms.ym}')">${escapeHtml(ms.label)} <span style="opacity: 0.78; font-size: 10.5px; margin-left: 4px;">(${subMeta})</span></button>`;
+      });
+      pillsEl.innerHTML = html;
+    }
+  }
+
+  // Janela exata de datas detectada nos dados ativos
+  let minDate = '', maxDate = '';
+  Object.values(couponPerformance || {}).forEach(item => {
+    const d1 = String(item.primeiroPedido || '').slice(0, 10);
+    const d2 = String(item.ultimoPedido || '').slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d1) && (!minDate || d1 < minDate)) minDate = d1;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d2) && (!maxDate || d2 > maxDate)) maxDate = d2;
+  });
+
+  if (dateBadgeEl) {
+    if (minDate || maxDate) {
+      const fmt = d => d ? d.split('-').reverse().join('/') : '--';
+      dateBadgeEl.style.display = 'inline-flex';
+      dateBadgeEl.textContent = `📆 Janela dos dados: ${fmt(minDate || maxDate)} → ${fmt(maxDate || minDate)}`;
+    } else {
+      dateBadgeEl.style.display = 'none';
+    }
+  }
+
+  if (secBadgeEl) {
+    const dbCodes = Object.keys(couponPerformance || {}).length;
+    const ga4Rows = (ga4AnalyticsData?.rows || []).length;
+    if (!hasAnyData && dbCodes === 0 && ga4Rows === 0) {
+      secBadgeEl.style.color = '#15803d';
+      secBadgeEl.style.background = 'rgba(40,205,65,0.12)';
+      secBadgeEl.textContent = '🔒 Sessão Limpa · Zero dados sensíveis salvos no site';
+    } else {
+      secBadgeEl.style.color = '#0071e3';
+      secBadgeEl.style.background = 'rgba(0,113,227,0.11)';
+      secBadgeEl.textContent = `🛡️ Sessão Efêmera (${dbCodes.toLocaleString('pt-BR')} cupons · ${ga4Rows.toLocaleString('pt-BR')} camp. GA4) · Apaga ao fechar a aba`;
+    }
+  }
+
+  if (hintEl) {
+    if (perfSessionStore.db.hasLegacyMultiBucket) {
+      hintEl.innerHTML = `⚠️ CSV atual sem coluna <code>ano_mes</code> (cupons recorrentes de Nov+Dez agrupados em <b>Multi-mês</b>). Use <b>1. Query SQL Mensal</b> para separar cada mês 100%.`;
+    } else if (perfSessionStore.db.rejectedUnapprovedRows > 0) {
+      hintEl.innerHTML = `🛡️ Blindagem ativa: <b>${perfSessionStore.db.rejectedUnapprovedRows.toLocaleString('pt-BR')}</b> linhas não aprovadas/canceladas foram filtradas automaticamente.`;
+    } else {
+      hintEl.innerHTML = `Arraste 1 ou vários arquivos <b>.csv</b> / <b>.xlsx</b> (Databricks ou GA4) para acumular e comparar meses.`;
+    }
+  }
+
+  // Faixa comparativa lado a lado quando há 2 ou mais meses carregados
+  if (stripEl) {
+    const realMonths = months.filter(m => m !== 'SEM_DATA');
+    if (realMonths.length >= 2) {
+      const summaries = realMonths.map(m => computeMonthBucketSummary(m));
+      stripEl.style.display = 'grid';
+      stripEl.innerHTML = summaries.map((ms, idx) => {
+        const isSelected = activeYm === ms.ym;
+        const prev = idx > 0 ? summaries[idx - 1] : null;
+        let deltaHtml = '';
+        if (prev && prev.receita > 0 && ms.receita > 0 && /^\d{4}-\d{2}$/.test(ms.ym) && /^\d{4}-\d{2}$/.test(prev.ym)) {
+          const dPct = ((ms.receita - prev.receita) / prev.receita) * 100;
+          const up = dPct >= 0;
+          deltaHtml = `<span style="font-size:10.5px;font-weight:800;color:${up ? '#15803d' : '#b91c1c'};background:${up ? 'rgba(40,205,65,0.14)' : 'rgba(255,59,48,0.12)'};padding:2px 7px;border-radius:999px;">${up ? '▲' : '▼'} ${Math.abs(dPct).toFixed(1)}% vs ${prev.label}</span>`;
+        }
+        return `
+          <div onclick="setPerfActiveMonth('${ms.ym}')" style="cursor:pointer; padding: 13px 15px; border-radius: 16px; background: #ffffff; border: ${isSelected ? '2px solid var(--apple-blue)' : '1px solid rgba(0,0,0,0.07)'}; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 4px; font-variant-numeric: tabular-nums;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <strong style="font-size: 13px; color: ${isSelected ? 'var(--apple-blue)' : 'var(--text-main)'};">📅 ${escapeHtml(ms.label)}</strong>
+              ${deltaHtml}
+            </div>
+            <div style="font-size: 17px; font-weight: 800; color: var(--text-main);">${formatBRL(ms.receita)}</div>
+            <div style="font-size: 11.5px; color: var(--text-muted);">${ms.pedidos.toLocaleString('pt-BR')} pedidos &bull; TM ${formatBRLWholeOrCents(ms.ticketMedio)}</div>
+            ${ms.campCount > 0 ? `<div style="font-size: 11px; color: var(--apple-blue); font-weight: 600;">GA4: ${Math.round(ms.sessoes).toLocaleString('pt-BR')} sessões &bull; ${ms.purchase.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} compras</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    } else {
+      stripEl.style.display = 'none';
+      stripEl.innerHTML = '';
+    }
+  }
+}
+
 function renderCouponsDashboard() {
-  const coupons = getAllCouponsList();
+  syncActiveMonthToStores();
+  const rawCoupons = getAllCouponsList();
+  renderPerfMonthlyControls(rawCoupons);
+
+  const coupons = rawCoupons.filter(c => !isCouponExcludedByHygiene(c));
 
   let totalReceita = 0;
   let totalPedidos = 0;
@@ -7578,19 +8012,24 @@ function renderCouponsDashboard() {
   });
 
   const ticketMedioGeral = totalPedidos > 0 ? (totalReceita / totalPedidos) : 0;
+  const activeMonthTxt = formatMonthKeyLabel(perfSessionStore.activeMonth);
 
   document.getElementById('kpiTotalVendas').textContent = formatBRL(totalReceita);
-  document.getElementById('kpiQtdPedidos').textContent = `${totalPedidos} pedido(s) fechado(s)`;
+  document.getElementById('kpiQtdPedidos').textContent = totalPedidos > 0
+    ? `${totalPedidos.toLocaleString('pt-BR')} pedido(s) · ${activeMonthTxt}`
+    : 'Aguardando importação do CSV';
   document.getElementById('kpiTicketMedio').textContent = formatBRL(ticketMedioGeral);
   const kpiTicketSub = document.getElementById('kpiTicketSub');
-  if (kpiTicketSub) kpiTicketSub.textContent = totalPedidos > 0 ? `Baseado em ${totalPedidos} pedidos` : 'Importe ou sincronize o Databricks';
+  if (kpiTicketSub) kpiTicketSub.textContent = totalPedidos > 0 ? `Baseado em ${totalPedidos.toLocaleString('pt-BR')} pedidos pagos` : 'Importe o CSV do Databricks';
   document.getElementById('kpiTopCupom').textContent = topCupom ? topCupom.cupom : '--';
   document.getElementById('kpiTopCupomVendas').textContent = topCupom
-    ? `${formatBRL(topCupom.receita)} · ${topCupom.pedidos} pedidos`
-    : 'Aguardando dados do Databricks';
-  document.getElementById('kpiTotalCupons').textContent = `${validadosCount}/${coupons.length}`;
+    ? `${formatBRL(topCupom.receita)} · ${topCupom.pedidos.toLocaleString('pt-BR')} pedidos`
+    : 'Nenhum dado financeiro carregado';
+  document.getElementById('kpiTotalCupons').textContent = `${withSalesCount > 0 ? withSalesCount.toLocaleString('pt-BR') : validadosCount}`;
   const kpiSalesSub = document.getElementById('kpiCouponsWithSalesSub');
-  if (kpiSalesSub) kpiSalesSub.textContent = `${withSalesCount} cupons com vendas registradas`;
+  if (kpiSalesSub) kpiSalesSub.textContent = withSalesCount > 0
+    ? `${withSalesCount.toLocaleString('pt-BR')} cupons c/ vendas (${validadosCount} validados CRM)`
+    : `${validadosCount} de ${coupons.length} cupons do cronograma validados`;
 
   // 1. Gráfico Apple Analytics: Top 8 Cupons por Receita
   const chartEl = document.getElementById('perfTopCouponsChart');
@@ -7601,9 +8040,9 @@ function renderCouponsDashboard() {
       .slice(0, 8);
 
     if (!ranked.length) {
-      chartEl.innerHTML = `<div style="padding: 26px 16px; text-align: center; background: #f9f9fb; border-radius: 14px; color: var(--text-muted); font-size: 13px;">
-        Nenhum dado de receita carregado ainda.<br>
-        Clique em <b>⚡ Sincronizar Databricks</b>, <b>Importar CSV / Excel</b> ou <b>Colar Vendas</b> para gerar o ranking de desempenho automaticamente.
+      chartEl.innerHTML = `<div style="padding: 28px 18px; text-align: center; background: #f9f9fb; border: 1px dashed rgba(0,0,0,0.12); border-radius: 14px; color: var(--text-muted); font-size: 13px; line-height: 1.55;">
+        🔒 <b>Sessão Limpa (Zero dados sensíveis gravados no site)</b><br>
+        Clique em <b>1. Query SQL Mensal</b> para exportar do Databricks e arraste o arquivo <b>.csv</b> ou <b>.xlsx</b> para esta tela (suporta bases pequenas ou gigantes com 100k+ linhas).
       </div>`;
     } else {
       const maxVal = Math.max(...ranked.map(x => x.receita || x.pedidos), 1);
@@ -7616,11 +8055,11 @@ function renderCouponsDashboard() {
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px;">
               <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
                 <span style="font-weight: 800; color: var(--text-subtle); width: 18px;">#${idx + 1}</span>
-                <span class="badge-coupon" style="font-size: 12px;">${c.cupom}</span>
-                <span style="font-size: 11px; color: var(--text-muted);">${c.canal}</span>
+                <span class="badge-coupon" style="font-size: 12px;">${escapeHtml(c.cupom)}</span>
+                <span style="font-size: 11px; color: var(--text-muted);">${escapeHtml(c.canal)}</span>
               </div>
               <div style="display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; white-space: nowrap;">
-                <span style="font-size: 11.5px; color: var(--text-muted);">${c.pedidos} ped. &bull; TM ${formatBRLWholeOrCents(c.ticketMedio)}</span>
+                <span style="font-size: 11.5px; color: var(--text-muted);">${c.pedidos.toLocaleString('pt-BR')} ped. &bull; TM ${formatBRLWholeOrCents(c.ticketMedio)}</span>
                 <strong style="color: var(--text-main);">${formatBRL(c.receita)}</strong>
                 <span style="font-size: 11px; font-weight: 700; color: var(--apple-blue); min-width: 38px; text-align: right;">${sharePct.toFixed(1)}%</span>
               </div>
@@ -7650,11 +8089,11 @@ function renderCouponsDashboard() {
       return `
         <div style="padding: 10px 12px; border-radius: 13px; background: #f9f9fb; border: 1px solid rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 4px; font-variant-numeric: tabular-nums;">
           <div style="display: flex; justify-content: space-between; align-items: center;">
-            <strong style="font-size: 12.5px; color: var(--text-main);">${ch.canal}</strong>
+            <strong style="font-size: 12.5px; color: var(--text-main);">${escapeHtml(ch.canal)}</strong>
             <strong style="font-size: 13px; color: var(--text-main);">${formatBRL(ch.receita)}</strong>
           </div>
           <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted);">
-            <span>${ch.cupons} cupom(ns) &bull; ${ch.pedidos} pedidos</span>
+            <span>${ch.cupons.toLocaleString('pt-BR')} cupom(ns) &bull; ${ch.pedidos.toLocaleString('pt-BR')} pedidos</span>
             <span>${pct.toFixed(1)}% da receita</span>
           </div>
         </div>
@@ -7684,7 +8123,7 @@ function renderCouponsDashboard() {
     return b.receita - a.receita || b.pedidos - a.pedidos || a.cupom.localeCompare(b.cupom);
   });
 
-  document.getElementById('tableCount').textContent = `${visible.length} de ${coupons.length} cupons (${withSalesCount} com vendas)`;
+  document.getElementById('tableCount').textContent = `${visible.length.toLocaleString('pt-BR')} de ${coupons.length.toLocaleString('pt-BR')} cupons (${withSalesCount.toLocaleString('pt-BR')} com vendas · ${activeMonthTxt})`;
 
   if (typeof window.__perfTableLimit !== 'number' || window.__perfTableLimit < 80) window.__perfTableLimit = 80;
   const shownRows = visible.slice(0, window.__perfTableLimit);
@@ -7696,30 +8135,31 @@ function renderCouponsDashboard() {
     const testUrl = firstSku ? getProductPageUrl(firstSku).split('?')[0] : 'https://www.lg.com/br';
     const sharePct = totalReceita > 0 ? ((c.receita / totalReceita) * 100) : 0;
     const lastDateTxt = c.ultimoPedido ? String(c.ultimoPedido).slice(0, 10).split('-').reverse().join('/') : (c.datas[0] || '--');
+    const safeCodeAttr = escapeHtml(c.cupom).replace(/'/g, '&#39;');
 
     return `
       <tr>
         <td>
           <div style="display:flex;flex-direction:column;gap:2px;">
-            <span class="badge-coupon">${c.cupom}</span>
+            <span class="badge-coupon">${escapeHtml(c.cupom)}</span>
             ${c.pct > 0 ? `<span style="font-size:10.5px;color:var(--text-muted);">${formatPercent(c.pct)} OFF</span>` : ''}
           </div>
         </td>
-        <td><span style="font-size: 11.5px; font-weight: 600; color: var(--text-muted);">${c.canal}</span></td>
+        <td><span style="font-size: 11.5px; font-weight: 600; color: var(--text-muted);">${escapeHtml(c.canal)}</span></td>
         <td>
-          <button class="btn btn-sm" style="padding: 3px 8px; font-size: 11px; ${getCouponStatusStyle(c.cupom)}" onclick="cycleCouponStatus('${c.cupom}')" title="Clique para alternar: Pendente -> Validado -> Inativo">
+          <button class="btn btn-sm" style="padding: 3px 8px; font-size: 11px; ${getCouponStatusStyle(c.cupom)}" onclick="cycleCouponStatus('${safeCodeAttr}')" title="Clique para alternar: Pendente -> Validado -> Inativo">
             ${getCouponStatusLabel(c.cupom)}
           </button>
         </td>
         <td>
           <input type="number" min="0" value="${c.pedidos || 0}"
-                 style="width: 62px; padding: 4px 6px; font-weight: 700; border: 1px solid var(--border); border-radius: 8px; text-align: center;"
-                 onchange="updateCouponMetric('${c.cupom}', 'pedidos', this.value)">
+                 style="width: 68px; padding: 4px 6px; font-weight: 700; border: 1px solid var(--border); border-radius: 8px; text-align: center;"
+                 onchange="updateCouponMetric('${safeCodeAttr}', 'pedidos', this.value)">
         </td>
         <td>
           <input type="number" min="0" step="0.01" value="${(c.receita || 0).toFixed(2)}"
-                 style="width: 105px; padding: 4px 7px; font-weight: 700; border: 1px solid var(--border); border-radius: 8px;"
-                 onchange="updateCouponMetric('${c.cupom}', 'receita', this.value)">
+                 style="width: 110px; padding: 4px 7px; font-weight: 700; border: 1px solid var(--border); border-radius: 8px;"
+                 onchange="updateCouponMetric('${safeCodeAttr}', 'receita', this.value)">
         </td>
         <td style="font-weight: 600; white-space: nowrap;">${c.pedidos > 0 ? formatBRL(c.ticketMedio) : '--'}</td>
         <td>
@@ -7730,15 +8170,15 @@ function renderCouponsDashboard() {
             <span style="font-size:11px;font-weight:700;color:var(--text-muted);">${sharePct.toFixed(1)}%</span>
           </div>
         </td>
-        <td style="font-size: 12px; color: var(--text-muted); white-space: nowrap;">${lastDateTxt}</td>
+        <td style="font-size: 12px; color: var(--text-muted); white-space: nowrap;">${escapeHtml(lastDateTxt)}</td>
         <td>
           <input type="text" placeholder="Regra CRM / obs..." value="${escapeHtml(noteVal)}"
                  style="width: 145px; padding: 4px 7px; font-size: 11.5px; border: 1px solid var(--border); border-radius: 8px;"
-                 onchange="updateCouponNote('${c.cupom}', this.value)">
+                 onchange="updateCouponNote('${safeCodeAttr}', this.value)">
         </td>
         <td>
           <div style="display: flex; gap: 4px;">
-            <button class="btn btn-sm" style="padding: 3px 8px; font-size: 11px;" onclick="copyCouponCode('${c.cupom}')">Copiar</button>
+            <button class="btn btn-sm" style="padding: 3px 8px; font-size: 11px;" onclick="copyCouponCode('${safeCodeAttr}')">Copiar</button>
             <a href="${escapeHtml(testUrl)}" target="_blank" class="btn btn-sm" style="padding: 3px 8px; font-size: 11px; text-decoration: none;" title="Abrir no site LG">↗</a>
           </div>
         </td>
@@ -7750,8 +8190,8 @@ function renderCouponsDashboard() {
     htmlRows += `
       <tr>
         <td colspan="10" style="text-align:center; padding: 14px; background: #fbfbfd;">
-          <span style="font-size:12px; color:var(--text-muted); margin-right:10px;">Exibindo Top ${shownRows.length} de ${visible.length} cupons (KPIs e Busca usam 100% da base).</span>
-          <button type="button" class="btn btn-sm btn-primary" onclick="window.__perfTableLimit += 120; renderCouponsDashboard();">Mostrar mais (+120)</button>
+          <span style="font-size:12px; color:var(--text-muted); margin-right:10px;">Exibindo Top ${shownRows.length.toLocaleString('pt-BR')} de ${visible.length.toLocaleString('pt-BR')} cupons (KPIs, Busca e Export Excel usam 100% da base).</span>
+          <button type="button" class="btn btn-sm btn-primary" onclick="window.__perfTableLimit += 200; renderCouponsDashboard();">Mostrar mais (+200)</button>
         </td>
       </tr>
     `;
@@ -7762,27 +8202,8 @@ function renderCouponsDashboard() {
 }
 
 /* ==========================================================================
-   GOOGLE ANALYTICS 4 (GA4) — LINKS PARAMETRIZADOS (CRM · WPP_BUSINESS · BF)
+   GOOGLE ANALYTICS 4 (GA4) — LINKS PARAMETRIZADOS (SESSÃO EFÊMERA POR MÊS)
    ========================================================================== */
-const DEFAULT_GA4_DATA = {
-  sourceLabel: 'Relatório GA4 (_wpp_business · Top 10 + Totais do período)',
-  totalsOverride: { sessoes: 3699, engajadas: 2840, taxaEng: 76.78, tempoMedio: '1 min 59 s', addToCart: 636, purchase: 75.48 },
-  rows: [
-    { campaign: 'BR_19112026_formulariobf_t2_wpp_business', sessoes: 329, engajadas: 249, taxaEng: 75.68, tempoMedio: '1 min 28 s', addToCart: 16, purchase: 0.00 },
-    { campaign: 'BR_24112026_blackfriday_t1_wpp_business', sessoes: 242, engajadas: 188, taxaEng: 77.69, tempoMedio: '1 min 19 s', addToCart: 15, purchase: 2.19 },
-    { campaign: 'BR_06112026_formulariobf_wpp_business', sessoes: 199, engajadas: 150, taxaEng: 75.38, tempoMedio: '2 min 34 s', addToCart: 24, purchase: 4.38 },
-    { campaign: 'BR_25112026_WM_cupom15off_SP_wpp_business', sessoes: 147, engajadas: 121, taxaEng: 82.31, tempoMedio: '2 min 51 s', addToCart: 45, purchase: 7.66 },
-    { campaign: 'BR_26112026_WM_cupom15off_SP_wpp_business', sessoes: 114, engajadas: 95, taxaEng: 83.33, tempoMedio: '3 min 00 s', addToCart: 44, purchase: 6.56 },
-    { campaign: 'BR_19112026_s3-q24k233c_wpp_business', sessoes: 102, engajadas: 74, taxaEng: 72.55, tempoMedio: '1 min 17 s', addToCart: 9, purchase: 0.00 },
-    { campaign: 'BR_27112026_blackfriday-lg_00h_wpp_business', sessoes: 95, engajadas: 81, taxaEng: 85.26, tempoMedio: '2 min 34 s', addToCart: 25, purchase: 2.19 },
-    { campaign: 'BR_27112026_livelg_wpp_business', sessoes: 85, engajadas: 67, taxaEng: 78.82, tempoMedio: '1 min 37 s', addToCart: 13, purchase: 3.28 },
-    { campaign: 'BR_06112026_gn-b392pxgb-1_wpp_business', sessoes: 84, engajadas: 61, taxaEng: 72.62, tempoMedio: '1 min 16 s', addToCart: 8, purchase: 2.19 },
-    { campaign: 'BR_05112026_s3-q24k233c_wpp_business', sessoes: 79, engajadas: 66, taxaEng: 83.54, tempoMedio: '3 min 28 s', addToCart: 37, purchase: 5.47 }
-  ]
-};
-
-let ga4AnalyticsData = LS.get('ga4_stats_v1', DEFAULT_GA4_DATA);
-
 function classifyGa4ParamTag(campaignName, knownModelsList = null) {
   const c = String(campaignName || '').toLowerCase();
   const models = knownModelsList || Object.keys(productProfiles || {}).map(sku => sku.toLowerCase().split('.')[0]).filter(mc => mc.length >= 5);
@@ -7802,13 +8223,9 @@ function classifyGa4ParamTag(campaignName, knownModelsList = null) {
   return { key: 'WPP_BUSINESS', label: `CRM / WPP${tierLabel ? ' · ' + tierLabel : ''}`, bu: buLabel, tier: tierLabel, color: '#0071e3', bg: 'rgba(0,113,227,0.11)' };
 }
 
-function renderGa4AnalyticsSection() {
-  const tbody = document.getElementById('ga4TableBody');
-  if (!tbody) return;
-
-  const data = ga4AnalyticsData && Array.isArray(ga4AnalyticsData.rows) ? ga4AnalyticsData : DEFAULT_GA4_DATA;
+function getFilteredGa4RowsForActiveState() {
+  const data = ga4AnalyticsData && Array.isArray(ga4AnalyticsData.rows) ? ga4AnalyticsData : EMPTY_GA4_DATA;
   const rows = data.rows || [];
-
   const q = (document.getElementById('ga4SearchInput')?.value || '').trim().toLowerCase();
   const tagFilter = document.getElementById('ga4TagFilter')?.value || 'ALL';
   const sortMode = document.getElementById('ga4SortSelect')?.value || 'SESSOES_DESC';
@@ -7816,8 +8233,7 @@ function renderGa4AnalyticsSection() {
   const knownModelsList = Object.keys(productProfiles || {}).map(sku => sku.toLowerCase().split('.')[0]).filter(mc => mc.length >= 5);
   const enriched = rows.map(r => ({ ...r, tagInfo: classifyGa4ParamTag(r.campaign, knownModelsList) }));
 
-  // KPIs (usa totalsOverride se presente e sem filtro ativo, senão soma dinâmica das linhas filtradas)
-  let filtered = enriched.filter(r => {
+  const filtered = enriched.filter(r => {
     const campLower = String(r.campaign || '').toLowerCase();
     if (tagFilter === 'WPP_BUSINESS' && !campLower.includes('wpp_business')) return false;
     else if (tagFilter.startsWith('SIGLA_')) {
@@ -7837,48 +8253,76 @@ function renderGa4AnalyticsSection() {
     return (b.sessoes || 0) - (a.sessoes || 0);
   });
 
-  const useOverride = data.totalsOverride && tagFilter === 'ALL' && !q;
-  const totSessoes = useOverride ? data.totalsOverride.sessoes : filtered.reduce((acc, x) => acc + (Number(x.sessoes) || 0), 0);
-  const totEng = useOverride ? data.totalsOverride.engajadas : filtered.reduce((acc, x) => acc + (Number(x.engajadas) || 0), 0);
-  const totAtc = useOverride ? data.totalsOverride.addToCart : filtered.reduce((acc, x) => acc + (Number(x.addToCart) || 0), 0);
-  const totPur = useOverride ? data.totalsOverride.purchase : filtered.reduce((acc, x) => acc + (Number(x.purchase) || 0), 0);
-  const taxaEngGeral = useOverride ? data.totalsOverride.taxaEng : (totSessoes > 0 ? (totEng / totSessoes) * 100 : 0);
+  return { rows, enriched, filtered };
+}
+
+function renderGa4AnalyticsSection() {
+  const tbody = document.getElementById('ga4TableBody');
+  if (!tbody) return;
+
+  const { rows, enriched, filtered } = getFilteredGa4RowsForActiveState();
+  const activeMonthTxt = formatMonthKeyLabel(perfSessionStore.activeMonth);
+
+  const totSessoes = filtered.reduce((acc, x) => acc + (Number(x.sessoes) || 0), 0);
+  const totEng = filtered.reduce((acc, x) => acc + (Number(x.engajadas) || 0), 0);
+  const totAtc = filtered.reduce((acc, x) => acc + (Number(x.addToCart) || 0), 0);
+  const totPur = filtered.reduce((acc, x) => acc + (Number(x.purchase) || 0), 0);
+  const taxaEngGeral = totSessoes > 0 ? (totEng / totSessoes) * 100 : 0;
   const atcRate = totSessoes > 0 ? (totAtc / totSessoes) * 100 : 0;
   const convRate = totSessoes > 0 ? (totPur / totSessoes) * 100 : 0;
 
   document.getElementById('ga4KpiSessoes').textContent = Math.round(totSessoes).toLocaleString('pt-BR');
-  document.getElementById('ga4KpiSessoesSub').textContent = useOverride ? 'Total GA4 (116 campanhas _wpp_business)' : `${filtered.length} campanha(s) filtrada(s)`;
+  document.getElementById('ga4KpiSessoesSub').textContent = rows.length
+    ? `${filtered.length.toLocaleString('pt-BR')} campanha(s) · ${activeMonthTxt}`
+    : 'Aguardando importação GA4';
   document.getElementById('ga4KpiEngajadas').textContent = Math.round(totEng).toLocaleString('pt-BR');
-  document.getElementById('ga4KpiTaxaEng').textContent = `${taxaEngGeral.toFixed(2).replace('.', ',')}% engajamento${useOverride && data.totalsOverride.tempoMedio ? ' · ' + data.totalsOverride.tempoMedio : ''}`;
+  document.getElementById('ga4KpiTaxaEng').textContent = `${taxaEngGeral.toFixed(2).replace('.', ',')}% engajamento`;
   document.getElementById('ga4KpiAddToCart').textContent = Math.round(totAtc).toLocaleString('pt-BR');
   document.getElementById('ga4KpiAddRate').textContent = `${atcRate.toFixed(2).replace('.', ',')}% das sessões`;
   document.getElementById('ga4KpiPurchase').textContent = totPur.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  document.getElementById('ga4KpiConvRate').textContent = `${convRate.toFixed(2).replace('.', ',')}% conversão`;
-  document.getElementById('ga4Subtitle').textContent = `${data.sourceLabel || 'GA4 CRM'} · Parametrizações _wpp_business, BF, formulários e cupons.`;
-  document.getElementById('ga4TableCount').textContent = `Exibindo ${filtered.length} de ${rows.length} campanhas parametrizadas`;
+  document.getElementById('ga4KpiConvRate').textContent = `${convRate.toFixed(2).replace('.', ',')}% conversão atribuída`;
+  document.getElementById('ga4Subtitle').textContent = ga4AnalyticsData.sourceLabel
+    ? `${ga4AnalyticsData.sourceLabel} · Mês é detectado automaticamente pela coluna Data/Mês ou pelo padrão BR_DDMMYYYY da campanha.`
+    : 'Sessão limpa · Importe ou arraste o CSV/Excel exportado do Google Analytics 4 (_wpp_business, BF, REF, RAC, T1/T2/T3).';
+  document.getElementById('ga4TableCount').textContent = `Exibindo ${filtered.length.toLocaleString('pt-BR')} de ${rows.length.toLocaleString('pt-BR')} campanhas (${activeMonthTxt})`;
 
-  // Cards resumo por tipo de parametrização
   const tagSummaryEl = document.getElementById('ga4TagSummaryGrid');
   if (tagSummaryEl) {
-    const groups = {};
-    enriched.forEach(r => {
-      const k = r.tagInfo.key;
-      if (!groups[k]) groups[k] = { ...r.tagInfo, count: 0, sessoes: 0, atc: 0, purchase: 0 };
-      groups[k].count += 1;
-      groups[k].sessoes += Number(r.sessoes) || 0;
-      groups[k].atc += Number(r.addToCart) || 0;
-      groups[k].purchase += Number(r.purchase) || 0;
-    });
-    tagSummaryEl.innerHTML = Object.values(groups).sort((a, b) => b.sessoes - a.sessoes).map(g => `
-      <div onclick="document.getElementById('ga4TagFilter').value='${g.key}'; renderGa4AnalyticsSection();" style="cursor:pointer;padding:11px 13px;border-radius:14px;background:#fff;border:1px solid rgba(0,0,0,0.065);display:flex;flex-direction:column;gap:4px;transition:transform 0.16s ease;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-          <span style="font-size:11px;font-weight:700;color:${g.color};background:${g.bg};padding:2px 8px;border-radius:999px;">${g.label}</span>
-          <span style="font-size:11px;color:var(--text-subtle);">${g.count} camp.</span>
+    if (!enriched.length) {
+      tagSummaryEl.innerHTML = '';
+    } else {
+      const groups = {};
+      enriched.forEach(r => {
+        const k = r.tagInfo.key;
+        if (!groups[k]) groups[k] = { ...r.tagInfo, count: 0, sessoes: 0, atc: 0, purchase: 0 };
+        groups[k].count += 1;
+        groups[k].sessoes += Number(r.sessoes) || 0;
+        groups[k].atc += Number(r.addToCart) || 0;
+        groups[k].purchase += Number(r.purchase) || 0;
+      });
+      tagSummaryEl.innerHTML = Object.values(groups).sort((a, b) => b.sessoes - a.sessoes).map(g => `
+        <div onclick="document.getElementById('ga4TagFilter').value='${g.key}'; renderGa4AnalyticsSection();" style="cursor:pointer;padding:11px 13px;border-radius:14px;background:#fff;border:1px solid rgba(0,0,0,0.065);display:flex;flex-direction:column;gap:4px;transition:transform 0.16s ease;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span style="font-size:11px;font-weight:700;color:${g.color};background:${g.bg};padding:2px 8px;border-radius:999px;">${g.label}</span>
+            <span style="font-size:11px;color:var(--text-subtle);">${g.count} camp.</span>
+          </div>
+          <div style="font-size:16px;font-weight:800;color:var(--text-main);font-variant-numeric:tabular-nums;">${Math.round(g.sessoes).toLocaleString('pt-BR')} <span style="font-size:11px;font-weight:600;color:var(--text-muted);">sessões</span></div>
+          <div style="font-size:11px;color:var(--text-muted);font-variant-numeric:tabular-nums;">🛒 ${Math.round(g.atc).toLocaleString('pt-BR')} cart &bull; 💰 <b>${g.purchase.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b> comp.</div>
         </div>
-        <div style="font-size:16px;font-weight:800;color:var(--text-main);font-variant-numeric:tabular-nums;">${Math.round(g.sessoes).toLocaleString('pt-BR')} <span style="font-size:11px;font-weight:600;color:var(--text-muted);">sessões</span></div>
-        <div style="font-size:11px;color:var(--text-muted);font-variant-numeric:tabular-nums;">🛒 ${Math.round(g.atc)} cart &bull; 💰 <b>${g.purchase.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b> comp.</div>
-      </div>
-    `).join('');
+      `).join('');
+    }
+  }
+
+  if (!filtered.length) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="9" style="text-align:center; padding: 28px 18px; color: var(--text-muted); background: #fbfbfd;">
+          🔒 <b>Nenhum relatório do GA4 carregado para ${escapeHtml(activeMonthTxt)}.</b><br>
+          Clique em <b>📊 Importar CSV / Excel GA4</b> (ou arraste o CSV exportado do Google Analytics 4 para qualquer lugar da tela).
+        </td>
+      </tr>
+    `;
+    return;
   }
 
   if (typeof window.__ga4TableLimit !== 'number' || window.__ga4TableLimit < 100) window.__ga4TableLimit = 100;
@@ -7886,9 +8330,12 @@ function renderGa4AnalyticsSection() {
 
   let ga4Html = shownGa4.map(r => {
     const conv = r.sessoes > 0 ? ((r.purchase / r.sessoes) * 100) : 0;
+    const ymBadge = r.anoMes && r.anoMes !== 'SEM_DATA'
+      ? `<span style="font-size:10px;font-weight:700;color:var(--text-muted);background:#f2f2f7;padding:1px 6px;border-radius:999px;margin-left:6px;">${escapeHtml(formatMonthKeyLabel(r.anoMes))}</span>`
+      : '';
     return `
       <tr>
-        <td><span style="font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--text-main); word-break: break-all;">${escapeHtml(r.campaign)}</span></td>
+        <td><span style="font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--text-main); word-break: break-all;">${escapeHtml(r.campaign)}</span>${ymBadge}</td>
         <td><span style="font-size: 11px; font-weight: 700; color: ${r.tagInfo.color}; background: ${r.tagInfo.bg}; padding: 3px 9px; border-radius: 999px; white-space: nowrap;">${r.tagInfo.label}</span></td>
         <td style="font-weight: 700;">${Math.round(r.sessoes || 0).toLocaleString('pt-BR')}</td>
         <td>${Math.round(r.engajadas || 0).toLocaleString('pt-BR')}</td>
@@ -7905,8 +8352,8 @@ function renderGa4AnalyticsSection() {
     ga4Html += `
       <tr>
         <td colspan="9" style="text-align:center; padding: 12px; background: #fbfbfd;">
-          <span style="font-size:12px; color:var(--text-muted); margin-right:10px;">Exibindo ${shownGa4.length} de ${filtered.length} campanhas.</span>
-          <button type="button" class="btn btn-sm btn-primary" onclick="window.__ga4TableLimit += 150; renderGa4AnalyticsSection();">Mostrar mais (+150)</button>
+          <span style="font-size:12px; color:var(--text-muted); margin-right:10px;">Exibindo ${shownGa4.length.toLocaleString('pt-BR')} de ${filtered.length.toLocaleString('pt-BR')} campanhas.</span>
+          <button type="button" class="btn btn-sm btn-primary" onclick="window.__ga4TableLimit += 200; renderGa4AnalyticsSection();">Mostrar mais (+200)</button>
         </td>
       </tr>
     `;
@@ -7915,7 +8362,22 @@ function renderGa4AnalyticsSection() {
 }
 
 function processGa4Matrix(rowsMatrix, sourceName) {
-  // GA4 CSVs trazem linhas de comentário iniciadas com '#' no topo
+  let commentMonthFallback = '';
+  const commentLines = (rowsMatrix || []).slice(0, 20).filter(r => String(r?.[0] || '').trim().startsWith('#')).map(r => r.join(' '));
+  for (const cl of commentLines) {
+    const mDates = cl.match(/(202\d)(0[1-9]|1[0-2])\d{2}\s*[-–a]\s*(202\d)(0[1-9]|1[0-2])\d{2}/);
+    if (mDates && mDates[1] === mDates[3] && mDates[2] === mDates[4]) {
+      commentMonthFallback = `${mDates[1]}-${mDates[2]}`;
+      break;
+    }
+    const mStart = cl.match(/(?:start date|data de in[ií]cio)\s*[:=]?\s*(202\d)(0[1-9]|1[0-2])\d{2}/i);
+    if (mStart) commentMonthFallback = `${mStart[1]}-${mStart[2]}`;
+  }
+  if (!commentMonthFallback && sourceName) {
+    const mFile = String(sourceName).match(/(202\d)[-_]?(0[1-9]|1[0-2])(?:$|[^0-9])/);
+    if (mFile) commentMonthFallback = `${mFile[1]}-${mFile[2]}`;
+  }
+
   const cleanRows = (rowsMatrix || []).filter(r => r && r.some(c => String(c || '').trim() !== '') && !String(r[0] || '').trim().startsWith('#'));
   if (cleanRows.length < 2) throw new Error('Nenhuma linha de campanha encontrada no arquivo do GA4.');
 
@@ -7928,6 +8390,7 @@ function processGa4Matrix(rowsMatrix, sourceName) {
     return -1;
   };
   const used = new Set();
+  const iMonth = findCol(['ano_mes', 'year month', 'ano/mês', 'ano e mês', 'mês', 'month', 'data', 'date'], used); if (iMonth >= 0) used.add(iMonth);
   const iCamp = findCol(['campanha', 'campaign', 'utm_campaign', 'sessão', 'session'], used); if (iCamp >= 0) used.add(iCamp);
   const iEng = findCol(['engajada', 'engaged'], used); if (iEng >= 0) used.add(iEng);
   const iTaxa = findCol(['taxa de engajamento', 'engagement rate', 'taxa'], used); if (iTaxa >= 0) used.add(iTaxa);
@@ -7936,11 +8399,16 @@ function processGa4Matrix(rowsMatrix, sourceName) {
   const iPur = findCol(['purchase', 'principais', 'key events', 'conversions', 'compras'], used); if (iPur >= 0) used.add(iPur);
   const iSess = findCol(['sessões', 'sessions', 'sessoes'], used); if (iSess >= 0) used.add(iSess);
 
-  const parsedRows = [];
+  const freshGa4ByMonth = {};
+  let importedCount = 0;
+
   for (let i = 1; i < cleanRows.length; i++) {
     const cols = cleanRows[i];
     const camp = String(cols[iCamp >= 0 ? iCamp : 0] || '').trim();
     if (!camp || /^(total|grand total|\(not set\))$/i.test(camp)) continue;
+
+    const explicitMonth = iMonth >= 0 ? extractMonthFromAnyDate(cols[iMonth]) : '';
+    const anoMes = explicitMonth || extractMonthFromGa4Campaign(camp, commentMonthFallback);
 
     const sessoes = parseSmartNumber(cols[iSess >= 0 ? iSess : 1]);
     const engajadas = iEng >= 0 ? parseSmartNumber(cols[iEng]) : 0;
@@ -7951,36 +8419,54 @@ function processGa4Matrix(rowsMatrix, sourceName) {
     const addToCart = iAtc >= 0 ? parseSmartNumber(cols[iAtc]) : 0;
     const purchase = iPur >= 0 ? parseSmartNumber(cols[iPur]) : 0;
 
-    parsedRows.push({ campaign: camp, sessoes, engajadas, taxaEng, tempoMedio, addToCart, purchase });
+    if (!freshGa4ByMonth[anoMes]) freshGa4ByMonth[anoMes] = {};
+    if (!freshGa4ByMonth[anoMes][camp]) {
+      freshGa4ByMonth[anoMes][camp] = { campaign: camp, anoMes, sessoes: 0, engajadas: 0, taxaEng: 0, tempoMedio, addToCart: 0, purchase: 0 };
+    }
+    const target = freshGa4ByMonth[anoMes][camp];
+    target.sessoes += sessoes;
+    target.engajadas += engajadas;
+    target.addToCart += addToCart;
+    target.purchase = Math.round((target.purchase + purchase) * 100) / 100;
+    target.taxaEng = target.sessoes > 0 ? (target.engajadas / target.sessoes) * 100 : taxaEng;
+    if (tempoMedio && tempoMedio !== '--') target.tempoMedio = tempoMedio;
+    importedCount++;
   }
 
-  if (!parsedRows.length) throw new Error('Nenhuma campanha válida encontrada após o cabeçalho.');
+  if (!importedCount) throw new Error('Nenhuma campanha válida encontrada após o cabeçalho.');
 
-  ga4AnalyticsData = {
-    sourceLabel: `Importado de "${sourceName}" (${new Date().toLocaleDateString('pt-BR')})`,
-    totalsOverride: null,
-    rows: parsedRows
-  };
-  LS.set('ga4_stats_v1', ga4AnalyticsData);
-  renderGa4AnalyticsSection();
-  showToast(`✅ GA4 atualizado: ${parsedRows.length} campanhas parametrizadas importadas!`);
+  // Atualiza cada mês detectado (acumula meses distintos sem duplicar o mesmo mês!)
+  Object.keys(freshGa4ByMonth).forEach(ym => {
+    perfSessionStore.ga4.byMonth[ym] = freshGa4ByMonth[ym];
+  });
+  if (sourceName && !perfSessionStore.ga4.sources.includes(sourceName)) {
+    perfSessionStore.ga4.sources.push(sourceName);
+  }
+
+  window.__ga4TableLimit = 100;
+  syncActiveMonthToStores();
+  saveEphemeralPerfSession();
+  renderCouponsDashboard();
+  showToast(`✅ GA4 importado (${importedCount.toLocaleString('pt-BR')} linhas · ${Object.keys(freshGa4ByMonth).map(formatMonthKeyLabel).join(', ')})!`);
 }
 
 const csvGa4El = document.getElementById('csvGa4Input');
 if (csvGa4El) {
   csvGa4El.onchange = async (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
     try {
-      let matrix = [];
-      if (/\.xlsx?$/i.test(file.name) && typeof XLSX !== 'undefined') {
-        const buf = await file.arrayBuffer();
-        const wb = XLSX.read(buf, { type: 'array' });
-        matrix = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
-      } else {
-        matrix = parseCsvDelimitedLines(await file.text());
+      for (const file of files) {
+        let matrix = [];
+        if (/\.xlsx?$/i.test(file.name) && typeof XLSX !== 'undefined') {
+          const buf = await file.arrayBuffer();
+          const wb = XLSX.read(buf, { type: 'array', dense: true });
+          matrix = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+        } else {
+          matrix = parseCsvDelimitedLines(await file.text());
+        }
+        processGa4Matrix(matrix, file.name);
       }
-      processGa4Matrix(matrix, file.name);
     } catch (err) {
       alert('Erro ao importar arquivo do GA4: ' + err.message);
     } finally {
@@ -7997,7 +8483,6 @@ function importGa4FromPastedText() {
   }
   try {
     const matrix = parseCsvDelimitedLines(txt);
-    // Se colaram sem cabeçalho, injeta cabeçalho padrão
     const firstIsHeader = /campanha|campaign|sess/i.test(String(matrix[0]?.[0] || ''));
     const fullMatrix = firstIsHeader
       ? matrix
@@ -8014,11 +8499,19 @@ function exportGa4Excel() {
     showToast('⚠️ Biblioteca Excel não carregada.');
     return;
   }
-  const rows = (ga4AnalyticsData?.rows || DEFAULT_GA4_DATA.rows).map(r => {
-    const tag = classifyGa4ParamTag(r.campaign);
+  const { filtered } = getFilteredGa4RowsForActiveState();
+  if (!filtered.length) {
+    showToast('⚠️ Importe os dados do GA4 primeiro antes de exportar.');
+    return;
+  }
+  const rows = filtered.map(r => {
+    const tag = r.tagInfo || classifyGa4ParamTag(r.campaign);
     return {
+      'Ano/Mês': formatMonthKeyLabel(r.anoMes),
       'Campanha (utm_campaign)': r.campaign,
       'Parametrização CRM': tag.label,
+      'BU': tag.bu || '',
+      'Régua Tier': tag.tier || '',
       'Sessões': r.sessoes,
       'Sessões Engajadas': r.engajadas,
       'Taxa de Engajamento (%)': Math.round((r.taxaEng || 0) * 100) / 100,
@@ -8031,8 +8524,9 @@ function exportGa4Excel() {
   const ws = XLSX.utils.json_to_sheet(rows);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'GA4 Links Parametrizados');
-  XLSX.writeFile(wb, `GA4_Links_Parametrizados_CRM_LG_${getLocalISODate()}.xlsx`);
-  showToast(`📥 Excel GA4 exportado com ${rows.length} campanhas!`);
+  const mSlug = perfSessionStore.activeMonth || 'ALL';
+  XLSX.writeFile(wb, `GA4_Links_Parametrizados_CRM_LG_${mSlug}_${getLocalISODate()}.xlsx`);
+  showToast(`📥 Excel GA4 exportado com ${rows.length.toLocaleString('pt-BR')} campanhas!`);
 }
 
 const MASTER_NOVEMBER_COUPON_GROUPS = {
@@ -8788,13 +9282,27 @@ function renderLiveCouponValidatorOutput() {
 }
 
 function updateCouponMetric(cupomCode, field, value) {
-  if (!couponPerformance[cupomCode]) {
-    couponPerformance[cupomCode] = { pedidos: 0, receita: 0 };
+  const targetYm = (perfSessionStore.activeMonth && perfSessionStore.activeMonth !== 'ALL')
+    ? perfSessionStore.activeMonth
+    : 'SEM_DATA';
+  if (!perfSessionStore.db.byMonth[targetYm]) perfSessionStore.db.byMonth[targetYm] = {};
+  if (!perfSessionStore.db.byMonth[targetYm][cupomCode]) {
+    const existing = couponPerformance[cupomCode] || {};
+    perfSessionStore.db.byMonth[targetYm][cupomCode] = {
+      cupom: cupomCode,
+      canal: existing.canal || classifyCouponChannelUi(cupomCode),
+      pedidos: Number(existing.pedidos || 0),
+      receita: Number(existing.receita || 0),
+      desconto: Number(existing.desconto || 0),
+      primeiroPedido: existing.primeiroPedido || '',
+      ultimoPedido: existing.ultimoPedido || ''
+    };
   }
-  couponPerformance[cupomCode][field] = Number(value) || 0;
-  LS.set('coupon_perf', couponPerformance);
+  perfSessionStore.db.byMonth[targetYm][cupomCode][field] = Number(value) || 0;
+  syncActiveMonthToStores();
+  saveEphemeralPerfSession();
   renderCouponsDashboard();
-  showToast(`Cupom ${cupomCode} atualizado!`);
+  showToast(`Cupom ${cupomCode} atualizado nesta sessão!`);
 }
 
 /* Sincronização Awin API (Via Serverless Vercel / Servidor Local s/ bloqueio CORS) */
@@ -8820,36 +9328,39 @@ if (btnSyncAwin) {
         }
         transactions = payload.transactions || [];
       } else {
-        const advId = '33061';
-        const token = 'a09ff836-d4d5-4e7f-a336-7efd0279e892';
-        const today = new Date().toISOString().slice(0, 10);
-        const url = `https://api.awin.com/advertisers/${advId}/transactions/?startDate=${today}T00:00:00&endDate=${today}T23:59:59&timezone=America/Sao_Paulo&dateType=transaction`;
-        const res = await fetch(url, { headers: { 'Authorization': `Bearer ${token}` } });
-        if (!res.ok) throw new Error('Acesso Awin restrito ou CORS.');
-        transactions = await res.json();
+        throw new Error('Abra o painel pela Vercel (ou servidor local) com AWIN_API_TOKEN configurado, ou importe o CSV diretamente.');
       }
 
       if (Array.isArray(transactions)) {
-        const freshCounts = {};
+        const byMonthAwin = {};
         let withVoucher = 0;
         transactions.forEach(t => {
           const v = String(t.voucherCode || '').trim().toUpperCase();
           if (v) {
             withVoucher++;
-            if (!freshCounts[v]) freshCounts[v] = { pedidos: 0, receita: 0 };
-            freshCounts[v].pedidos += 1;
-            freshCounts[v].receita = Math.round((freshCounts[v].receita + Number(t.saleAmount?.amount || 0)) * 100) / 100;
+            const dt = String(t.transactionDate || '').slice(0, 10);
+            const ym = extractMonthFromAnyDate(dt) || 'SEM_DATA';
+            if (!byMonthAwin[ym]) byMonthAwin[ym] = {};
+            if (!byMonthAwin[ym][v]) {
+              byMonthAwin[ym][v] = { cupom: v, canal: classifyCouponChannelUi(v), pedidos: 0, receita: 0, desconto: 0, primeiroPedido: dt, ultimoPedido: dt };
+            }
+            byMonthAwin[ym][v].pedidos += 1;
+            byMonthAwin[ym][v].receita = Math.round((byMonthAwin[ym][v].receita + Number(t.saleAmount?.amount || 0)) * 100) / 100;
+            if (dt && dt < byMonthAwin[ym][v].primeiroPedido) byMonthAwin[ym][v].primeiroPedido = dt;
+            if (dt && dt > byMonthAwin[ym][v].ultimoPedido) byMonthAwin[ym][v].ultimoPedido = dt;
           }
         });
-        Object.keys(freshCounts).forEach(v => {
-          couponPerformance[v] = freshCounts[v];
+        Object.keys(byMonthAwin).forEach(ym => {
+          if (!perfSessionStore.db.byMonth[ym]) perfSessionStore.db.byMonth[ym] = {};
+          Object.assign(perfSessionStore.db.byMonth[ym], byMonthAwin[ym]);
         });
-        LS.set('coupon_perf', couponPerformance);
+        syncActiveMonthToStores();
+        saveEphemeralPerfSession();
         renderCouponsDashboard();
-        showToast(`✅ Awin sincronizada: ${transactions.length} transações (${withVoucher} com cupom)!`);
+        showToast(`✅ Awin sincronizada na sessão: ${transactions.length} transações (${withVoucher} com cupom)!`);
       }
     } catch (err) {
-      alert('Aviso Awin: ' + (err.message || 'Falha na consulta.') + '\n\nVocê também pode exportar o relatório de transações da Awin ou do Databricks e usar o botão "Importar CSV" para atualizar os dados instantaneamente!');
+      alert('Aviso Awin: ' + (err.message || 'Falha na consulta.') + '\n\nVocê também pode exportar o relatório de transações da Awin ou do Databricks e arrastar o CSV para a tela!');
     } finally {
       btnSyncAwin.disabled = false;
       btnSyncAwin.innerHTML = origHtml;
@@ -8872,7 +9383,7 @@ function parseSmartNumber(val) {
   return isFinite(n) ? n : 0;
 }
 
-/* Sincronização Automática via API SQL do Databricks (Vercel Serverless) */
+/* Sincronização Automática via API SQL do Databricks (Vercel Serverless — Sessão Efêmera) */
 async function syncDatabricksPerformanceFromApi(customCreds = null) {
   await ensureBackendReady();
   if (!window.__LOCAL_SERVER__) {
@@ -8898,22 +9409,34 @@ async function syncDatabricksPerformanceFromApi(customCreds = null) {
       throw new Error(payload.error || 'Falha ao consultar Databricks SQL API.');
     }
 
+    const freshByMonth = {};
     (payload.coupons || []).forEach(c => {
       if (!c.cupom) return;
-      couponPerformance[c.cupom] = {
+      const ym = extractMonthFromAnyDate(c.anoMes) || extractMonthFromAnyDate(c.ultimoPedido) || 'SEM_DATA';
+      if (!freshByMonth[ym]) freshByMonth[ym] = {};
+      freshByMonth[ym][c.cupom] = {
+        cupom: c.cupom,
+        canal: c.canal || classifyCouponChannelUi(c.cupom),
         pedidos: Number(c.pedidos || 0),
         receita: Number(c.receita || 0),
-        canal: c.canal || classifyCouponChannelUi(c.cupom),
+        desconto: Number(c.desconto || 0),
+        primeiroPedido: c.primeiroPedido || '',
         ultimoPedido: c.ultimoPedido || ''
       };
     });
 
-    LS.set('coupon_perf', couponPerformance);
+    delete perfSessionStore.db.byMonth['MULTI'];
+    perfSessionStore.db.hasLegacyMultiBucket = false;
+    Object.keys(freshByMonth).forEach(ym => {
+      perfSessionStore.db.byMonth[ym] = freshByMonth[ym];
+    });
+    syncActiveMonthToStores();
+    saveEphemeralPerfSession();
     renderCouponsDashboard();
     if (document.getElementById('viewVitrine')?.classList.contains('active')) renderVitrineView();
     const subEl = document.getElementById('perfSyncSubtitle');
-    if (subEl) subEl.textContent = `Sincronizado ao vivo com Databricks em ${new Date().toLocaleTimeString('pt-BR')} · ${payload.count} cupons atualizados.`;
-    showToast(`✅ Databricks sincronizado: ${payload.count} cupons com desempenho atualizado!`);
+    if (subEl) subEl.textContent = `Sincronizado ao vivo com Databricks em ${new Date().toLocaleTimeString('pt-BR')} · ${payload.count} linhas mensais em memória efêmera.`;
+    showToast(`✅ Databricks sincronizado: ${payload.count} registros mensais!`);
   } catch (err) {
     showToast('Erro Databricks: ' + (err.message || err));
   } finally {
@@ -8925,7 +9448,7 @@ async function submitDatabricksModalSync() {
   const host = (document.getElementById('dbHostInput')?.value || '').trim();
   const warehouseId = (document.getElementById('dbWarehouseInput')?.value || '').trim();
   const token = (document.getElementById('dbTokenInput')?.value || '').trim();
-  const startDate = document.getElementById('dbStartDateInput')?.value || '2026-11-01';
+  const startDate = document.getElementById('dbStartDateInput')?.value || '2026-10-01';
   const tableName = (document.getElementById('dbTableInput')?.value || '').trim();
   if (!host || !warehouseId || !token) {
     showToast('⚠️ Preencha Host, SQL Warehouse ID e Token PAT do Databricks.');
@@ -8935,65 +9458,483 @@ async function submitDatabricksModalSync() {
   await syncDatabricksPerformanceFromApi({ host, warehouseId, token, startDate, tableName });
 }
 
+/* ==========================================================================
+   GERADOR DE REPORT EXECUTIVO POR MÊS (.XLSX 4 ABAS & HTML/PDF EXECUTIVO)
+   ========================================================================== */
 function exportPerformanceExcel() {
+  exportUnifiedMonthlyReportExcel();
+}
+
+function exportUnifiedMonthlyReportExcel() {
   if (typeof XLSX === 'undefined') {
     showToast('⚠️ Biblioteca Excel não carregada.');
     return;
   }
-  const coupons = getAllCouponsList().sort((a, b) => b.receita - a.receita || b.pedidos - a.pedidos);
-  const totRec = coupons.reduce((acc, c) => acc + c.receita, 0);
-  const rows = coupons.map(c => ({
-    'Cupom': c.cupom,
-    'Canal': c.canal,
-    'Status CRM': getCouponStatus(c.cupom),
-    'Pedidos': c.pedidos,
-    'Receita (R$)': Math.round(c.receita * 100) / 100,
-    'Ticket Médio (R$)': Math.round(c.ticketMedio * 100) / 100,
-    'Share Receita (%)': totRec > 0 ? Math.round((c.receita / totRec) * 1000) / 10 : 0,
-    'Último Pedido': c.ultimoPedido || '',
-    'SKUs Vinculados': Array.from(c.skus).join(', '),
-    'Observação CRM': couponRegistry[c.cupom]?.note || ''
-  }));
-  const ws = XLSX.utils.json_to_sheet(rows);
+  syncActiveMonthToStores();
+  const months = getAllLoadedPerfMonths();
+  const activeYm = perfSessionStore.activeMonth || 'ALL';
+  const activeLabel = formatMonthKeyLabel(activeYm);
+
+  const rawCoupons = getAllCouponsList();
+  const coupons = rawCoupons
+    .filter(c => !isCouponExcludedByHygiene(c))
+    .filter(c => (c.pedidos > 0 || c.receita > 0) || months.length === 0)
+    .sort((a, b) => b.receita - a.receita || b.pedidos - a.pedidos);
+
+  const { filtered: ga4Filtered } = getFilteredGa4RowsForActiveState();
+
+  if (!months.length && coupons.every(c => c.pedidos === 0) && !ga4Filtered.length) {
+    showToast('⚠️ Importe ao menos um arquivo do Databricks ou GA4 antes de gerar o Report Executivo.');
+    return;
+  }
+
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Desempenho Cupons');
-  XLSX.writeFile(wb, `Performance_Cupons_Databricks_LG_${getLocalISODate()}.xlsx`);
-  showToast(`📊 Relatório Excel exportado com ${rows.length} cupons!`);
+
+  // ABA 1: Resumo Executivo Mensal + Auditoria de Filtros
+  const monthlyRows = (months.length ? months : ['ALL']).map(m => {
+    const s = m === 'ALL'
+      ? {
+          label: 'Sem dados mensais',
+          receita: coupons.reduce((a, x) => a + x.receita, 0),
+          pedidos: coupons.reduce((a, x) => a + x.pedidos, 0),
+          desconto: 0,
+          ticketMedio: 0,
+          cupons: coupons.filter(x => x.pedidos > 0).length,
+          minD: '',
+          maxD: '',
+          campCount: ga4Filtered.length,
+          sessoes: ga4Filtered.reduce((a, x) => a + (x.sessoes || 0), 0),
+          engajadas: ga4Filtered.reduce((a, x) => a + (x.engajadas || 0), 0),
+          atc: ga4Filtered.reduce((a, x) => a + (x.addToCart || 0), 0),
+          purchase: ga4Filtered.reduce((a, x) => a + (x.purchase || 0), 0)
+        }
+      : computeMonthBucketSummary(m);
+
+    return {
+      'Ano / Mês': s.label,
+      'Janela Início': s.minD || '--',
+      'Janela Fim': s.maxD || '--',
+      'Receita Aprovada (R$)': Math.round(s.receita * 100) / 100,
+      'Pedidos Pagos': s.pedidos,
+      'Ticket Médio (R$)': Math.round(s.ticketMedio * 100) / 100,
+      'Desconto Concedido (R$)': Math.round((s.desconto || 0) * 100) / 100,
+      'Cupons c/ Vendas': s.cupons,
+      'Campanhas GA4 CRM': s.campCount,
+      'Sessões GA4': Math.round(s.sessoes || 0),
+      'Sessões Engajadas GA4': Math.round(s.engajadas || 0),
+      'Taxa Engajamento GA4 (%)': s.sessoes > 0 ? Math.round((s.engajadas / s.sessoes) * 10000) / 100 : 0,
+      'Add to Cart GA4': Math.round(s.atc || 0),
+      'Purchase Atribuído GA4': Math.round((s.purchase || 0) * 100) / 100,
+      'Conversão GA4 (%)': s.sessoes > 0 ? Math.round((s.purchase / s.sessoes) * 10000) / 100 : 0,
+      'Filtros Ativos no Report': [
+        perfSessionStore.hideSingleOrder ? 'Sem Vouchers 1 Pedido' : 'Com Vouchers 1 Pedido',
+        perfSessionStore.hideB2bSmb ? 'Sem B2B/SMB' : 'Com B2B/SMB',
+        perfSessionStore.focusCrmOnly ? 'Foco CRM (Sem CUPOMLG)' : 'Todos os Canais'
+      ].join(' · ')
+    };
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(monthlyRows), 'Resumo_Mensal');
+
+  // ABA 2: Participação por Canal de Cupom (Mês Ativo)
+  const totRec = coupons.reduce((acc, c) => acc + c.receita, 0);
+  const byChan = {};
+  coupons.forEach(c => {
+    if (!byChan[c.canal]) byChan[c.canal] = { canal: c.canal, cupons: 0, pedidos: 0, receita: 0 };
+    byChan[c.canal].cupons += 1;
+    byChan[c.canal].pedidos += c.pedidos;
+    byChan[c.canal].receita += c.receita;
+  });
+  const chanRows = Object.values(byChan)
+    .sort((a, b) => b.receita - a.receita)
+    .map(ch => ({
+      'Período Selecionado': activeLabel,
+      'Canal de Cupom': ch.canal,
+      'Qtd. Cupons': ch.cupons,
+      'Pedidos Pagos': ch.pedidos,
+      'Receita Aprovada (R$)': Math.round(ch.receita * 100) / 100,
+      'Ticket Médio (R$)': ch.pedidos > 0 ? Math.round((ch.receita / ch.pedidos) * 100) / 100 : 0,
+      'Share Receita (%)': totRec > 0 ? Math.round((ch.receita / totRec) * 10000) / 100 : 0
+    }));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(chanRows.length ? chanRows : [{ 'Aviso': 'Sem dados de cupons no filtro selecionado' }]), 'Canais_De_Cupom');
+
+  // ABA 3: Detalhamento de Cupons (Se 'ALL' e múltiplos meses, exporta aberto por Mês + Cupom para tabela dinâmica!)
+  let couponDetailRows = [];
+  if (activeYm === 'ALL' && Object.keys(perfSessionStore.db.byMonth).length > 1) {
+    getAllLoadedPerfMonths().forEach(ym => {
+      const bucket = perfSessionStore.db.byMonth[ym] || {};
+      const mSum = Object.values(bucket).reduce((a, x) => a + (Number(x.receita) || 0), 0);
+      Object.values(bucket)
+        .filter(item => !isCouponExcludedByHygiene({ cupom: item.cupom, canal: item.canal, pedidos: item.pedidos, receita: item.receita, skus: new Set() }))
+        .sort((a, b) => (b.receita || 0) - (a.receita || 0))
+        .forEach(item => {
+          couponDetailRows.push({
+            'Ano / Mês': formatMonthKeyLabel(ym),
+            'Código Mês': ym,
+            'Cupom': item.cupom,
+            'Canal': item.canal || classifyCouponChannelUi(item.cupom),
+            'Pedidos Pagos': item.pedidos,
+            'Receita Aprovada (R$)': Math.round((item.receita || 0) * 100) / 100,
+            'Ticket Médio (R$)': item.pedidos > 0 ? Math.round((item.receita / item.pedidos) * 100) / 100 : 0,
+            'Desconto Concedido (R$)': Math.round((item.desconto || 0) * 100) / 100,
+            'Share no Mês (%)': mSum > 0 ? Math.round((item.receita / mSum) * 10000) / 100 : 0,
+            'Primeiro Pedido': String(item.primeiroPedido || '').slice(0, 10),
+            'Último Pedido': String(item.ultimoPedido || '').slice(0, 10)
+          });
+        });
+    });
+  } else {
+    couponDetailRows = coupons.map(c => {
+      const dbMeta = couponPerformance[c.cupom] || {};
+      return {
+        'Período': activeLabel,
+        'Cupom': c.cupom,
+        'Canal': c.canal,
+        'Status CRM': getCouponStatus(c.cupom),
+        'Pedidos Pagos': c.pedidos,
+        'Receita Aprovada (R$)': Math.round(c.receita * 100) / 100,
+        'Ticket Médio (R$)': Math.round(c.ticketMedio * 100) / 100,
+        'Desconto Concedido (R$)': Math.round((dbMeta.desconto || 0) * 100) / 100,
+        'Share Receita (%)': totRec > 0 ? Math.round((c.receita / totRec) * 10000) / 100 : 0,
+        'Primeiro Pedido': String(dbMeta.primeiroPedido || '').slice(0, 10),
+        'Último Pedido': String(c.ultimoPedido || '').slice(0, 10),
+        'Observação CRM': couponRegistry[c.cupom]?.note || ''
+      };
+    });
+  }
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(couponDetailRows.length ? couponDetailRows : [{ 'Aviso': 'Sem cupons importados' }]), 'Cupons_Detalhado');
+
+  // ABA 4: GA4 Links Parametrizados CRM
+  const ga4RowsOut = ga4Filtered.map(r => {
+    const tag = r.tagInfo || classifyGa4ParamTag(r.campaign);
+    return {
+      'Ano / Mês': formatMonthKeyLabel(r.anoMes),
+      'Código Mês': r.anoMes || '',
+      'Campanha (utm_campaign)': r.campaign,
+      'Tipo Parametrização': tag.label,
+      'Sigla BU': tag.bu || '',
+      'Régua (T1/T2/T3)': tag.tier || '',
+      'Sessões': Math.round(r.sessoes || 0),
+      'Sessões Engajadas': Math.round(r.engajadas || 0),
+      'Taxa Engajamento (%)': Math.round((r.taxaEng || 0) * 100) / 100,
+      'Tempo Médio': r.tempoMedio || '',
+      'Add to Cart': Math.round(r.addToCart || 0),
+      'Purchase Atribuído (GA4)': Math.round((r.purchase || 0) * 100) / 100,
+      'Conversão Sessão->Purchase (%)': r.sessoes > 0 ? Math.round((r.purchase / r.sessoes) * 10000) / 100 : 0
+    };
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(ga4RowsOut.length ? ga4RowsOut : [{ 'Aviso': 'Nenhum CSV do GA4 importado nesta sessão' }]), 'GA4_Links_CRM');
+
+  const mSlug = activeYm === 'ALL' ? 'Consolidado_Mensal' : activeYm;
+  XLSX.writeFile(wb, `Report_Executivo_Performance_CRM_LG_${mSlug}_${getLocalISODate()}.xlsx`);
+  showToast(`📊 Report Executivo (.xlsx c/ 4 abas) gerado para ${activeLabel}!`);
 }
 
-/* Parser CSV RFC-4180 seguro (respeita aspas e delimitadores ',', ';' ou TAB) */
-function parseCsvDelimitedLines(text) {
-  const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
-  if (!lines.length) return [];
-  const head = lines[0];
-  const delim = head.includes(';') && !head.includes(',') ? ';' : (head.includes('\t') ? '\t' : (head.includes(';') ? ';' : ','));
-  return lines.map(line => {
-    const row = [];
-    let cur = '';
-    let inQuotes = false;
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i];
-      if (ch === '"') {
-        if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
-        else inQuotes = !inQuotes;
-      } else if (ch === delim && !inQuotes) {
-        row.push(cur.trim());
-        cur = '';
-      } else {
-        cur += ch;
-      }
-    }
-    row.push(cur.trim());
-    return row;
+function exportExecutiveReportHtml() {
+  syncActiveMonthToStores();
+  const months = getAllLoadedPerfMonths();
+  const activeYm = perfSessionStore.activeMonth || 'ALL';
+  const activeLabel = formatMonthKeyLabel(activeYm);
+
+  const coupons = getAllCouponsList()
+    .filter(c => !isCouponExcludedByHygiene(c))
+    .filter(c => c.pedidos > 0 || c.receita > 0)
+    .sort((a, b) => b.receita - a.receita || b.pedidos - a.pedidos);
+
+  const { filtered: ga4Filtered } = getFilteredGa4RowsForActiveState();
+  if (!coupons.length && !ga4Filtered.length) {
+    showToast('⚠️ Importe dados do Databricks ou GA4 primeiro para gerar o Report Visual.');
+    return;
+  }
+
+  const totRec = coupons.reduce((a, c) => a + c.receita, 0);
+  const totPed = coupons.reduce((a, c) => a + c.pedidos, 0);
+  const tmGeral = totPed > 0 ? totRec / totPed : 0;
+  const totSess = ga4Filtered.reduce((a, r) => a + (r.sessoes || 0), 0);
+  const totAtc = ga4Filtered.reduce((a, r) => a + (r.addToCart || 0), 0);
+  const totPur = ga4Filtered.reduce((a, r) => a + (r.purchase || 0), 0);
+
+  let minD = '', maxD = '';
+  coupons.forEach(c => {
+    const meta = couponPerformance[c.cupom] || {};
+    const d1 = String(meta.primeiroPedido || '').slice(0, 10);
+    const d2 = String(c.ultimoPedido || '').slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d1) && (!minD || d1 < minD)) minD = d1;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d2) && (!maxD || d2 > maxD)) maxD = d2;
   });
+  const dateRangeStr = (minD || maxD)
+    ? `${(minD || maxD).split('-').reverse().join('/')} a ${(maxD || minD).split('-').reverse().join('/')}`
+    : activeLabel;
+
+  const byChan = {};
+  coupons.forEach(c => {
+    if (!byChan[c.canal]) byChan[c.canal] = { canal: c.canal, cupons: 0, pedidos: 0, receita: 0 };
+    byChan[c.canal].cupons++;
+    byChan[c.canal].pedidos += c.pedidos;
+    byChan[c.canal].receita += c.receita;
+  });
+  const chanList = Object.values(byChan).sort((a, b) => b.receita - a.receita);
+
+  const monthSummaries = months.map(m => computeMonthBucketSummary(m));
+  const filtersNote = [
+    perfSessionStore.hideSingleOrder ? '✓ Vouchers de 1 pedido ocultados' : 'Inclui vouchers de 1 pedido',
+    perfSessionStore.hideB2bSmb ? '✓ B2B/SMB ocultados' : 'Inclui B2B/SMB',
+    perfSessionStore.focusCrmOnly ? '✓ Foco CRM (sem CUPOMLG vitrine)' : 'Todos os canais da loja'
+  ].join(' · ');
+
+  const reportHtml = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Report Executivo Performance & CRM LG — ${escapeHtml(activeLabel)}</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; background: #f5f5f7; color: #1d1d1f; padding: 28px; }
+  .wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+  .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; background: #fff; padding: 22px 26px; border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+  .brand { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: #a50034; text-transform: uppercase; }
+  h1 { font-size: 24px; font-weight: 800; margin-top: 4px; }
+  .meta { font-size: 12.5px; color: #6e6e73; margin-top: 6px; line-height: 1.5; }
+  .btn-print { background: #1d1d1f; color: #fff; border: 0; padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 13px; cursor: pointer; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .kpi { background: #fff; padding: 18px 20px; border-radius: 18px; box-shadow: 0 2px 12px rgba(0,0,0,0.04); }
+  .kpi span { display: block; font-size: 11.5px; font-weight: 700; color: #6e6e73; text-transform: uppercase; }
+  .kpi strong { display: block; font-size: 22px; font-weight: 800; margin-top: 6px; color: #1d1d1f; font-variant-numeric: tabular-nums; }
+  .kpi small { display: block; font-size: 11.5px; color: #86868b; margin-top: 4px; }
+  .card { background: #fff; padding: 20px 24px; border-radius: 18px; box-shadow: 0 2px 12px rgba(0,0,0,0.04); }
+  h2 { font-size: 16px; font-weight: 800; margin-bottom: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  th { text-align: left; padding: 9px 10px; background: #f5f5f7; color: #6e6e73; font-weight: 700; font-size: 11px; text-transform: uppercase; }
+  td { padding: 9px 10px; border-bottom: 1px solid #efeff4; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #f2f2f7; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11.5px; }
+  @media print { body { background: #fff; padding: 0; } .btn-print { display: none; } .card, .kpi, .top-bar { box-shadow: none; border: 1px solid #e5e5ea; break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-bar">
+    <div>
+      <div class="brand">LG Electronics Brasil · OBS & CRM Intelligence</div>
+      <h1>Report Executivo — Performance de Cupons & Links CRM</h1>
+      <div class="meta">
+        <b>Escopo Selecionado:</b> ${escapeHtml(activeLabel)} &bull; <b>Janela nos Dados:</b> ${escapeHtml(dateRangeStr)}<br>
+        <b>Auditoria & Filtros:</b> ${escapeHtml(filtersNote)} &bull; Gerado em ${new Date().toLocaleString('pt-BR')}
+      </div>
+    </div>
+    <button class="btn-print" onclick="window.print()">🖨️ Imprimir / Salvar PDF</button>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><span>Receita Aprovada (DB)</span><strong>${formatBRL(totRec)}</strong><small>${totPed.toLocaleString('pt-BR')} pedidos pagos</small></div>
+    <div class="kpi"><span>Ticket Médio</span><strong>${formatBRL(tmGeral)}</strong><small>${coupons.length.toLocaleString('pt-BR')} cupons c/ vendas</small></div>
+    <div class="kpi"><span>Sessões CRM (GA4)</span><strong style="color:#0071e3;">${Math.round(totSess).toLocaleString('pt-BR')}</strong><small>${Math.round(totAtc).toLocaleString('pt-BR')} eventos add_to_cart</small></div>
+    <div class="kpi"><span>Compras Atribuídas (GA4)</span><strong style="color:#a50034;">${totPur.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong><small>${totSess > 0 ? ((totPur / totSess) * 100).toFixed(2).replace('.', ',') : '0,00'}% taxa conversão</small></div>
+  </div>
+
+  ${monthSummaries.length > 1 ? `
+  <div class="card">
+    <h2>📅 Comparativo Mês a Mês</h2>
+    <table>
+      <thead><tr><th>Mês</th><th>Janela</th><th>Pedidos Pagos</th><th>Receita Aprovada</th><th>Ticket Médio</th><th>Sessões GA4</th><th>Add to Cart</th><th>Purchase GA4</th></tr></thead>
+      <tbody>
+        ${monthSummaries.map(m => `<tr>
+          <td><b>${escapeHtml(m.label)}</b></td>
+          <td>${escapeHtml(m.minD ? m.minD.split('-').reverse().join('/') + ' → ' + (m.maxD || m.minD).split('-').reverse().join('/') : '--')}</td>
+          <td>${m.pedidos.toLocaleString('pt-BR')}</td>
+          <td><b>${formatBRL(m.receita)}</b></td>
+          <td>${formatBRL(m.ticketMedio)}</td>
+          <td>${Math.round(m.sessoes).toLocaleString('pt-BR')}</td>
+          <td>${Math.round(m.atc).toLocaleString('pt-BR')}</td>
+          <td><b>${m.purchase.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>` : ''}
+
+  ${chanList.length ? `
+  <div class="card">
+    <h2>📊 Participação por Canal de Cupom (${escapeHtml(activeLabel)})</h2>
+    <table>
+      <thead><tr><th>Canal</th><th>Qtd. Cupons</th><th>Pedidos</th><th>Receita (R$)</th><th>Ticket Médio</th><th>Share %</th></tr></thead>
+      <tbody>
+        ${chanList.map(ch => `<tr>
+          <td><b>${escapeHtml(ch.canal)}</b></td>
+          <td>${ch.cupons.toLocaleString('pt-BR')}</td>
+          <td>${ch.pedidos.toLocaleString('pt-BR')}</td>
+          <td><b>${formatBRL(ch.receita)}</b></td>
+          <td>${ch.pedidos > 0 ? formatBRL(ch.receita / ch.pedidos) : '--'}</td>
+          <td>${totRec > 0 ? ((ch.receita / totRec) * 100).toFixed(1) : '0.0'}%</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>` : ''}
+
+  ${coupons.length ? `
+  <div class="card">
+    <h2>🏆 Top ${Math.min(35, coupons.length)} Cupons por Receita (${escapeHtml(activeLabel)})</h2>
+    <table>
+      <thead><tr><th>#</th><th>Cupom</th><th>Canal</th><th>Pedidos</th><th>Receita (R$)</th><th>Ticket Médio</th><th>Share %</th><th>Último Pedido</th></tr></thead>
+      <tbody>
+        ${coupons.slice(0, 35).map((c, i) => `<tr>
+          <td>${i + 1}</td>
+          <td><span class="pill">${escapeHtml(c.cupom)}</span></td>
+          <td>${escapeHtml(c.canal)}</td>
+          <td>${c.pedidos.toLocaleString('pt-BR')}</td>
+          <td><b>${formatBRL(c.receita)}</b></td>
+          <td>${formatBRL(c.ticketMedio)}</td>
+          <td>${totRec > 0 ? ((c.receita / totRec) * 100).toFixed(1) : '0.0'}%</td>
+          <td>${c.ultimoPedido ? escapeHtml(String(c.ultimoPedido).slice(0, 10).split('-').reverse().join('/')) : '--'}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>` : ''}
+
+  ${ga4Filtered.length ? `
+  <div class="card">
+    <h2>🔗 Top ${Math.min(35, ga4Filtered.length)} Campanhas & Links Parametrizados (GA4 · ${escapeHtml(activeLabel)})</h2>
+    <table>
+      <thead><tr><th>Mês</th><th>Campanha (utm_campaign)</th><th>Tipo CRM</th><th>Sessões</th><th>Taxa Eng.</th><th>Add to Cart</th><th>Purchase</th><th>Conv. %</th></tr></thead>
+      <tbody>
+        ${ga4Filtered.slice(0, 35).map(r => {
+          const conv = r.sessoes > 0 ? ((r.purchase / r.sessoes) * 100) : 0;
+          return `<tr>
+            <td>${escapeHtml(formatMonthKeyLabel(r.anoMes))}</td>
+            <td style="font-family:monospace;font-size:11.5px;word-break:break-all;">${escapeHtml(r.campaign)}</td>
+            <td>${escapeHtml(r.tagInfo?.label || '')}</td>
+            <td><b>${Math.round(r.sessoes || 0).toLocaleString('pt-BR')}</b></td>
+            <td>${Number(r.taxaEng || 0).toFixed(2).replace('.', ',')}%</td>
+            <td>${Math.round(r.addToCart || 0).toLocaleString('pt-BR')}</td>
+            <td><b>${Number(r.purchase || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b></td>
+            <td>${conv.toFixed(2).replace('.', ',')}%</td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  </div>` : ''}
+</div>
+</body>
+</html>`;
+
+  const blob = new Blob([reportHtml], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const win = window.open(url, '_blank');
+  if (!win) {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Report_Executivo_CRM_LG_${activeYm}_${getLocalISODate()}.html`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+  setTimeout(() => URL.revokeObjectURL(url), 15000);
+  showToast(`📄 Report Executivo Visual gerado para ${activeLabel}!`);
 }
+
+/* ==========================================================================
+   PARSER CSV STREAMING DE ALTA PERFORMANCE O(N) (PEQUENOS OU 200K+ LINHAS)
+   ========================================================================== */
+function parseCsvDelimitedLines(text) {
+  const s = String(text || '').replace(/^\uFEFF/, '');
+  const len = s.length;
+  if (!len) return [];
+
+  // Detecta delimitador na primeira linha útil (ignorando comentários '#' do GA4)
+  let probeIdx = 0;
+  let delim = ',';
+  while (probeIdx < len) {
+    let lineEnd = s.indexOf('\n', probeIdx);
+    if (lineEnd === -1) lineEnd = len;
+    const sample = s.slice(probeIdx, lineEnd).trim();
+    if (sample && !sample.startsWith('#')) {
+      const cSemi = (sample.match(/;/g) || []).length;
+      const cTab = (sample.match(/\t/g) || []).length;
+      const cComma = (sample.match(/,/g) || []).length;
+      if (cTab > cComma && cTab > cSemi) delim = '\t';
+      else if (cSemi > cComma) delim = ';';
+      else delim = ',';
+      break;
+    }
+    probeIdx = lineEnd + 1;
+  }
+
+  const rows = [];
+  let row = [];
+  let fieldStart = 0;
+  let inQuotes = false;
+  let hasEscapedQuote = false;
+  let i = 0;
+
+  while (i < len) {
+    const ch = s[i];
+    if (ch === '"') {
+      if (inQuotes && s[i + 1] === '"') {
+        hasEscapedQuote = true;
+        i += 2;
+        continue;
+      }
+      inQuotes = !inQuotes;
+      i++;
+      continue;
+    }
+    if (!inQuotes && (ch === delim || ch === '\n' || ch === '\r')) {
+      let raw = s.slice(fieldStart, i).trim();
+      if (raw.length >= 2 && raw[0] === '"' && raw[raw.length - 1] === '"') {
+        raw = raw.slice(1, -1);
+      }
+      if (hasEscapedQuote) raw = raw.replace(/""/g, '"');
+      row.push(raw);
+      hasEscapedQuote = false;
+
+      if (ch === delim) {
+        i++;
+        fieldStart = i;
+      } else {
+        if (ch === '\r' && s[i + 1] === '\n') i++;
+        if (row.length > 1 || (row.length === 1 && row[0] !== '')) {
+          rows.push(row);
+        }
+        row = [];
+        i++;
+        fieldStart = i;
+      }
+      continue;
+    }
+    i++;
+  }
+
+  if (fieldStart <= len) {
+    let raw = s.slice(fieldStart, len).trim();
+    if (raw.length >= 2 && raw[0] === '"' && raw[raw.length - 1] === '"') {
+      raw = raw.slice(1, -1);
+    }
+    if (hasEscapedQuote) raw = raw.replace(/""/g, '"');
+    if (raw !== '' || row.length > 0) {
+      row.push(raw);
+      rows.push(row);
+    }
+  }
+  return rows;
+}
+
+const UNAPPROVED_MAGENTO_STATUS_DETAILED = new Set([
+  'holded', 'payment_analyzing', 'awaiting_transfer', 'awaiting_refund',
+  'canceled', 'cancelled', 'closed', 'transfer_cancelled',
+  'customer_canceled', 'payment_denied', 'awaiting_cancel_on_gerp', 'cancel_failed_on_gerp'
+]);
+
+const UNAPPROVED_MAGENTO_MACRO_STATUS = new Set([
+  'canceled', 'cancelled', 'cancelado', 'closed', 'refunded', 'pending_payment', 'payment_review', 'holded'
+]);
 
 function processDatabricksMatrix(rowsMatrix, sourceName) {
   if (!rowsMatrix || rowsMatrix.length < 2) throw new Error('Arquivo vazio ou sem linhas de dados.');
 
   const header = rowsMatrix[0].map(h => String(h || '').toLowerCase().trim());
-  const findColByPriority = (preds, excludeSet = new Set()) => {
-    for (const p of preds) {
+  const findExactOrPartial = (exactList, partialList, excludeSet = new Set()) => {
+    for (const ex of exactList) {
+      const idx = header.findIndex((h, i) => !excludeSet.has(i) && h === ex);
+      if (idx >= 0) return idx;
+    }
+    for (const p of partialList) {
       const idx = header.findIndex((h, i) => !excludeSet.has(i) && h.includes(p));
       if (idx >= 0) return idx;
     }
@@ -9001,89 +9942,234 @@ function processDatabricksMatrix(rowsMatrix, sourceName) {
   };
 
   const usedCols = new Set();
-  const idxCoupon = findColByPriority(['cupom', 'coupon_code', 'coupon', 'voucher', 'codigo', 'code'], usedCols);
+  const idxMonth = findExactOrPartial(['ano_mes', 'year_month', 'mes', 'mês', 'yearmonth'], ['ano_mes', 'year_month'], usedCols);
+  if (idxMonth >= 0) usedCols.add(idxMonth);
+
+  const idxCoupon = findExactOrPartial(['cupom', 'coupon_code', 'coupon', 'voucher_code'], ['cupom', 'coupon', 'voucher', 'codigo'], usedCols);
   if (idxCoupon >= 0) usedCols.add(idxCoupon);
-  const idxPedidos = findColByPriority(['total_pedidos', 'pedidos_fechados', 'pedidos', 'orders', 'qtd_pedidos', 'count'], usedCols);
+
+  const idxPedidos = findExactOrPartial(['total_pedidos', 'pedidos', 'orders', 'qtd_pedidos'], ['total_pedidos', 'pedidos_fechados', 'qtd_pedidos'], usedCols);
   if (idxPedidos >= 0) usedCols.add(idxPedidos);
-  const idxValue = findColByPriority(['receita_total_reais', 'receita_reais', 'receita_itens_reais', 'receita', 'total_purchased_value', 'sku_purchased_value', 'base_grand_total', 'grand_total', 'valor_pedido', 'valor', 'revenue', 'amount', 'price'], usedCols);
-  if (idxValue >= 0) usedCols.add(idxValue);
-  const idxLastDate = findColByPriority(['ultimo_pedido', 'ultima_venda', 'purchase_date', 'created_at', 'data_compra', 'data'], usedCols);
+
+  const idxSkuNetVal = findExactOrPartial(['sku_purchased_value', 'receita_itens_reais'], ['sku_purchased_value'], usedCols);
+  const idxOrderVal = findExactOrPartial(
+    ['receita_total_reais', 'total_purchased_value', 'valor_pedido', 'receita', 'base_grand_total', 'grand_total'],
+    ['receita_total_reais', 'receita_reais', 'total_purchased_value', 'receita', 'valor_pedido', 'revenue', 'sale_amount'],
+    usedCols
+  );
+  if (idxOrderVal >= 0) usedCols.add(idxOrderVal);
+
+  const idxDiscount = findExactOrPartial(
+    ['desconto_concedido_reais', 'coupon_discount_amount', 'sku_coupon_discount_amount', 'desconto'],
+    ['desconto_concedido', 'coupon_discount_amount', 'desconto'],
+    usedCols
+  );
+  if (idxDiscount >= 0) usedCols.add(idxDiscount);
+
+  const idxFirstDate = findExactOrPartial(['primeiro_pedido', 'primeira_venda'], ['primeiro_pedido'], usedCols);
+  if (idxFirstDate >= 0) usedCols.add(idxFirstDate);
+
+  const idxLastDate = findExactOrPartial(['ultimo_pedido', 'purchase_date', 'created_at', 'data_compra'], ['ultimo_pedido', 'purchase_date', 'created_at', 'data_compra', 'date'], usedCols);
+  if (idxLastDate >= 0) usedCols.add(idxLastDate);
+
+  // Colunas exclusivas de base bruta Pedido/Item (gold_magento_custom_orders)
+  const idxOrderId = findExactOrPartial(['id', 'order_id', 'lg_order_id', 'lg order id'], ['order_id', 'lg_order_id']);
+  const idxMacroStatus = findExactOrPartial(['status'], []);
+  const idxDetailedStatus = findExactOrPartial(['status_detailed'], ['status_detailed']);
+  const idxQtyCanceled = findExactOrPartial(['qty_canceled'], ['qty_canceled']);
+  const idxQtyRefunded = findExactOrPartial(['qty_refunded'], ['qty_refunded']);
+  const idxQtyReturned = findExactOrPartial(['qty_returned'], ['qty_returned']);
 
   const isAggregated = idxPedidos >= 0;
-  const freshCounts = {};
+  const isRawOrderTable = !isAggregated && idxOrderId >= 0;
+
+  const freshByMonth = {};
   let importedCount = 0;
+  let rejectedRows = 0;
+  let sawMultiMonthLegacyRow = false;
 
-  for (let i = 1; i < rowsMatrix.length; i++) {
-    const cols = rowsMatrix[i];
-    if (!cols || !cols.length) continue;
-    const couponCode = String(cols[idxCoupon >= 0 ? idxCoupon : 0] || '').trim().toUpperCase();
-    if (!couponCode) continue;
-
-    const pedidosRow = isAggregated ? Math.round(parseSmartNumber(cols[idxPedidos])) : 1;
-    const receitaRow = parseSmartNumber(cols[idxValue >= 0 ? idxValue : (isAggregated ? 2 : 1)]);
-    const lastDateRow = idxLastDate >= 0 ? String(cols[idxLastDate] || '').trim() : '';
-
-    if (!freshCounts[couponCode]) {
-      freshCounts[couponCode] = {
+  const addCouponToMonthBucket = (ymKey, code, pedidosAdd, receitaAdd, descontoAdd, firstDt, lastDt) => {
+    const ym = ymKey || 'SEM_DATA';
+    if (!freshByMonth[ym]) freshByMonth[ym] = {};
+    if (!freshByMonth[ym][code]) {
+      freshByMonth[ym][code] = {
+        cupom: code,
+        canal: classifyCouponChannelUi(code),
         pedidos: 0,
         receita: 0,
-        canal: classifyCouponChannelUi(couponCode),
-        ultimoPedido: lastDateRow
+        desconto: 0,
+        primeiroPedido: firstDt || '',
+        ultimoPedido: lastDt || ''
       };
     }
-    freshCounts[couponCode].pedidos += pedidosRow;
-    freshCounts[couponCode].receita += receitaRow;
-    if (lastDateRow && lastDateRow > (freshCounts[couponCode].ultimoPedido || '')) {
-      freshCounts[couponCode].ultimoPedido = lastDateRow;
+    const entry = freshByMonth[ym][code];
+    entry.pedidos += pedidosAdd;
+    entry.receita += receitaAdd;
+    entry.desconto += descontoAdd;
+    if (firstDt && (!entry.primeiroPedido || firstDt < entry.primeiroPedido)) entry.primeiroPedido = firstDt;
+    if (lastDt && (!entry.ultimoPedido || lastDt > entry.ultimoPedido)) entry.ultimoPedido = lastDt;
+  };
+
+  if (isRawOrderTable) {
+    // MODO BASE BRUTA (50k a 200k+ linhas de gold_magento_custom_orders): deduplica por order_id + aplica blindagem anti-inflação!
+    const rawOrdersMap = new Map();
+    for (let i = 1; i < rowsMatrix.length; i++) {
+      const cols = rowsMatrix[i];
+      if (!cols || !cols.length) continue;
+      const couponCode = String(cols[idxCoupon >= 0 ? idxCoupon : 0] || '').trim().toUpperCase();
+      if (!couponCode || couponCode === 'NULL') continue;
+
+      if (idxMacroStatus >= 0) {
+        const st = String(cols[idxMacroStatus] || '').trim().toLowerCase();
+        if (st && UNAPPROVED_MAGENTO_MACRO_STATUS.has(st)) { rejectedRows++; continue; }
+      }
+      if (idxDetailedStatus >= 0) {
+        const std = String(cols[idxDetailedStatus] || '').trim().toLowerCase();
+        if (std && UNAPPROVED_MAGENTO_STATUS_DETAILED.has(std)) { rejectedRows++; continue; }
+      }
+      if (
+        (idxQtyCanceled >= 0 && parseSmartNumber(cols[idxQtyCanceled]) > 0) ||
+        (idxQtyRefunded >= 0 && parseSmartNumber(cols[idxQtyRefunded]) > 0) ||
+        (idxQtyReturned >= 0 && parseSmartNumber(cols[idxQtyReturned]) > 0)
+      ) {
+        rejectedRows++;
+        continue;
+      }
+
+      const orderId = String(cols[idxOrderId] || i).trim();
+      const dtRaw = idxLastDate >= 0 ? String(cols[idxLastDate] || '').trim() : '';
+      const skuVal = idxSkuNetVal >= 0 ? parseSmartNumber(cols[idxSkuNetVal]) : 0;
+      const ordVal = idxOrderVal >= 0 ? parseSmartNumber(cols[idxOrderVal]) : 0;
+      const discVal = idxDiscount >= 0 ? parseSmartNumber(cols[idxDiscount]) : 0;
+
+      const key = `${orderId}||${couponCode}`;
+      let rec = rawOrdersMap.get(key);
+      if (!rec) {
+        rec = { couponCode, dt: dtRaw, sumSkuVal: 0, maxOrdVal: 0, maxDiscVal: 0 };
+        rawOrdersMap.set(key, rec);
+      }
+      rec.sumSkuVal += skuVal;
+      if (ordVal > rec.maxOrdVal) rec.maxOrdVal = ordVal;
+      if (discVal > rec.maxDiscVal) rec.maxDiscVal = discVal;
+      if (dtRaw && (!rec.dt || dtRaw < rec.dt)) rec.dt = dtRaw;
+      importedCount++;
     }
-    importedCount++;
+
+    rawOrdersMap.forEach(rec => {
+      const finalVal = rec.sumSkuVal > 0 ? rec.sumSkuVal : rec.maxOrdVal;
+      const ym = extractMonthFromAnyDate(rec.dt) || 'SEM_DATA';
+      addCouponToMonthBucket(ym, rec.couponCode, 1, finalVal, rec.maxDiscVal, rec.dt, rec.dt);
+    });
+  } else {
+    // MODO AGREGADO (Com ou sem coluna ano_mes)
+    let fileFallbackMonth = '';
+    if (sourceName) {
+      const mf = String(sourceName).match(/(202\d)[-_](0[1-9]|1[0-2])(?:$|[^0-9])/);
+      if (mf && !/notebook/i.test(sourceName)) fileFallbackMonth = `${mf[1]}-${mf[2]}`;
+    }
+
+    for (let i = 1; i < rowsMatrix.length; i++) {
+      const cols = rowsMatrix[i];
+      if (!cols || !cols.length) continue;
+      const couponCode = String(cols[idxCoupon >= 0 ? idxCoupon : 0] || '').trim().toUpperCase();
+      if (!couponCode || couponCode === 'NULL' || /^TOTAL$/i.test(couponCode)) continue;
+
+      const pedidosRow = isAggregated ? Math.round(parseSmartNumber(cols[idxPedidos])) : 1;
+      const valColIdx = idxOrderVal >= 0 ? idxOrderVal : (idxSkuNetVal >= 0 ? idxSkuNetVal : (isAggregated ? 2 : 1));
+      const receitaRow = parseSmartNumber(cols[valColIdx]);
+      const descontoRow = idxDiscount >= 0 ? parseSmartNumber(cols[idxDiscount]) : 0;
+      const firstDateRow = idxFirstDate >= 0 ? String(cols[idxFirstDate] || '').trim() : '';
+      const lastDateRow = idxLastDate >= 0 ? String(cols[idxLastDate] || '').trim() : firstDateRow;
+
+      let ym = idxMonth >= 0 ? extractMonthFromAnyDate(cols[idxMonth]) : '';
+      if (!ym) {
+        const m1 = extractMonthFromAnyDate(firstDateRow);
+        const m2 = extractMonthFromAnyDate(lastDateRow);
+        if (m1 && m2) {
+          if (m1 === m2) ym = m1;
+          else { ym = 'MULTI'; sawMultiMonthLegacyRow = true; }
+        } else {
+          ym = m2 || m1 || fileFallbackMonth || 'SEM_DATA';
+        }
+      }
+
+      addCouponToMonthBucket(ym, couponCode, pedidosRow, receitaRow, descontoRow, firstDateRow || lastDateRow, lastDateRow || firstDateRow);
+      importedCount++;
+    }
   }
 
-  Object.keys(freshCounts).forEach(code => {
-    couponPerformance[code] = {
-      pedidos: freshCounts[code].pedidos,
-      receita: Math.round(freshCounts[code].receita * 100) / 100,
-      canal: freshCounts[code].canal,
-      ultimoPedido: freshCounts[code].ultimoPedido
-    };
+  if (!importedCount) throw new Error('Nenhum cupom válido encontrado no arquivo.');
+
+  // Se o novo arquivo trouxe meses reais via coluna ano_mes, remove qualquer bucket legado 'MULTI' anterior para zero duplicidade
+  if (idxMonth >= 0 && perfSessionStore.db.byMonth['MULTI']) {
+    delete perfSessionStore.db.byMonth['MULTI'];
+    perfSessionStore.db.hasLegacyMultiBucket = false;
+  }
+  if (sawMultiMonthLegacyRow) {
+    perfSessionStore.db.hasLegacyMultiBucket = true;
+  }
+
+  // Arredonda valores e grava cada mês (acumulando meses diferentes e substituindo o mesmo mês sem duplicar!)
+  const touchedMonths = Object.keys(freshByMonth);
+  touchedMonths.forEach(ym => {
+    Object.values(freshByMonth[ym]).forEach(entry => {
+      entry.receita = Math.round(entry.receita * 100) / 100;
+      entry.desconto = Math.round(entry.desconto * 100) / 100;
+    });
+    perfSessionStore.db.byMonth[ym] = freshByMonth[ym];
   });
 
-  // Salva de forma segura respeitando a cota de 5MB do localStorage (mantendo todos os 100% na memória)
-  const keys = Object.keys(freshCounts);
-  if (keys.length > 400) {
-    const topForStorage = {};
-    keys
-      .sort((a, b) => (freshCounts[b].receita || 0) - (freshCounts[a].receita || 0))
-      .filter((k, idx) => idx < 350 || /^(VIPLG|CUPOMLG|LGLOVERS|LGBESTDAY|OFERTAS|LGVIP)/i.test(k))
-      .forEach(k => { topForStorage[k] = couponPerformance[k]; });
-    LS.set('coupon_perf', topForStorage);
-  } else {
-    LS.set('coupon_perf', couponPerformance);
+  perfSessionStore.db.totalImportedRows += importedCount;
+  perfSessionStore.db.rejectedUnapprovedRows += rejectedRows;
+  if (sourceName && !perfSessionStore.db.sources.includes(sourceName)) {
+    perfSessionStore.db.sources.push(sourceName);
   }
+
+  // Se apenas 1 mês específico foi importado e não havia outros, ou se o mês ativo não existe, mantém seleção inteligente
+  const allLoadedMonths = getAllLoadedPerfMonths();
+  if (allLoadedMonths.length === 1 && /^\d{4}-\d{2}$/.test(allLoadedMonths[0])) {
+    perfSessionStore.activeMonth = allLoadedMonths[0];
+  } else if (perfSessionStore.activeMonth !== 'ALL' && !allLoadedMonths.includes(perfSessionStore.activeMonth)) {
+    perfSessionStore.activeMonth = 'ALL';
+  }
+
   window.__perfTableLimit = 80;
+  syncActiveMonthToStores();
+  saveEphemeralPerfSession();
   renderCouponsDashboard();
+
+  const totalUniqueCoupons = Object.keys(couponPerformance).length;
+  const modeTxt = isRawOrderTable
+    ? `Base Bruta Auditada (${rejectedRows.toLocaleString('pt-BR')} não pagos/cancelados filtrados)`
+    : (idxMonth >= 0 ? 'Mensal Anti-Inflação (ano_mes)' : 'Modo Agregado');
   const subEl = document.getElementById('perfSyncSubtitle');
-  if (subEl) subEl.textContent = `Base importada de "${sourceName}" (${Object.keys(freshCounts).length} cupons · ${isAggregated ? 'Modo Agregado Databricks' : 'Modo Pedido a Pedido'}).`;
-  showToast(`✅ ${Object.keys(freshCounts).length} cupons do Databricks importados (${importedCount} linhas)!`);
+  if (subEl) {
+    subEl.textContent = `Sessão ativa: "${sourceName}" · ${totalUniqueCoupons.toLocaleString('pt-BR')} cupons (${importedCount.toLocaleString('pt-BR')} linhas · ${modeTxt}).`;
+  }
+  showToast(`✅ ${totalUniqueCoupons.toLocaleString('pt-BR')} cupons importados (${touchedMonths.map(formatMonthKeyLabel).join(', ')})!`);
 }
 
-/* Importação Inteligente de CSV ou Excel (.csv, .xlsx) do Databricks */
+/* Importação Inteligente de 1 ou Múltiplos Arquivos (.csv, .xlsx) do Databricks */
 document.getElementById('csvDatabricks').onchange = async (e) => {
-  const file = e.target.files && e.target.files[0];
-  if (!file) return;
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
 
   try {
-    let rowsMatrix = [];
-    if (/\.xlsx?$/i.test(file.name) && typeof XLSX !== 'undefined') {
-      const buf = await file.arrayBuffer();
-      const wb = XLSX.read(buf, { type: 'array' });
-      const ws = wb.Sheets[wb.SheetNames[0]];
-      rowsMatrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-    } else {
-      const text = await file.text();
-      rowsMatrix = parseCsvDelimitedLines(text);
+    showToast(`⏳ Processando ${files.length} arquivo(s) localmente...`);
+    await new Promise(r => setTimeout(r, 16));
+    for (const file of files) {
+      let rowsMatrix = [];
+      if (/\.xlsx?$/i.test(file.name) && typeof XLSX !== 'undefined') {
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: 'array', dense: true });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        rowsMatrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+      } else {
+        const text = await file.text();
+        rowsMatrix = parseCsvDelimitedLines(text);
+      }
+      processDatabricksMatrix(rowsMatrix, file.name);
     }
-    processDatabricksMatrix(rowsMatrix, file.name);
   } catch (err) {
     alert('Erro ao ler arquivo do Databricks: ' + err.message);
   } finally {
@@ -9091,65 +10177,101 @@ document.getElementById('csvDatabricks').onchange = async (e) => {
   }
 };
 
-/* Modal Query SQL Databricks */
+/* Modal Query SQL Mensal Anti-Inflação Databricks */
 const sqlModal = document.getElementById('sqlModal');
-document.getElementById('btnCopySqlDatabricks').onclick = () => {
-  const baseCoupons = new Set(['VIPLG5', 'VIPLG6', 'VIPLG8', 'VIPLG10', 'VIPLG12', 'VIPLG15', 'LGVIP12', 'OFERTASDALIVE']);
-  getAllCouponsList().forEach(c => baseCoupons.add(c.cupom));
-  const coupons = Array.from(baseCoupons).map(c => `'${c}'`).join(', ');
-  const sql = `%sql
--- QUERY DATABRICKS: DESEMPENHO POR CUPOM (PARA EXPORTAR CSV E ARRASTAR NO PAINEL)
-WITH pedidos_unicos AS (
-    SELECT
-        c.id AS order_id,
-        UPPER(TRIM(c.coupon_code)) AS cupom,
-        MAX(CAST(c.total_purchased_value AS DOUBLE)) AS valor_pedido,
-        MAX(CAST(c.coupon_discount_amount AS DOUBLE)) AS desconto_cupom,
-        MIN(c.purchase_date) AS data_compra
-    FROM digital_marketing.gold.gold_magento_custom_orders c
-    WHERE c.purchase_date >= '2026-11-01'
-      AND NULLIF(TRIM(c.coupon_code), '') IS NOT NULL
-      AND LOWER(COALESCE(c.status, '')) NOT IN ('canceled', 'cancelled')
-    GROUP BY c.id, UPPER(TRIM(c.coupon_code))
+function buildAntiInflationDatabricksSql(preset = 'MULTI_2026_H2') {
+  let dateClause = `c.purchase_date >= '2026-10-01'`;
+  if (preset === 'NOV_2026') {
+    dateClause = `c.purchase_date >= '2026-11-01'\n    AND c.purchase_date <  '2026-12-01'`;
+  } else if (preset === 'DEC_2026') {
+    dateClause = `c.purchase_date >= '2026-12-01'\n    AND c.purchase_date <  '2027-01-01'`;
+  } else if (preset === 'FULL_2026') {
+    dateClause = `c.purchase_date >= '2026-01-01'`;
+  }
+  return `%sql
+-- QUERY MENSAL BLINDADA (ANTI-INFLAÇÃO): SEPARA AUTOMATICAMENTE POR MÊS (ano_mes)
+-- Remove pedidos retidos (holded), PIX não pagos (awaiting_transfer), antifraude e itens cancelados/reembolsados
+WITH itens_aprovados AS (
+  SELECT
+    c.id AS order_id,
+    DATE_FORMAT(c.purchase_date, 'yyyy-MM') AS ano_mes,
+    UPPER(TRIM(c.coupon_code)) AS cupom,
+    c.purchase_date,
+    CAST(COALESCE(c.sku_purchased_value, 0) AS DOUBLE) AS valor_item_liquido,
+    CAST(COALESCE(c.sku_coupon_discount_amount, 0) AS DOUBLE) AS desconto_item,
+    CAST(COALESCE(c.total_purchased_value, 0) AS DOUBLE) AS valor_pedido_fallback,
+    CAST(COALESCE(c.coupon_discount_amount, 0) AS DOUBLE) AS desconto_pedido_fallback
+  FROM digital_marketing.gold.gold_magento_custom_orders c
+  WHERE ${dateClause}
+    AND NULLIF(TRIM(c.coupon_code), '') IS NOT NULL
+    AND LOWER(TRIM(COALESCE(c.status, ''))) IN ('completed', 'confirmed', 'processing')
+    AND LOWER(TRIM(COALESCE(c.status_detailed, ''))) NOT IN (
+      'holded', 'payment_analyzing', 'awaiting_transfer', 'awaiting_refund',
+      'canceled', 'cancelled', 'closed', 'transfer_cancelled',
+      'customer_canceled', 'payment_denied', 'awaiting_cancel_on_gerp', 'cancel_failed_on_gerp'
+    )
+    AND COALESCE(CAST(c.qty_canceled AS DOUBLE), 0) = 0
+    AND COALESCE(CAST(c.qty_refunded AS DOUBLE), 0) = 0
+    AND COALESCE(CAST(c.qty_returned AS DOUBLE), 0) = 0
+),
+pedidos_limpos AS (
+  SELECT
+    order_id,
+    ano_mes,
+    cupom,
+    MIN(purchase_date) AS data_compra,
+    CASE WHEN SUM(valor_item_liquido) > 0 THEN SUM(valor_item_liquido) ELSE MAX(valor_pedido_fallback) END AS valor_pedido_aprovado,
+    CASE WHEN SUM(desconto_item) > 0 THEN SUM(desconto_item) ELSE MAX(desconto_pedido_fallback) END AS desconto_aprovado
+  FROM itens_aprovados
+  GROUP BY order_id, ano_mes, cupom
 )
 SELECT
-    cupom,
-    COUNT(DISTINCT order_id) AS total_pedidos,
-    ROUND(SUM(valor_pedido), 2) AS receita_total_reais,
-    ROUND(AVG(valor_pedido), 2) AS ticket_medio,
-    ROUND(SUM(desconto_cupom), 2) AS desconto_concedido_reais,
-    MIN(CAST(data_compra AS STRING)) AS primeiro_pedido,
-    MAX(CAST(data_compra AS STRING)) AS ultimo_pedido
-FROM pedidos_unicos
-GROUP BY cupom
-ORDER BY receita_total_reais DESC;`;
+  ano_mes,
+  cupom,
+  COUNT(DISTINCT order_id) AS total_pedidos,
+  ROUND(SUM(valor_pedido_aprovado), 2) AS receita_total_reais,
+  ROUND(AVG(valor_pedido_aprovado), 2) AS ticket_medio,
+  ROUND(SUM(desconto_aprovado), 2) AS desconto_concedido_reais,
+  MIN(CAST(data_compra AS STRING)) AS primeiro_pedido,
+  MAX(CAST(data_compra AS STRING)) AS ultimo_pedido
+FROM pedidos_limpos
+GROUP BY ano_mes, cupom
+ORDER BY ano_mes DESC, receita_total_reais DESC;`;
+}
 
-  document.getElementById('sqlQueryText').value = sql;
+function refreshDatabricksSqlModalText() {
+  const preset = document.getElementById('sqlPeriodPreset')?.value || 'MULTI_2026_H2';
+  const el = document.getElementById('sqlQueryText');
+  if (el) el.value = buildAntiInflationDatabricksSql(preset);
+}
+
+document.getElementById('btnCopySqlDatabricks').onclick = () => {
+  refreshDatabricksSqlModalText();
   sqlModal.classList.add('open');
 };
 document.getElementById('btnCloseSql').onclick = () => sqlModal.classList.remove('open');
 sqlModal.onclick = (e) => { if (e.target === sqlModal) sqlModal.classList.remove('open'); };
 document.getElementById('btnCopySqlModal').onclick = async () => {
   await copyToClipboardFallback(document.getElementById('sqlQueryText').value);
-  showToast('Query SQL copiada para o clipboard!');
+  showToast('✅ Query SQL Mensal Anti-Inflação copiada!');
   sqlModal.classList.remove('open');
 };
 
-/* Modal: Atualizar Vendas dos Cupons */
+/* Modal: Atualizar Vendas dos Cupons (Sessão Efêmera) */
 const pasteModal = document.getElementById('pasteDataModal');
 document.getElementById('btnOpenPasteModal').onclick = () => {
-  const coupons = getAllCouponsList();
+  const coupons = getAllCouponsList().slice(0, 60);
   const container = document.getElementById('quickCouponInputs');
   container.innerHTML = coupons.map(c => `
     <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #ffffff; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border);">
-      <span class="badge-coupon" style="min-width: 85px;">${c.cupom}</span>
+      <span class="badge-coupon" style="min-width: 85px;">${escapeHtml(c.cupom)}</span>
       <div style="display: flex; align-items: center; gap: 6px;">
         <label style="font-size: 11.5px; color: var(--text-muted);">Pedidos:</label>
-        <input type="number" min="0" id="quick_pedidos_${c.cupom}" value="${c.pedidos || 0}" style="width: 70px; padding: 4px; font-weight: 700; text-align: center;">
+        <input type="number" min="0" id="quick_pedidos_${escapeHtml(c.cupom)}" value="${c.pedidos || 0}" style="width: 70px; padding: 4px; font-weight: 700; text-align: center;">
       </div>
       <div style="display: flex; align-items: center; gap: 6px;">
         <label style="font-size: 11.5px; color: var(--text-muted);">Receita R$:</label>
-        <input type="number" min="0" step="0.01" id="quick_receita_${c.cupom}" value="${c.receita || 0}" style="width: 115px; padding: 4px; font-weight: 700;">
+        <input type="number" min="0" step="0.01" id="quick_receita_${escapeHtml(c.cupom)}" value="${c.receita || 0}" style="width: 115px; padding: 4px; font-weight: 700;">
       </div>
     </div>
   `).join('');
@@ -9162,42 +10284,69 @@ document.getElementById('btnCancelPasteModal').onclick = () => pasteModal.classL
 pasteModal.onclick = (e) => { if (e.target === pasteModal) pasteModal.classList.remove('open'); };
 
 document.getElementById('btnSaveQuickSales').onclick = () => {
-  const coupons = getAllCouponsList();
-  
-  // 1. Processa entradas individuais
+  const targetYm = (perfSessionStore.activeMonth && perfSessionStore.activeMonth !== 'ALL')
+    ? perfSessionStore.activeMonth
+    : 'SEM_DATA';
+  if (!perfSessionStore.db.byMonth[targetYm]) perfSessionStore.db.byMonth[targetYm] = {};
+  const bucket = perfSessionStore.db.byMonth[targetYm];
+
+  const coupons = getAllCouponsList().slice(0, 60);
   coupons.forEach(c => {
     const inputPed = document.getElementById(`quick_pedidos_${c.cupom}`);
     const inputRec = document.getElementById(`quick_receita_${c.cupom}`);
     if (inputPed && inputRec) {
-      if (!couponPerformance[c.cupom]) couponPerformance[c.cupom] = { pedidos: 0, receita: 0 };
-      couponPerformance[c.cupom].pedidos = Number(inputPed.value) || 0;
-      couponPerformance[c.cupom].receita = Number(inputRec.value) || 0;
+      const ped = Number(inputPed.value) || 0;
+      const rec = Number(inputRec.value) || 0;
+      if (ped > 0 || rec > 0 || bucket[c.cupom]) {
+        bucket[c.cupom] = {
+          cupom: c.cupom,
+          canal: c.canal || classifyCouponChannelUi(c.cupom),
+          pedidos: ped,
+          receita: rec,
+          desconto: bucket[c.cupom]?.desconto || 0,
+          primeiroPedido: bucket[c.cupom]?.primeiroPedido || '',
+          ultimoPedido: bucket[c.cupom]?.ultimoPedido || ''
+        };
+      }
     }
   });
 
-  // 2. Processa texto colado em lote do Databricks / Excel
   const pasted = document.getElementById('pasteDatabricksText').value.trim();
   if (pasted) {
-    const lines = pasted.split('\n');
+    const matrix = parseCsvDelimitedLines(pasted);
+    const hasHeader = /cupom|coupon|ano_mes|receita|pedidos/i.test((matrix[0] || []).join(' '));
+    if (hasHeader && matrix.length >= 2) {
+      processDatabricksMatrix(matrix, 'Tabela Colada Databricks');
+      pasteModal.classList.remove('open');
+      return;
+    }
+    const lines = pasted.split(/\r?\n/);
     lines.forEach(line => {
-      const parts = line.trim().split(/[\t,;|\s]+/);
+      const parts = line.trim().split(/[\t,;|]+|\s{2,}/);
       if (parts.length >= 2) {
         const cupom = parts[0].toUpperCase().trim();
         const pedidos = Math.round(parseSmartNumber(parts[1]));
         const receita = parts[2] ? parseSmartNumber(parts[2]) : 0;
         if (cupom && (pedidos > 0 || receita > 0)) {
-          if (!couponPerformance[cupom]) couponPerformance[cupom] = { pedidos: 0, receita: 0, canal: classifyCouponChannelUi(cupom) };
-          couponPerformance[cupom].pedidos = pedidos;
-          if (receita > 0) couponPerformance[cupom].receita = receita;
+          bucket[cupom] = {
+            cupom,
+            canal: classifyCouponChannelUi(cupom),
+            pedidos,
+            receita,
+            desconto: 0,
+            primeiroPedido: '',
+            ultimoPedido: ''
+          };
         }
       }
     });
   }
 
-  LS.set('coupon_perf', couponPerformance);
+  syncActiveMonthToStores();
+  saveEphemeralPerfSession();
   renderCouponsDashboard();
   pasteModal.classList.remove('open');
-  showToast('Desempenho dos cupons atualizado com sucesso!');
+  showToast('✅ Vendas atualizadas na sessão efêmera!');
 };
 
 /* ==========================================================================
@@ -9446,7 +10595,8 @@ window.addEventListener('dragover', (e) => {
 });
 
 function openGa4SheetsModal() {
-  const saved = LS.get('ga4_sheets_url', '');
+  let saved = '';
+  try { saved = sessionStorage.getItem('lg_ephemeral_ga4_sheets_url') || ''; } catch (e) {}
   const inp = document.getElementById('ga4SheetsUrlInput');
   if (inp) inp.value = saved || '';
   document.getElementById('ga4SheetsModal')?.classList.add('open');
@@ -9458,13 +10608,15 @@ async function saveAndSyncGa4Sheets() {
     showToast('⚠️ Cole o link do Google Sheets primeiro.');
     return;
   }
-  LS.set('ga4_sheets_url', url);
+  try { sessionStorage.setItem('lg_ephemeral_ga4_sheets_url', url); } catch (e) {}
   document.getElementById('ga4SheetsModal')?.classList.remove('open');
   await syncGa4FromGoogleSheets(true, url);
 }
 
 async function syncGa4FromGoogleSheets(skipModalCheck = false, overrideUrl = '') {
-  const targetUrl = overrideUrl || LS.get('ga4_sheets_url', '');
+  let savedUrl = '';
+  try { savedUrl = sessionStorage.getItem('lg_ephemeral_ga4_sheets_url') || ''; } catch (e) {}
+  const targetUrl = overrideUrl || savedUrl;
   if (!targetUrl && !skipModalCheck) {
     openGa4SheetsModal();
     return;
@@ -9500,9 +10652,13 @@ async function syncGa4FromGoogleSheets(skipModalCheck = false, overrideUrl = '')
 
 async function smartHandleDroppedFile(file) {
   let matrix = [];
+  if (file.size > 1500000) {
+    showToast(`⏳ Lendo "${file.name}" (${(file.size / 1048576).toFixed(1)} MB) localmente...`);
+    await new Promise(r => setTimeout(r, 16));
+  }
   if (/\.xlsx?$/i.test(file.name) && typeof XLSX !== 'undefined') {
     const buf = await file.arrayBuffer();
-    const wb = XLSX.read(buf, { type: 'array' });
+    const wb = XLSX.read(buf, { type: 'array', dense: true });
     const ws = wb.Sheets[wb.SheetNames[0]];
     matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
   } else if (/\.csv$/i.test(file.name)) {
@@ -9512,26 +10668,22 @@ async function smartHandleDroppedFile(file) {
     return;
   }
 
-  // Detecta se é GA4 (linhas # do Analytics ou colunas de Campanha/Sessões/add_to_cart/purchase)
-  const hasGa4Comments = matrix.slice(0, 12).some(r => String(r?.[0] || '').trim().startsWith('#') && /analytics|ga4|google/i.test(r.join(' ')));
+  const hasGa4Comments = matrix.slice(0, 15).some(r => String(r?.[0] || '').trim().startsWith('#') && /analytics|ga4|google/i.test(r.join(' ')));
   const cleanRows = matrix.filter(r => r && r.some(c => String(c || '').trim() !== '') && !String(r[0] || '').trim().startsWith('#'));
   const headerStr = (cleanRows[0] || []).map(h => String(h || '').toLowerCase()).join(' | ');
 
   if (hasGa4Comments || /(campanha da sessão|session campaign|sessões engajadas|engaged sessions|add_to_cart|eventos principais|key events)/i.test(headerStr)) {
     processGa4Matrix(matrix, file.name);
     switchMainView('viewPerformance');
-    setTimeout(() => document.getElementById('ga4AnalyticsSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
     return;
   }
 
-  // Detecta se é Databricks (colunas cupom, coupon_code, total_pedidos, receita_total_reais, etc.)
-  if (/(cupom|coupon_code|total_pedidos|receita_total_reais|total_purchased_value|voucher)/i.test(headerStr)) {
+  if (/(cupom|coupon_code|total_pedidos|receita_total_reais|total_purchased_value|sku_purchased_value|lg_order_id|voucher)/i.test(headerStr)) {
     processDatabricksMatrix(cleanRows, file.name);
     switchMainView('viewPerformance');
     return;
   }
 
-  // Caso contrário, trata como Planilha Semanal de Disparos (.xlsx)
   await processUploadedExcel(file);
 }
 
@@ -9541,12 +10693,12 @@ window.addEventListener('drop', async (e) => {
   const overlay = document.getElementById('dragDropOverlay');
   if (overlay) overlay.style.display = 'none';
 
-  const file = e.dataTransfer?.files?.[0];
-  if (file) {
+  const files = Array.from(e.dataTransfer?.files || []);
+  for (const file of files) {
     if (/\.(xlsx|xls|csv)$/i.test(file.name)) {
       await smartHandleDroppedFile(file);
     } else {
-      alert('Por favor, solte um arquivo .csv, .xlsx ou .xls.');
+      alert(`Arquivo "${file.name}" ignorado: solte apenas .csv, .xlsx ou .xls.`);
     }
   }
 });
@@ -9556,6 +10708,14 @@ window.addEventListener('drop', async (e) => {
    ========================================================================== */
 function init() {
   try {
+    // Segurança Corporativa: remove qualquer resíduo antigo de vendas/GA4 salvo em localStorage de versões anteriores
+    try {
+      localStorage.removeItem('bf_app_coupon_perf');
+      localStorage.removeItem('bf_app_ga4_stats_v1');
+      localStorage.removeItem('bf_app_ga4_sheets_url');
+    } catch (e) {}
+    restoreEphemeralPerfSession();
+
     // Restaura estado salvo embutido no arquivo (se houver e for mais recente que o cache local)
     try {
       const savedEl = document.getElementById('savedStateJson');
@@ -9568,7 +10728,6 @@ function init() {
           if (saved.sentStatus) { sentStatus = saved.sentStatus; LS.set('sent', sentStatus); }
           if (saved.activeOverrides) { activeOverrides = saved.activeOverrides; LS.set('overrides', activeOverrides); }
           if (saved.couponRegistry) { couponRegistry = saved.couponRegistry; LS.set('coupon_registry', couponRegistry); }
-          if (saved.couponPerformance) { couponPerformance = saved.couponPerformance; LS.set('coupon_perf', couponPerformance); }
           if (saved.liveCouponReport) { liveCouponReport = saved.liveCouponReport; LS.set('live_coupon_report', liveCouponReport); }
           if (saved.currentTemplate) { currentTemplate = saved.currentTemplate; LS.set('template', currentTemplate); }
           if (saved.utmSettings) { utmSettings = saved.utmSettings; LS.set('utms', utmSettings); }
