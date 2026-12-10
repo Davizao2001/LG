@@ -7686,8 +7686,11 @@ function renderCouponsDashboard() {
 
   document.getElementById('tableCount').textContent = `${visible.length} de ${coupons.length} cupons (${withSalesCount} com vendas)`;
 
+  if (typeof window.__perfTableLimit !== 'number' || window.__perfTableLimit < 80) window.__perfTableLimit = 80;
+  const shownRows = visible.slice(0, window.__perfTableLimit);
+
   const tbody = document.getElementById('cuponsTableBody');
-  tbody.innerHTML = visible.map(c => {
+  let htmlRows = shownRows.map(c => {
     const noteVal = couponRegistry[c.cupom]?.note || '';
     const firstSku = Array.from(c.skus)[0] || '';
     const testUrl = firstSku ? getProductPageUrl(firstSku).split('?')[0] : 'https://www.lg.com/br';
@@ -7742,6 +7745,18 @@ function renderCouponsDashboard() {
       </tr>
     `;
   }).join('');
+
+  if (visible.length > shownRows.length) {
+    htmlRows += `
+      <tr>
+        <td colspan="10" style="text-align:center; padding: 14px; background: #fbfbfd;">
+          <span style="font-size:12px; color:var(--text-muted); margin-right:10px;">Exibindo Top ${shownRows.length} de ${visible.length} cupons (KPIs e Busca usam 100% da base).</span>
+          <button type="button" class="btn btn-sm btn-primary" onclick="window.__perfTableLimit += 120; renderCouponsDashboard();">Mostrar mais (+120)</button>
+        </td>
+      </tr>
+    `;
+  }
+  tbody.innerHTML = htmlRows;
 
   renderGa4AnalyticsSection();
 }
@@ -7866,7 +7881,10 @@ function renderGa4AnalyticsSection() {
     `).join('');
   }
 
-  tbody.innerHTML = filtered.map(r => {
+  if (typeof window.__ga4TableLimit !== 'number' || window.__ga4TableLimit < 100) window.__ga4TableLimit = 100;
+  const shownGa4 = filtered.slice(0, window.__ga4TableLimit);
+
+  let ga4Html = shownGa4.map(r => {
     const conv = r.sessoes > 0 ? ((r.purchase / r.sessoes) * 100) : 0;
     return `
       <tr>
@@ -7882,6 +7900,18 @@ function renderGa4AnalyticsSection() {
       </tr>
     `;
   }).join('');
+
+  if (filtered.length > shownGa4.length) {
+    ga4Html += `
+      <tr>
+        <td colspan="9" style="text-align:center; padding: 12px; background: #fbfbfd;">
+          <span style="font-size:12px; color:var(--text-muted); margin-right:10px;">Exibindo ${shownGa4.length} de ${filtered.length} campanhas.</span>
+          <button type="button" class="btn btn-sm btn-primary" onclick="window.__ga4TableLimit += 150; renderGa4AnalyticsSection();">Mostrar mais (+150)</button>
+        </td>
+      </tr>
+    `;
+  }
+  tbody.innerHTML = ga4Html;
 }
 
 function processGa4Matrix(rowsMatrix, sourceName) {
@@ -9018,7 +9048,19 @@ function processDatabricksMatrix(rowsMatrix, sourceName) {
     };
   });
 
-  LS.set('coupon_perf', couponPerformance);
+  // Salva de forma segura respeitando a cota de 5MB do localStorage (mantendo todos os 100% na memória)
+  const keys = Object.keys(freshCounts);
+  if (keys.length > 400) {
+    const topForStorage = {};
+    keys
+      .sort((a, b) => (freshCounts[b].receita || 0) - (freshCounts[a].receita || 0))
+      .filter((k, idx) => idx < 350 || /^(VIPLG|CUPOMLG|LGLOVERS|LGBESTDAY|OFERTAS|LGVIP)/i.test(k))
+      .forEach(k => { topForStorage[k] = couponPerformance[k]; });
+    LS.set('coupon_perf', topForStorage);
+  } else {
+    LS.set('coupon_perf', couponPerformance);
+  }
+  window.__perfTableLimit = 80;
   renderCouponsDashboard();
   const subEl = document.getElementById('perfSyncSubtitle');
   if (subEl) subEl.textContent = `Base importada de "${sourceName}" (${Object.keys(freshCounts).length} cupons · ${isAggregated ? 'Modo Agregado Databricks' : 'Modo Pedido a Pedido'}).`;
