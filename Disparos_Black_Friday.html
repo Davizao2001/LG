@@ -2505,10 +2505,16 @@ window.onerror = function(msg, url, line) {
           <select id="ga4TagFilter" onchange="renderGa4AnalyticsSection()" style="width: auto; padding: 6px 10px; font-size: 12px;">
             <option value="ALL">Todas as Parametrizações</option>
             <option value="WPP_BUSINESS">_wpp_business (Canal WhatsApp)</option>
+            <option value="SKU">Disparos com SKU de Produto</option>
+            <option value="SIGLA_REF">Sigla: REF (Geladeiras)</option>
+            <option value="SIGLA_RAC">Sigla: RAC (Ar-Condicionado)</option>
+            <option value="SIGLA_LTV">Sigla: LTV (Smart TVs)</option>
+            <option value="SIGLA_MNT">Sigla: MNT (Monitores)</option>
+            <option value="SIGLA_WM">Sigla: WM (Lavadoras)</option>
+            <option value="TIER_T123">Régua: T1 / T2 / T3</option>
             <option value="BF">Black Friday (bf / blackfriday)</option>
             <option value="FORMULARIO">Formulário BF (formulariobf)</option>
             <option value="CUPOM">Cupom / Promo (cupom15off, etc.)</option>
-            <option value="SKU">Disparo Produto (SKU Direto)</option>
             <option value="LIVE">Live Commerce (livelg)</option>
           </select>
           <select id="ga4SortSelect" onchange="renderGa4AnalyticsSection()" style="width: auto; padding: 6px 10px; font-size: 12px;">
@@ -7732,12 +7738,23 @@ let ga4AnalyticsData = LS.get('ga4_stats_v1', DEFAULT_GA4_DATA);
 
 function classifyGa4ParamTag(campaignName) {
   const c = String(campaignName || '').toLowerCase();
-  if (/formulariobf|formulario/.test(c)) return { key: 'FORMULARIO', label: 'Formulário BF', color: '#7c3aed', bg: 'rgba(124,58,237,0.11)' };
-  if (/cupom|off/.test(c)) return { key: 'CUPOM', label: 'Cupom / Promo CRM', color: '#a50034', bg: 'rgba(165,0,52,0.10)' };
-  if (/blackfriday|black_friday|_bf_/.test(c)) return { key: 'BF', label: 'Black Friday (BF)', color: '#ea580c', bg: 'rgba(234,88,12,0.11)' };
-  if (/livelg|live/.test(c)) return { key: 'LIVE', label: 'Live Commerce', color: '#0284c7', bg: 'rgba(2,132,199,0.11)' };
-  if (/(s3-|gn-|gc-|oled|qned|nu85|34g600|32ur|27u|24u|wd18|cv90|as301)/.test(c)) return { key: 'SKU', label: 'Disparo Produto (SKU)', color: '#15803d', bg: 'rgba(40,205,65,0.14)' };
-  return { key: 'WPP_BUSINESS', label: 'CRM / WhatsApp Business', color: '#0071e3', bg: 'rgba(0,113,227,0.11)' };
+  const knownModelHit = Object.keys(productProfiles || {}).some(sku => {
+    const mc = sku.toLowerCase().split('.')[0];
+    return mc.length >= 5 && c.includes(mc);
+  });
+  const buMatch = c.match(/_(ref|rac|ltv|mnt|wm|av|aircare|cooking)_/);
+  const buLabel = buMatch ? buMatch[1].toUpperCase() : '';
+  const tierMatch = c.match(/_(t1|t2|t3)_/);
+  const tierLabel = tierMatch ? tierMatch[1].toUpperCase() : '';
+
+  if (/formulariobf|formulario/.test(c)) return { key: 'FORMULARIO', label: `Formulário BF${tierLabel ? ' · ' + tierLabel : ''}`, bu: buLabel, tier: tierLabel, color: '#7c3aed', bg: 'rgba(124,58,237,0.11)' };
+  if (/cupom|off/.test(c)) return { key: 'CUPOM', label: `Cupom / Promo${buLabel ? ' · ' + buLabel : ''}`, bu: buLabel, tier: tierLabel, color: '#a50034', bg: 'rgba(165,0,52,0.10)' };
+  if (/blackfriday|black_friday|_bf_/.test(c)) return { key: 'BF', label: `Black Friday${tierLabel ? ' · ' + tierLabel : ''}`, bu: buLabel, tier: tierLabel, color: '#ea580c', bg: 'rgba(234,88,12,0.11)' };
+  if (/livelg|live/.test(c)) return { key: 'LIVE', label: 'Live Commerce', bu: buLabel, tier: tierLabel, color: '#0284c7', bg: 'rgba(2,132,199,0.11)' };
+  if (knownModelHit || /(s3-|gn-|gc-|lp1419|oled|qned|nu85|mrgb|34g600|32ur|28mq|27u|24u|40u|45g|39g|32g|wd18|cv90|as301|_(ref|rac|ltv|mnt|wm|av)_)/.test(c)) {
+    return { key: 'SKU', label: `Disparo Produto${buLabel ? ' · ' + buLabel : ''}`, bu: buLabel, tier: tierLabel, color: '#15803d', bg: 'rgba(40,205,65,0.14)' };
+  }
+  return { key: 'WPP_BUSINESS', label: `CRM / WPP${tierLabel ? ' · ' + tierLabel : ''}`, bu: buLabel, tier: tierLabel, color: '#0071e3', bg: 'rgba(0,113,227,0.11)' };
 }
 
 function renderGa4AnalyticsSection() {
@@ -7757,7 +7774,12 @@ function renderGa4AnalyticsSection() {
   let filtered = enriched.filter(r => {
     const campLower = String(r.campaign || '').toLowerCase();
     if (tagFilter === 'WPP_BUSINESS' && !campLower.includes('wpp_business')) return false;
-    else if (tagFilter !== 'ALL' && tagFilter !== 'WPP_BUSINESS' && r.tagInfo.key !== tagFilter) return false;
+    else if (tagFilter.startsWith('SIGLA_')) {
+      const sig = tagFilter.replace('SIGLA_', '').toLowerCase();
+      if (!campLower.includes(`_${sig}_`)) return false;
+    } else if (tagFilter === 'TIER_T123') {
+      if (!/_(t1|t2|t3)_/.test(campLower)) return false;
+    } else if (tagFilter !== 'ALL' && tagFilter !== 'WPP_BUSINESS' && r.tagInfo.key !== tagFilter) return false;
     if (q && !campLower.includes(q) && !r.tagInfo.label.toLowerCase().includes(q)) return false;
     return true;
   });
