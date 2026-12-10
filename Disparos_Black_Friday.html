@@ -1595,6 +1595,14 @@ window.onerror = function(msg, url, line) {
     main.workspace, .dashboard-wrapper {
       padding: 18px 20px !important;
     }
+    .validator-form-grid {
+      grid-template-columns: 1fr 1fr !important;
+    }
+  }
+  @media (max-width: 640px) {
+    .validator-form-grid {
+      grid-template-columns: 1fr !important;
+    }
   }
 
   /* Mobile / Meia Tela estreita (<= 860px): Menu lateral vira Drawer deslizante Apple */
@@ -2198,12 +2206,18 @@ window.onerror = function(msg, url, line) {
     <div class="dash-header">
       <div>
         <h1>Validador & Radar 100% Magento Ao Vivo (LG.com/br)</h1>
-        <p>Teste qualquer cupom (da planilha, antigo ou criado hoje) em 100% dos produtos disponíveis no carrinho oficial da LG Brasil.</p>
+        <p>Teste qualquer cupom direto no carrinho oficial da LG Brasil para confirmar elegibilidade, desconto real e produtos em estoque.</p>
       </div>
-      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <button class="btn" onclick="switchMainView('viewPerformance')" style="background: #f8fafc; color: #0f172a; border-color: #cbd5e1; font-weight: 700;">
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+        <button type="button" class="btn" id="btnRunMagentoRadar" onclick="runLiveMagentoCouponRadarFromUi(false)" style="background: #1d1d1f; color: #ffffff; border-color: transparent; font-weight: 600; box-shadow: 0 3px 10px rgba(0,0,0,0.14);" title="Varre ao vivo no Magento as Tags do Site + 79 Cupons da Planilha + Cupons Extras para descobrir TODOS os cupons ativos agora">
+          <span>🔍 Radar: Descobrir Cupons Ativos</span>
+        </button>
+        <button type="button" class="btn" id="btnForceFreshCartValidate" onclick="runLiveCouponValidationFromUi(true)" title="Cria carrinhos novos no Magento (ignora cache) e revalida o cupom digitado">
+          <span>🔄 Forçar Carrinho Novo</span>
+        </button>
+        <button type="button" class="btn btn-ghost" onclick="switchMainView('viewPerformance')">
           <svg class="icon" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
-          <span>Ir para Performance & Leads &rarr;</span>
+          <span>Performance & Leads &rarr;</span>
         </button>
       </div>
     </div>
@@ -2213,21 +2227,18 @@ window.onerror = function(msg, url, line) {
       <div class="table-toolbar" style="background: linear-gradient(180deg, rgba(165,0,52,0.035) 0%, rgba(255,255,255,0) 100%); flex-wrap: wrap; gap: 12px;">
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
           <span style="background: rgba(165, 0, 52, 0.10); color: #a50034; font-weight: 700; font-size: 11px; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.04em;">● MAGENTO REAL-TIME</span>
-          <h2 style="margin: 0; font-size: 16.5px;">Consultar Cupom ou Descobrir Todos os Ativos Agora</h2>
+          <h2 style="margin: 0; font-size: 16px;">Consultar Cupom ou Auditar Carrinho Oficial</h2>
         </div>
-        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-          <button class="btn btn-sm" id="btnRunMagentoRadar" onclick="runLiveMagentoCouponRadarFromUi(false)" style="background: #1d1d1f; color: #ffffff; border-color: transparent; font-weight: 600; padding: 7px 15px; font-size: 12.5px; box-shadow: 0 3px 10px rgba(0,0,0,0.14);" title="Varre ao vivo no Magento as Tags do Site + 79 Cupons da Planilha + Cupons Extras para descobrir TODOS os cupons que estão ativos agora na LG.com/br">
-            <span>🔍 Radar Magento: Descobrir Cupons Ativos</span>
-          </button>
-          <span style="font-size: 12px; color: var(--text-muted); font-weight: 500;" id="liveValidationMetaStatus">100% dos produtos em estoque no carrinho Magento</span>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span style="font-size: 12px; color: var(--text-muted); font-weight: 500;" id="liveValidationMetaStatus">Pronto para consultar na LG.com/br</span>
         </div>
       </div>
 
       <div style="padding: 20px 24px; border-bottom: 1px solid var(--border); background: rgba(245, 245, 247, 0.45);">
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; align-items: end;">
+        <div style="display: grid; grid-template-columns: 1.25fr 1.35fr 1fr auto; gap: 12px; align-items: end;" class="validator-form-grid">
           <div>
             <label style="font-size: 11.5px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 6px;">
-              Cupom para validar (planilha ou novo)
+              1. Cupom para validar (planilha ou novo)
             </label>
             <input type="text" id="liveCouponsInput" value=""
                    placeholder="Ex: VIPLG10, CUPOMLG10, LGLOVERS15..."
@@ -2236,60 +2247,59 @@ window.onerror = function(msg, url, line) {
           </div>
           <div>
             <label style="font-size: 11.5px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 6px;">
-              Escopo no carrinho LG.com/br
+              2. Escopo no carrinho LG.com/br
             </label>
             <select id="liveCategoryScopeSelect"
                     style="width: 100%; padding: 9px 12px; font-size: 12.5px; font-weight: 600; border: 1px solid rgba(0,0,0,0.14); border-radius: 12px; background: #fff; color: var(--text-main); height: 42px;">
-              <option value="ALL_FAST">⚡ Loja Toda — 100% dos Produtos do Carrinho Magento (~190 SKUs em todas as BUs)</option>
-              <option value="IT">🖥️ BU: IT / Monitores (100% dos Monitores em Estoque no Magento)</option>
-              <option value="TV">📺 BU: TV / Smart TVs (100% das TVs OLED, QNED, NanoCell, UHD no Magento)</option>
-              <option value="AV">🔊 BU: AV / Áudio, Soundbars & XBOOM (100% em Estoque no Magento)</option>
-              <option value="REF">🧊 BU: REF / Geladeiras (100% Side by Side, French Door, Duplex no Magento)</option>
-              <option value="WM">🧺 BU: W/M / Lavadoras, Lava e Seca & Styler (100% em Estoque no Magento)</option>
-              <option value="COOKING">🍽️ BU: Cooking / Micro-ondas & Fornos (100% em Estoque no Magento)</option>
-              <option value="RAC">❄️ BU: RAC / Ar Residencial Split & Dual Inverter (100% em Estoque no Magento)</option>
-              <option value="SAC">🏢 BU: SAC / Ar Comercial Cassete, Multi Split & Teto (100% no Magento)</option>
-              <option value="AIRCARE">🍃 AirCare / Purificadores de Ar PuriCare (100% no Magento)</option>
-              <option value="PROJ">📽️ Projetores CineBeam & Telas (100% no Magento)</option>
-              <option value="ALL_PLANILHA">📊 Apenas os SKUs da Planilha All BUs NOVEMBER</option>
-              <option value="PANEL_ONLY">📋 Apenas os SKUs dos Disparos da Semana</option>
+              <option value="ALL_FAST">⚡ Loja Toda — 100% dos Produtos no Carrinho (~190 SKUs)</option>
+              <option value="IT">🖥️ BU: IT / Monitores (100% em Estoque)</option>
+              <option value="TV">📺 BU: TV / Smart TVs (100% em Estoque)</option>
+              <option value="AV">🔊 BU: AV / Áudio, Soundbars & XBOOM</option>
+              <option value="REF">🧊 BU: REF / Geladeiras</option>
+              <option value="WM">🧺 BU: W/M / Lavadoras, Lava e Seca & Styler</option>
+              <option value="COOKING">🍽️ BU: Cooking / Micro-ondas & Fornos</option>
+              <option value="RAC">❄️ BU: RAC / Ar Residencial Dual Inverter</option>
+              <option value="SAC">🏢 BU: SAC / Ar Comercial</option>
+              <option value="AIRCARE">🍃 AirCare / Purificadores PuriCare</option>
+              <option value="PROJ">📽️ Projetores CineBeam & Telas</option>
+              <option value="ALL_PLANILHA">📊 Apenas SKUs da Planilha All BUs</option>
+              <option value="PANEL_ONLY">📋 Apenas SKUs dos Disparos da Semana</option>
             </select>
           </div>
           <div>
             <label style="font-size: 11.5px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 6px;">
-              SKU ou Modelo específico (opcional)
+              3. SKU específico (opcional)
             </label>
             <input type="text" id="liveExtraSkusInput" value=""
-                   placeholder="Ex: 34G600A-B.AWZM, OLED55C4PSA"
+                   placeholder="Ex: 34G600A-B.AWZM"
                    style="width: 100%; padding: 9px 12px; font-family: var(--font-mono); font-size: 12.5px; border: 1px solid rgba(0,0,0,0.14); border-radius: 12px; background: #fff; height: 42px;"
                    onkeydown="if(event.key==='Enter'){event.preventDefault();runLiveCouponValidationFromUi(false);}">
           </div>
-          <div style="display: flex; gap: 8px;">
-            <button class="btn" id="btnRunLiveValidator" onclick="runLiveCouponValidationFromUi(false)" style="background: var(--lg-red); color: #fff; border-color: transparent; font-weight: 700; padding: 9px 18px; height: 42px; border-radius: 12px; box-shadow: 0 3px 10px rgba(165,0,52,0.24); flex: 1; justify-content: center;">
-              <span>⚡ Validar</span>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <button type="button" class="btn btn-primary" id="btnRunLiveValidator" onclick="runLiveCouponValidationFromUi(false)" style="height: 42px; padding: 0 20px; border-radius: 12px; font-weight: 700; white-space: nowrap;">
+              <span>⚡ Validar Cupom</span>
             </button>
-            <button class="btn" id="btnClearLiveValidator" onclick="clearLiveValidatorResults()" style="background: #fff; color: var(--text-muted); border-color: rgba(0,0,0,0.12); font-weight: 600; padding: 9px 14px; height: 42px; border-radius: 12px;" title="Limpar resultados da tela">
+            <button type="button" class="btn" id="btnClearLiveValidator" onclick="clearLiveValidatorResults()" style="height: 42px; padding: 0 14px; border-radius: 12px;" title="Limpar resultados da tela">
               <span>Limpar</span>
             </button>
           </div>
         </div>
 
-        <!-- Seletor Rapido de Cupons da Planilha All BUs NOVEMBER Cupom FINAL REVIEW - V2 2 -->
-        <div style="margin-top: 14px; padding: 12px 14px; background: #fff; border: 1px solid var(--border); border-radius: 14px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
-            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-              <span style="font-size: 11.5px; font-weight: 700; color: var(--text-main);">Catálogo All BUs:</span>
-              <button class="btn btn-sm" id="chipGrp_CRM" onclick="setMasterSheetCouponGroup('CRM')" style="font-size:11px;padding:4px 11px;background:#a50034;color:#fff;border-color:transparent;font-weight:600;">CRM / VIP (VIPLG)</button>
-              <button class="btn btn-sm" id="chipGrp_REGULAR" onclick="setMasterSheetCouponGroup('REGULAR')" style="font-size:11px;padding:4px 11px;background:#f5f5f7;color:#1d1d1f;border-color:transparent;font-weight:600;">Site TAG (CUPOMLG)</button>
-              <button class="btn btn-sm" id="chipGrp_INFLU" onclick="setMasterSheetCouponGroup('INFLU')" style="font-size:11px;padding:4px 11px;background:#f5f5f7;color:#1d1d1f;border-color:transparent;font-weight:600;">Influ & Live (LGLOVERS)</button>
-              <button class="btn btn-sm" id="chipGrp_BESTDAY" onclick="setMasterSheetCouponGroup('BESTDAY')" style="font-size:11px;padding:4px 11px;background:#f5f5f7;color:#1d1d1f;border-color:transparent;font-weight:600;">Double Date (LGBESTDAY)</button>
-              <button class="btn btn-sm" id="chipGrp_AFIL" onclick="setMasterSheetCouponGroup('AFIL')" style="font-size:11px;padding:4px 11px;background:#f5f5f7;color:#1d1d1f;border-color:transparent;font-weight:600;">Afiliados (9 Parceiros)</button>
+        <!-- Seletor Rápido de Cupons + Segmented Control de Visão -->
+        <div style="margin-top: 14px; padding: 14px 16px; background: #fff; border: 1px solid rgba(0,0,0,0.07); border-radius: 16px; display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div style="display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; background: #f2f2f7; padding: 4px; border-radius: 12px;">
+              <button type="button" class="btn btn-sm" id="chipGrp_CRM" onclick="setMasterSheetCouponGroup('CRM')" style="font-size:11.5px;padding:5px 12px;border-radius:9px;background:#a50034;color:#fff;border-color:transparent;font-weight:700;">CRM / VIP</button>
+              <button type="button" class="btn btn-sm" id="chipGrp_REGULAR" onclick="setMasterSheetCouponGroup('REGULAR')" style="font-size:11.5px;padding:5px 12px;border-radius:9px;background:transparent;color:#1d1d1f;border-color:transparent;font-weight:600;">Site TAG</button>
+              <button type="button" class="btn btn-sm" id="chipGrp_INFLU" onclick="setMasterSheetCouponGroup('INFLU')" style="font-size:11.5px;padding:5px 12px;border-radius:9px;background:transparent;color:#1d1d1f;border-color:transparent;font-weight:600;">Influ & Live</button>
+              <button type="button" class="btn btn-sm" id="chipGrp_BESTDAY" onclick="setMasterSheetCouponGroup('BESTDAY')" style="font-size:11.5px;padding:5px 12px;border-radius:9px;background:transparent;color:#1d1d1f;border-color:transparent;font-weight:600;">Double Date</button>
+              <button type="button" class="btn btn-sm" id="chipGrp_AFIL" onclick="setMasterSheetCouponGroup('AFIL')" style="font-size:11.5px;padding:5px 12px;border-radius:9px;background:transparent;color:#1d1d1f;border-color:transparent;font-weight:600;">Afiliados (9)</button>
             </div>
-            <div style="display: flex; gap: 6px;">
-              <button class="btn btn-sm" id="btnLiveTabByCoupon" onclick="switchLiveValidatorTab('byCoupon')" style="background: #1d1d1f; color: #fff; border-color: transparent; font-weight: 600; font-size: 11.5px; padding: 5px 12px;">
+            <div style="display: inline-flex; gap: 4px; background: #f2f2f7; padding: 4px; border-radius: 12px;">
+              <button type="button" class="btn btn-sm" id="btnLiveTabByCoupon" onclick="switchLiveValidatorTab('byCoupon')" style="background: #1d1d1f; color: #fff; border-color: transparent; border-radius: 9px; font-weight: 700; font-size: 11.5px; padding: 5px 13px;">
                 🎫 Produtos Elegíveis
               </button>
-              <button class="btn btn-sm" id="btnLiveTabBySku" onclick="switchLiveValidatorTab('bySku')" style="background: #f5f5f7; color: #1d1d1f; border-color: transparent; font-weight: 600; font-size: 11.5px; padding: 5px 12px;">
+              <button type="button" class="btn btn-sm" id="btnLiveTabBySku" onclick="switchLiveValidatorTab('bySku')" style="background: transparent; color: #1d1d1f; border-color: transparent; border-radius: 9px; font-weight: 600; font-size: 11.5px; padding: 5px 13px;">
                 📦 Carrinho Testado
               </button>
             </div>
@@ -8621,9 +8631,11 @@ async function runLiveMagentoCouponRadarFromUi(forceNewCart = false) {
         forceNewCart: !!forceNewCart
       })
     });
-    const res = await r.json();
+    const rawTxt = await r.text();
+    let res = null;
+    try { res = JSON.parse(rawTxt); } catch (_) { res = null; }
     if (!r.ok || !res || !res.ok) {
-      throw new Error(res?.error || 'Falha no Radar Magento');
+      throw new Error(res?.error || `Falha no Radar Magento (HTTP ${r.status}).`);
     }
 
     liveMagentoRadarReport = res;
@@ -8769,11 +8781,13 @@ function setMasterSheetCouponGroup(grp) {
       if (g === activeMasterCouponGroup) {
         btn.style.background = '#a50034';
         btn.style.color = '#fff';
-        btn.style.borderColor = '#a50034';
+        btn.style.borderColor = 'transparent';
+        btn.style.fontWeight = '700';
       } else {
-        btn.style.background = '#fff';
-        btn.style.color = '#334155';
-        btn.style.borderColor = '#cbd5e1';
+        btn.style.background = 'transparent';
+        btn.style.color = '#1d1d1f';
+        btn.style.borderColor = 'transparent';
+        btn.style.fontWeight = '600';
       }
     }
   });
@@ -8793,19 +8807,19 @@ function renderMasterSheetCouponChipsBar() {
     const cfg = MASTER_NOVEMBER_COUPON_GROUPS.AFIL;
     const partnerBtns = cfg.partners.map(p => {
       const isSel = p === activeAffiliatePartner;
-      return `<button class="btn btn-sm" style="font-size:10.5px;padding:2px 7px;${isSel ? 'background:#0f172a;color:#fff;border-color:#0f172a;font-weight:800;' : 'background:#f8fafc;color:#475569;border-color:#cbd5e1;'}" onclick="setActiveAffiliatePartner('${p}')">${p}</button>`;
+      return `<button type="button" class="btn btn-sm" style="font-size:11px;padding:4px 10px;border-radius:999px;${isSel ? 'background:#1d1d1f;color:#fff;border-color:transparent;font-weight:700;' : 'background:#f2f2f7;color:#1d1d1f;border-color:transparent;font-weight:600;'}" onclick="setActiveAffiliatePartner('${p}')">${p}</button>`;
     }).join('');
     const couponBtns = cfg.tiers.map(t => {
       const code = `${activeAffiliatePartner}${t.pct}`;
-      return `<button class="btn btn-sm" style="font-size:11.5px;padding:3px 10px;font-family:var(--font-mono);font-weight:800;background:#fff1f2;color:#9f1239;border-color:#fecdd3;" onclick="quickTestSingleCoupon('${code}')" title="Testar ${code} (${t.pct}% OFF · ${t.skus} SKUs na planilha: ${t.bus})">⚡ ${code} <span style="font-family:var(--font-sans);font-weight:600;font-size:10.5px;color:#be123c;">(${t.pct}% · ${t.skus} SKUs)</span></button>`;
+      return `<button type="button" class="btn btn-sm" style="font-size:11.5px;padding:5px 12px;border-radius:999px;font-family:var(--font-mono);font-weight:700;background:rgba(165,0,52,0.08);color:#a50034;border:1px solid rgba(165,0,52,0.18);" onclick="quickTestSingleCoupon('${code}')" title="Testar ${code} (${t.pct}% OFF · ${t.skus} SKUs na planilha: ${t.bus})">⚡ ${code} <span style="font-family:var(--font-sans);font-weight:600;font-size:10.5px;opacity:0.8;">${t.pct}%</span></button>`;
     }).join('');
     bar.innerHTML = `
-      <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;width:100%;margin-bottom:4px;">
-        <span style="font-size:11px;color:#64748b;font-weight:700;">Parceiro Afiliado:</span>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;margin-bottom:4px;">
+        <span style="font-size:11px;color:var(--text-muted);font-weight:700;">Parceiro:</span>
         ${partnerBtns}
       </div>
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-        <span style="font-size:11px;color:#64748b;font-weight:700;">Clique p/ validar 1 cupom:</span>
+        <span style="font-size:11px;color:var(--text-muted);font-weight:700;">Validar agora:</span>
         ${couponBtns}
       </div>
     `;
@@ -8814,9 +8828,9 @@ function renderMasterSheetCouponChipsBar() {
 
   const grpObj = MASTER_NOVEMBER_COUPON_GROUPS[activeMasterCouponGroup] || MASTER_NOVEMBER_COUPON_GROUPS.CRM;
   const chips = (grpObj.coupons || []).map(c =>
-    `<button class="btn btn-sm" style="font-size:11.5px;padding:3px 10px;font-family:var(--font-mono);font-weight:800;background:#fff1f2;color:#9f1239;border-color:#fecdd3;" onclick="quickTestSingleCoupon('${c.code}')" title="Validar ${c.code} ao vivo na LG.com/br (${c.pct}% OFF · ${c.skus} SKUs na planilha: ${c.bus})">⚡ ${c.code} <span style="font-family:var(--font-sans);font-weight:600;font-size:10.5px;color:#be123c;">(${c.pct}% · ${c.skus} SKUs · ${c.bus})</span></button>`
+    `<button type="button" class="btn btn-sm" style="font-size:11.5px;padding:5px 12px;border-radius:999px;font-family:var(--font-mono);font-weight:700;background:rgba(165,0,52,0.08);color:#a50034;border:1px solid rgba(165,0,52,0.18);" onclick="quickTestSingleCoupon('${c.code}')" title="Validar ${c.code} ao vivo na LG.com/br (${c.pct}% OFF · ${c.skus} SKUs na planilha: ${c.bus})">⚡ ${c.code} <span style="font-family:var(--font-sans);font-weight:600;font-size:10.5px;opacity:0.8;">${c.pct}% · ${c.skus} SKUs</span></button>`
   ).join('');
-  bar.innerHTML = `<span style="font-size:11px;color:#64748b;font-weight:700;">Clique p/ validar 1 cupom:</span> ${chips}`;
+  bar.innerHTML = `<span style="font-size:11px;color:var(--text-muted);font-weight:700;">Validar 1 clique:</span> ${chips}`;
 }
 
 function setLiveValidatorCouponBuFilter(bu) {
@@ -8847,9 +8861,16 @@ function quickTestSingleCoupon(code) {
 
 function clearLiveValidatorResults() {
   liveCouponReport = null;
+  liveMagentoRadarReport = null;
+  liveValidatorCouponBuFilter = 'ALL';
+  liveValidatorCouponStockFilter = 'CART_ONLY';
   LS.set('live_coupon_report', null);
   const el = document.getElementById('liveCouponsInput');
+  const exEl = document.getElementById('liveExtraSkusInput');
+  const statusEl = document.getElementById('liveValidationMetaStatus');
+  if (exEl) exEl.value = '';
   if (el) { el.value = ''; el.focus(); }
+  if (statusEl) statusEl.textContent = 'Pronto para consultar na LG.com/br';
   renderLiveCouponValidatorOutput();
 }
 
@@ -8859,11 +8880,11 @@ function switchLiveValidatorTab(tabName) {
   const btn2 = document.getElementById('btnLiveTabBySku');
   if (btn1 && btn2) {
     if (tabName === 'byCoupon') {
-      btn1.style.background = '#0f172a'; btn1.style.color = '#fff'; btn1.style.borderColor = '#0f172a';
-      btn2.style.background = '#fff'; btn2.style.color = '#334155'; btn2.style.borderColor = '#cbd5e1';
+      btn1.style.background = '#1d1d1f'; btn1.style.color = '#fff';
+      btn2.style.background = 'transparent'; btn2.style.color = '#1d1d1f';
     } else {
-      btn2.style.background = '#0f172a'; btn2.style.color = '#fff'; btn2.style.borderColor = '#0f172a';
-      btn1.style.background = '#fff'; btn1.style.color = '#334155'; btn1.style.borderColor = '#cbd5e1';
+      btn2.style.background = '#1d1d1f'; btn2.style.color = '#fff';
+      btn1.style.background = 'transparent'; btn1.style.color = '#1d1d1f';
     }
   }
   renderLiveCouponValidatorOutput();
@@ -8943,6 +8964,7 @@ async function runLiveCouponValidationFromUi(forceNewCart = false) {
   const scopeEl = document.getElementById('liveCategoryScopeSelect');
   const extraSkusEl = document.getElementById('liveExtraSkusInput');
   const btnRun = document.getElementById('btnRunLiveValidator');
+  const btnForce = document.getElementById('btnForceFreshCartValidate');
   const statusEl = document.getElementById('liveValidationMetaStatus');
   const outEl = document.getElementById('liveValidatorOutputContainer');
 
@@ -8964,10 +8986,11 @@ async function runLiveCouponValidationFromUi(forceNewCart = false) {
   Object.keys(productProfiles || {}).forEach(k => panelSkusSet.add(k));
 
   const origRun = btnRun ? btnRun.innerHTML : '';
-  if (btnRun) { btnRun.disabled = true; btnRun.innerHTML = '<span>⏳ Validando na LG.com...</span>'; }
-  if (statusEl) statusEl.innerHTML = `<span style="color:#a50034;">⏳ Testando <b>${escapeHtml(couponsToTest.join(', '))}</b> em <b>${escapeHtml(scopeText)}</b> direto no GraphQL da LG Brasil...</span>`;
+  if (btnRun) { btnRun.disabled = true; btnRun.innerHTML = '<span>⏳ Validando...</span>'; }
+  if (btnForce) btnForce.disabled = true;
+  if (statusEl) statusEl.innerHTML = `<span style="color:#a50034;font-weight:700;">⏳ Testando <b>${escapeHtml(couponsToTest.join(', '))}</b> no carrinho oficial LG.com/br...</span>`;
   if (outEl) {
-    outEl.innerHTML = `<div style="padding:26px;text-align:center;color:#a50034;font-weight:700;background:#fff1f2;border-radius:10px;border:1px dashed #fda4af;">⏳ Consultando o carrinho oficial da LG.com/br para o(s) cupom(ns) <b>${escapeHtml(couponsToTest.join(', '))}</b>...</div>`;
+    outEl.innerHTML = `<div style="padding:28px;text-align:center;color:#a50034;font-weight:700;background:#fff1f2;border-radius:14px;border:1px dashed #fda4af;">⏳ Consultando o carrinho oficial da LG.com/br para o(s) cupom(ns) <b>${escapeHtml(couponsToTest.join(', '))}</b> (${escapeHtml(scopeText)})...</div>`;
   }
 
   try {
@@ -8982,16 +9005,21 @@ async function runLiveCouponValidationFromUi(forceNewCart = false) {
         forceNewCart: !!forceNewCart
       })
     });
-    const res = await r.json();
+    const rawTxt = await r.text();
+    let res = null;
+    try { res = JSON.parse(rawTxt); } catch (_) { res = null; }
     if (!r.ok || !res || !res.ok) {
-      throw new Error(res?.error || 'Falha na resposta do servidor local');
+      throw new Error(res?.error || `Falha no servidor (HTTP ${r.status}). Tente novamente ou escolha uma BU específica.`);
     }
 
+    liveMagentoRadarReport = null;
     liveCouponReport = res;
     liveValidatorSkuCatFilter = 'ALL';
+    liveValidatorCouponBuFilter = 'ALL';
+    liveValidatorCouponStockFilter = 'CART_ONLY';
+    liveValidatorActiveTab = 'byCoupon';
     LS.set('live_coupon_report', liveCouponReport);
 
-    // Atualiza o status no couponRegistry apenas para o(s) cupom(ns) consultado(s)
     (res.coupons || []).forEach(c => {
       const code = String(c.code || '').toUpperCase();
       if (!code) return;
@@ -8999,7 +9027,7 @@ async function runLiveCouponValidationFromUi(forceNewCart = false) {
         const cats = (c.categories || []).join(', ');
         couponRegistry[code] = {
           status: 'validado',
-          note: `ATIVO (${c.discountPct}% OFF) · ${c.ruleName || code} · ${c.eligibleSkusCount} produto(s) [${cats}]`
+          note: `ATIVO (${c.discountPct}% OFF) · ${c.ruleName || code} · ${c.verifiedInCartCount || c.eligibleSkusCount} produto(s) [${cats}]`
         };
       } else {
         couponRegistry[code] = {
@@ -9011,17 +9039,19 @@ async function runLiveCouponValidationFromUi(forceNewCart = false) {
     LS.set('coupon_registry', couponRegistry);
     scheduleAutoSaveToDisk();
 
+    renderLiveCouponValidatorOutput();
     renderCurrentDisparo();
     renderCouponsDashboard();
 
     const activeCount = (res.coupons || []).filter(c => c.active).length;
-    showToast(`✅ Consulta concluída em ${(res.elapsedMs / 1000).toFixed(1)}s (${res.testedSkusCount} produtos do site testados)!`);
+    showToast(`✅ Validação concluída em ${(res.elapsedMs / 1000).toFixed(1)}s: ${activeCount} ativo(s) de ${couponsToTest.length} (${res.testedSkusCount} SKUs testados)!`);
   } catch (err) {
-    if (statusEl) statusEl.innerHTML = `<span style="color:#b91c1c;">❌ Erro ao validar: ${escapeHtml(err.message)}</span>`;
-    if (outEl) outEl.innerHTML = `<div style="padding:18px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;color:#991b1b;font-weight:600;">❌ ${escapeHtml(err.message)}</div>`;
+    if (statusEl) statusEl.innerHTML = `<span style="color:#b91c1c;font-weight:700;">❌ Erro ao validar: ${escapeHtml(err.message)}</span>`;
+    if (outEl) outEl.innerHTML = `<div style="padding:18px;background:#fef2f2;border:1px solid #fecaca;border-radius:12px;color:#991b1b;font-weight:600;">❌ ${escapeHtml(err.message)}</div>`;
     showToast('Erro ao validar cupom: ' + err.message);
   } finally {
     if (btnRun) { btnRun.disabled = false; btnRun.innerHTML = origRun; }
+    if (btnForce) btnForce.disabled = false;
   }
 }
 
@@ -9091,14 +9121,14 @@ function renderLiveCouponValidatorOutput() {
       const buFilterHtml = rawItems.length > 0 ? buKeys.map(b => {
         const isSel = liveValidatorCouponBuFilter === b;
         const lbl = b === 'ALL' ? `Todas as BUs (${rawItems.length})` : `${b} (${buCounts[b]})`;
-        return `<button class="btn btn-sm" style="font-size:11px;padding:2px 8px;${isSel ? 'background:#0f172a;color:#fff;border-color:#0f172a;font-weight:700;' : 'background:#fff;color:#334155;border-color:#cbd5e1;'}" onclick="setLiveValidatorCouponBuFilter('${escapeHtml(b)}')">${escapeHtml(lbl)}</button>`;
+        return `<button type="button" class="btn btn-sm" style="font-size:11px;padding:4px 10px;border-radius:999px;${isSel ? 'background:#1d1d1f;color:#fff;border-color:transparent;font-weight:700;' : 'background:#f2f2f7;color:#1d1d1f;border-color:transparent;font-weight:600;'}" onclick="setLiveValidatorCouponBuFilter('${escapeHtml(b)}')">${escapeHtml(lbl)}</button>`;
       }).join(' ') : '';
 
       const stockFilterHtml = rawItems.length > 0 ? `
-        <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
-          ${verifiedCartCount > 0 ? `<button class="btn btn-sm" style="font-size:11px;padding:2px 8px;${effStockFilter === 'CART_ONLY' ? 'background:#166534;color:#fff;border-color:#166534;font-weight:800;' : 'background:#fff;color:#334155;border-color:#cbd5e1;'}" onclick="setLiveValidatorCouponStockFilter('CART_ONLY')">🛒 Confirmados no Carrinho Magento (${verifiedCartCount})</button>` : ''}
-          ${outsideSheetCount > 0 ? `<button class="btn btn-sm" style="font-size:11px;padding:2px 8px;${effStockFilter === 'OUTSIDE_SHEET' ? 'background:#d97706;color:#fff;border-color:#d97706;font-weight:800;' : 'background:#fff;color:#92400e;border-color:#fde68a;'}" onclick="setLiveValidatorCouponStockFilter('OUTSIDE_SHEET')">🆕 Ativos no Magento Fora da Planilha (${outsideSheetCount})</button>` : ''}
-          <button class="btn btn-sm" style="font-size:11px;padding:2px 8px;${effStockFilter === 'ALL' ? 'background:#334155;color:#fff;border-color:#334155;font-weight:700;' : 'background:#fff;color:#334155;border-color:#cbd5e1;'}" onclick="setLiveValidatorCouponStockFilter('ALL')">📋 Todos c/ Sem Estoque (${rawItems.length})</button>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          ${verifiedCartCount > 0 ? `<button type="button" class="btn btn-sm" style="font-size:11px;padding:4px 11px;border-radius:999px;${effStockFilter === 'CART_ONLY' ? 'background:#15803d;color:#fff;border-color:transparent;font-weight:700;' : 'background:#f2f2f7;color:#1d1d1f;border-color:transparent;font-weight:600;'}" onclick="setLiveValidatorCouponStockFilter('CART_ONLY')">🛒 Confirmados no Magento (${verifiedCartCount})</button>` : ''}
+          ${outsideSheetCount > 0 ? `<button type="button" class="btn btn-sm" style="font-size:11px;padding:4px 11px;border-radius:999px;${effStockFilter === 'OUTSIDE_SHEET' ? 'background:#d97706;color:#fff;border-color:transparent;font-weight:700;' : 'background:#fef3c7;color:#92400e;border-color:transparent;font-weight:600;'}" onclick="setLiveValidatorCouponStockFilter('OUTSIDE_SHEET')">🆕 Fora da Planilha (${outsideSheetCount})</button>` : ''}
+          <button type="button" class="btn btn-sm" style="font-size:11px;padding:4px 11px;border-radius:999px;${effStockFilter === 'ALL' ? 'background:#1d1d1f;color:#fff;border-color:transparent;font-weight:700;' : 'background:#f2f2f7;color:#1d1d1f;border-color:transparent;font-weight:600;'}" onclick="setLiveValidatorCouponStockFilter('ALL')">📋 Todos (${rawItems.length})</button>
         </div>
       ` : '';
 
