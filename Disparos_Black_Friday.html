@@ -9055,12 +9055,8 @@ document.getElementById('btnCopySqlDatabricks').onclick = () => {
   const baseCoupons = new Set(['VIPLG5', 'VIPLG6', 'VIPLG8', 'VIPLG10', 'VIPLG12', 'VIPLG15', 'LGVIP12', 'OFERTASDALIVE']);
   getAllCouponsList().forEach(c => baseCoupons.add(c.cupom));
   const coupons = Array.from(baseCoupons).map(c => `'${c}'`).join(', ');
-  const sql = `-- ====================================================================
--- 1. QUERY DATABRICKS: DESEMPENHO POR CUPOM (PARA IMPORTAR CSV NO PAINEL)
--- Schema real: digital_marketing.gold.gold_magento_custom_orders
--- Deduplica por pedido (c.id) para nunca somar receita em duplicidade!
--- ====================================================================
-
+  const sql = `%sql
+-- QUERY DATABRICKS: DESEMPENHO POR CUPOM (PARA EXPORTAR CSV E ARRASTAR NO PAINEL)
 WITH pedidos_unicos AS (
     SELECT
         c.id AS order_id,
@@ -9084,28 +9080,7 @@ SELECT
     MAX(CAST(data_compra AS STRING)) AS ultimo_pedido
 FROM pedidos_unicos
 GROUP BY cupom
-ORDER BY receita_total_reais DESC;
-
-
--- ====================================================================
--- 2. QUERY DATABRICKS POR CUPOM + BU / DIVISÃO + REGRA MAGENTO
--- ====================================================================
-
-SELECT
-    UPPER(TRIM(c.coupon_code)) AS cupom,
-    MAX(c.coupon_rule_name) AS regra_magento,
-    COALESCE(c.division, c.superdivision, 'Outros') AS divisao_bu,
-    COUNT(DISTINCT c.id) AS total_pedidos,
-    SUM(CAST(c.qty AS DOUBLE)) AS itens_vendidos,
-    ROUND(SUM(CAST(c.sku_purchased_value AS DOUBLE)), 2) AS receita_itens_reais,
-    MIN(CAST(c.purchase_date AS STRING)) AS primeiro_pedido,
-    MAX(CAST(c.purchase_date AS STRING)) AS ultimo_pedido
-FROM digital_marketing.gold.gold_magento_custom_orders c
-WHERE c.purchase_date >= '2026-11-01'
-  AND NULLIF(TRIM(c.coupon_code), '') IS NOT NULL
-  AND LOWER(COALESCE(c.status, '')) NOT IN ('canceled', 'cancelled')
-GROUP BY UPPER(TRIM(c.coupon_code)), COALESCE(c.division, c.superdivision, 'Outros')
-ORDER BY receita_itens_reais DESC;`;
+ORDER BY receita_total_reais DESC;`;
 
   document.getElementById('sqlQueryText').value = sql;
   sqlModal.classList.add('open');
