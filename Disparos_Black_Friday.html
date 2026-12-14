@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Disparos Black Friday — WhatsApp & Controle de Leads</title>
+<title>LG OBS Studio — Central CRM, Vitrine, Validador & Performance</title>
 <script>
 window.onerror = function(msg, url, line) {
   console.error('JS Error:', msg, 'at line:', line);
@@ -2504,11 +2504,11 @@ window.onerror = function(msg, url, line) {
             <span>📊 Importar CSV / Excel GA4</span>
           </button>
           <input type="file" id="csvGa4Input" multiple accept=".csv,.xlsx,.xls,text/csv" style="display:none;">
-          <button type="button" class="btn btn-sm" id="btnSyncGa4Sheets" onclick="syncGa4FromGoogleSheets(false)" title="Puxar automaticamente do Google Sheets (Add-on GA4 Reports Builder) em 1 clique">
-            <span>🔗 Sincronizar Google Sheets</span>
+          <button type="button" class="btn btn-sm" id="btnSyncGa4Sheets" onclick="syncGa4FromGoogleSheets(false)" title="Puxar automaticamente via link público do Google Sheets ou SharePoint/OneDrive (.csv ou .xlsx)">
+            <span>🔗 Sincronizar Link</span>
           </button>
-          <button type="button" class="btn btn-sm btn-ghost" onclick="openGa4SheetsModal()" title="Configurar ou trocar o link do Google Sheets do GA4">
-            <span>⚙️ Link Sheets</span>
+          <button type="button" class="btn btn-sm" onclick="openGa4SheetsModal()" title="Configurar ou trocar o link do Google Sheets ou SharePoint do GA4">
+            <span>⚙️ Link Planilha</span>
           </button>
           <button type="button" class="btn btn-sm" onclick="document.getElementById('pasteGa4Modal').classList.add('open')" title="Colar linhas copiadas da tabela do Google Analytics 4">
             <span>📋 Colar do GA4</span>
@@ -2517,6 +2517,12 @@ window.onerror = function(msg, url, line) {
             <span>📥 Exportar Excel GA4</span>
           </button>
         </div>
+      </div>
+
+      <!-- Aviso não-bloqueante para erros de sincronização (ex.: SharePoint exigindo login SSO) -->
+      <div id="ga4SyncAlertBanner" style="display: none; padding: 12px 14px; border-radius: 12px; background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; font-size: 12.5px; line-height: 1.5; justify-content: space-between; align-items: flex-start; gap: 12px;">
+        <div id="ga4SyncAlertText"></div>
+        <button type="button" class="btn btn-sm" onclick="document.getElementById('ga4SyncAlertBanner').style.display='none'" style="padding: 2px 8px; flex-shrink: 0;">✕</button>
       </div>
 
       <!-- KPIs do GA4 -->
@@ -2612,7 +2618,7 @@ window.onerror = function(msg, url, line) {
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
         <button type="button" class="btn btn-primary" id="btnRunVitrineLive" onclick="runVitrineLiveScan(true)" title="Escaneia 100% dos produtos em estoque na LG.com/br e valida os melhores cupons direto no carrinho Magento">
           <svg class="icon" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-          <span>⚡ Escanear Vitrine Ao Vivo (Magento)</span>
+          <span>Escanear Vitrine Ao Vivo (Magento)</span>
         </button>
         <button type="button" class="btn" id="btnRunVitrineFast" onclick="runVitrineLiveScan(false)" title="Atualização instantânea (1s) usando preços ao vivo do site LG.com + catálogo de cupons">
           <svg class="icon" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
@@ -3085,25 +3091,24 @@ window.onerror = function(msg, url, line) {
   </div>
 </div>
 
-<!-- Modal: Sincronizar Google Sheets (GA4 Automático) -->
+<!-- Modal: Sincronizar GA4 via Link (Google Sheets / SharePoint) -->
 <div class="modal-overlay" id="ga4SheetsModal">
-  <div class="modal-window" style="width: min(640px, 94vw);">
+  <div class="modal-window" style="width: min(650px, 94vw);">
     <div class="modal-head">
       <div>
-        <h2>Sincronizar GA4 via Google Sheets (1 Clique)</h2>
-        <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Use o complemento gratuito <b>GA4 Reports Builder</b> no Google Sheets para atualizar sozinho todo dia e puxar aqui.</p>
+        <h2>Sincronizar GA4 via Link (Sheets ou SharePoint)</h2>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Aceita links públicos do <b>Google Sheets</b> ou do <b>SharePoint / OneDrive</b> (<code>.csv</code> ou <code>.xlsx</code>).</p>
       </div>
       <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('ga4SheetsModal').classList.remove('open')">✕</button>
     </div>
     <div class="modal-body">
-      <div style="background: rgba(0, 113, 227, 0.06); border: 1px solid rgba(0, 113, 227, 0.16); border-radius: 12px; padding: 12px 14px; font-size: 12.5px; line-height: 1.5;">
-        <b>Como configurar 1 única vez:</b><br>
-        1. No Google Sheets, use o Add-on <i>GA4 Reports Builder</i> com seu próprio login e agende o relatório <code>_wpp_business</code>.<br>
-        2. Clique em <b>Arquivo → Compartilhar → Publicar na web (CSV)</b> (ou compartilhe como <i>Qualquer pessoa com o link · Leitor</i>) e cole a URL abaixo:
+      <div style="background: rgba(0, 113, 227, 0.06); border: 1px solid rgba(0, 113, 227, 0.16); border-radius: 12px; padding: 12px 14px; font-size: 12.5px; line-height: 1.55;">
+        <b>Google Sheets:</b> use <i>Arquivo → Compartilhar → Publicar na web (CSV)</i> ou compartilhe como <i>Qualquer pessoa com o link · Leitor</i>.<br>
+        <b>SharePoint / OneDrive:</b> o servidor só consegue baixar links compartilhados como <i>Qualquer pessoa com o link</i>. Se o link for <b>restrito ao login corporativo LG (SSO)</b>, o jeito mais rápido e seguro é <b>arrastar o <code>.xlsx/.csv</code> da pasta sincronizada do OneDrive</b> direto para a tela ou usar <b>📋 Colar do GA4</b>.
       </div>
       <div class="field-group">
-        <label>Link do Google Sheets (será salvo para os próximos cliques)</label>
-        <input type="url" id="ga4SheetsUrlInput" placeholder="https://docs.google.com/spreadsheets/d/..." style="font-family: var(--font-mono); font-size: 12px;">
+        <label>Link do Google Sheets ou SharePoint / OneDrive (salvo apenas nesta sessão)</label>
+        <input type="url" id="ga4SheetsUrlInput" placeholder="https://docs.google.com/spreadsheets/d/... ou https://lgeteams.sharepoint.com/..." style="font-family: var(--font-mono); font-size: 12px;">
       </div>
     </div>
     <div class="modal-foot">
@@ -4755,6 +4760,7 @@ function computeOfferMath(precoBase, cupomPct, pixPct, cashbackPct = 0, mode = '
     descontoTotalPct,
     precoNoPix,
     valorCashback,
+    cashbackGanheAte: valorCashback,
     precoComCashback
   };
 }
@@ -5828,22 +5834,22 @@ async function renderCurrentDisparo() {
               </button>
             </div>
 
-            <div class="price-calc-bar" style="display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; background: #ffffff; border: 1px solid #bbf7d0; border-radius: 8px;">
-              <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #475569;">
+            <div class="price-calc-bar" style="display: flex; flex-direction: column; gap: 6px; padding: 9px 11px; background: #ffffff; border: 1px solid #bbf7d0; border-radius: 10px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 11px; color: #475569;">
                 <span>Subtotal: <b>${formatBRL(pricing.precoOriginal)}</b></span>
                 <span style="color: #b91c1c; font-weight: 600;">Descontos: -${formatBRL(pricing.descontoTotal)} (${pricing.descontoTotalPct}%)</span>
               </div>
-              <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; color: #64748b; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 10.5px; color: #64748b; border-bottom: 1px dashed #e2e8f0; padding-bottom: 5px;">
                 <span>Cupom (${Math.round(pricing.cupomPct * 100)}%): <b style="color: #dc2626;">-${formatBRL(pricing.descontoCupom)}</b></span>
                 <span>PIX (${Math.round(pricing.pixPct * 100)}%): <b style="color: #16a34a;">-${formatBRL(pricing.descontoPix)}</b></span>
               </div>
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 2px;">
                 <div>
                   <span style="color: #64748b; font-size: 11px;">12x c/ Cupom:</span>
                   <b style="color: #0f172a; font-size: 12px;">${formatBRL(pricing.precoComCupom)}</b>
                   <span style="color: #64748b; font-size: 11px;">(12x ${formatBRL(pricing.parcela12x)})</span>
                 </div>
-                <div>
+                <div style="white-space: nowrap;">
                   <span style="color: #15803d; font-weight: 700; font-size: 11.5px;">⚡ Final PIX:</span>
                   <b style="color: #15803d; font-size: 14px;">${formatBRL(pricing.precoNoPix)}</b>
                 </div>
@@ -9133,8 +9139,8 @@ function renderLiveCouponValidatorOutput() {
         const rows = filteredItems.map(es => {
           const isInStock = es.stockStatus === 'IN_STOCK';
           let stockBadge = es.verifiedInCart
-            ? `<span style="background:#dcfce7;color:#166534;border:1px solid #86efac;font-weight:800;font-size:10px;padding:2px 6px;border-radius:4px;">🛒 CONFIRMADO NO MAGENTO ✅</span>`
-            : `<span style="background:#fef9c3;color:#854d0e;border:1px solid #fde047;font-weight:800;font-size:10px;padding:2px 6px;border-radius:4px;">⚠️ Tag na Vitrine (Inativo no Carrinho)</span>`;
+            ? `<span style="background:#dcfce7;color:#166534;border:1px solid #86efac;font-weight:800;font-size:10px;padding:3px 8px;border-radius:999px;white-space:nowrap;display:inline-block;">🛒 CONFIRMADO ✅</span>`
+            : `<span style="background:#fef9c3;color:#854d0e;border:1px solid #fde047;font-weight:800;font-size:10px;padding:3px 8px;border-radius:999px;white-space:nowrap;display:inline-block;">⚠️ Tag na Vitrine</span>`;
 
           const buPfLabel = `${es.bu || es.categoria || 'LG'}${es.pf ? ' · ' + es.pf : ''}`;
 
@@ -9207,7 +9213,7 @@ function renderLiveCouponValidatorOutput() {
             </div>
             <div style="display: flex; align-items: center; gap: 10px; font-size: 11.5px; color: var(--text-muted); font-weight: 600;">
               ${isAct ? `<span style="color:#166534;font-weight:800;">🟢 ${inStockCount} em estoque (${verifiedCartCount} testados no carrinho)</span>` : `<span>0 ativos no carrinho</span>`}
-              <span>&bull; ${c.elapsedMs || 500} ms</span>
+              <span>&bull; ${((c.elapsedMs || 0) / 1000).toFixed(1)}s</span>
               <button class="btn btn-sm" style="padding:2px 8px;font-size:11px;" onclick="copyCouponCode('${escapeHtml(c.code)}')">Copiar Cupom</button>
             </div>
           </div>
@@ -10612,12 +10618,23 @@ function openGa4SheetsModal() {
 async function saveAndSyncGa4Sheets() {
   const url = (document.getElementById('ga4SheetsUrlInput')?.value || '').trim();
   if (!url) {
-    showToast('⚠️ Cole o link do Google Sheets primeiro.');
+    showToast('⚠️ Cole o link do Google Sheets ou SharePoint primeiro.');
     return;
   }
   try { sessionStorage.setItem('lg_ephemeral_ga4_sheets_url', url); } catch (e) {}
   document.getElementById('ga4SheetsModal')?.classList.remove('open');
   await syncGa4FromGoogleSheets(true, url);
+}
+
+function showGa4SyncAlert(htmlMsg) {
+  const banner = document.getElementById('ga4SyncAlertBanner');
+  const txt = document.getElementById('ga4SyncAlertText');
+  if (banner && txt) {
+    txt.innerHTML = htmlMsg;
+    banner.style.display = 'flex';
+  } else {
+    showToast(htmlMsg.replace(/<[^>]+>/g, ''));
+  }
 }
 
 async function syncGa4FromGoogleSheets(skipModalCheck = false, overrideUrl = '') {
@@ -10630,30 +10647,55 @@ async function syncGa4FromGoogleSheets(skipModalCheck = false, overrideUrl = '')
   }
   await ensureBackendReady();
   if (!window.__LOCAL_SERVER__) {
-    showToast('⚠️ Abra pela Vercel para sincronizar Google Sheets sem bloqueio CORS.');
+    showToast('⚠️ Abra pela Vercel para sincronizar links externos sem bloqueio CORS.');
     return;
   }
 
+  const banner = document.getElementById('ga4SyncAlertBanner');
+  if (banner) banner.style.display = 'none';
+
   const btn = document.getElementById('btnSyncGa4Sheets');
   const orig = btn ? btn.innerHTML : '';
-  if (btn) { btn.disabled = true; btn.innerHTML = '<span>⏳ Sincronizando Sheets...</span>'; }
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span>⏳ Sincronizando...</span>'; }
 
+  let pendingErrorMsg = '';
   try {
     const r = await fetch('/api/fetch-sheets-csv', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ url: targetUrl })
     });
-    const payload = await r.json();
-    if (!r.ok || !payload.ok || !payload.csvText) {
-      throw new Error(payload.error || 'Falha ao ler Google Sheets.');
+    const rawText = await r.text();
+    let payload = null;
+    try { payload = JSON.parse(rawText); } catch (_) { payload = null; }
+
+    if (!r.ok || !payload || !payload.ok) {
+      throw new Error(payload?.error || `Falha ao ler link remoto (HTTP ${r.status}).`);
     }
-    const matrix = parseCsvDelimitedLines(payload.csvText);
-    processGa4Matrix(matrix, 'Google Sheets (GA4)');
+
+    let matrix = [];
+    const label = payload.sourceKind === 'sharepoint' ? 'SharePoint / OneDrive (GA4)' : 'Google Sheets (GA4)';
+    if (payload.fileType === 'xlsx' && payload.fileBase64) {
+      if (typeof XLSX === 'undefined') {
+        throw new Error('Biblioteca Excel (SheetJS) não carregada.');
+      }
+      const wb = XLSX.read(payload.fileBase64, { type: 'base64', dense: true });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+    } else if (payload.csvText) {
+      matrix = parseCsvDelimitedLines(payload.csvText);
+    } else {
+      throw new Error('O link não retornou CSV nem Excel válido.');
+    }
+    processGa4Matrix(matrix, label);
   } catch (err) {
-    alert('Aviso Google Sheets: ' + (err.message || err));
+    pendingErrorMsg = err.message || String(err);
   } finally {
     if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+  }
+
+  if (pendingErrorMsg) {
+    showGa4SyncAlert(`⚠️ <b>Não foi possível sincronizar pelo link:</b> ${escapeHtml(pendingErrorMsg)}`);
   }
 }
 
