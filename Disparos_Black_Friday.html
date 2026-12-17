@@ -4984,7 +4984,6 @@ function setPreferredWppMode(mode) {
 }
 
 function buildWhatsappPreviewColHtml(sku, slotKey, imageUrl, messageHtml, copyActionExpr, openWppExpr) {
-  const wppMode = getPreferredWppMode();
   return `
         <div class="preview-col" style="display: flex; flex-direction: column; gap: 8px;">
           <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -5039,17 +5038,9 @@ function buildWhatsappPreviewColHtml(sku, slotKey, imageUrl, messageHtml, copyAc
             </button>
           </div>
 
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; font-size: 11px;">
-            <span style="color: var(--text-muted); font-weight: 600;">Abrir em:</span>
-            <div style="display: flex; gap: 4px;">
-              <button class="btn btn-sm" style="padding: 2px 8px; font-size: 11px; ${wppMode === 'app' ? 'background:#16a34a;color:#fff;border-color:#16a34a;font-weight:700;' : 'background:#fff;'}" onclick="setPreferredWppMode('app')">App WhatsApp</button>
-              <button class="btn btn-sm" style="padding: 2px 8px; font-size: 11px; ${wppMode === 'web' ? 'background:#16a34a;color:#fff;border-color:#16a34a;font-weight:700;' : 'background:#fff;'}" onclick="setPreferredWppMode('web')">WhatsApp Web</button>
-            </div>
-          </div>
-
-          <button class="btn btn-whatsapp" style="width: 100%; justify-content: center; font-size: 12.5px; padding: 10px 12px; font-weight: 700;" onclick="${openWppExpr}" title="Abre diretamente no seu WhatsApp com a mensagem pronta e copia a Foto HD no Ctrl+V!">
+          <button class="btn btn-whatsapp" style="width: 100%; justify-content: center; font-size: 12.5px; padding: 10px 12px; font-weight: 700;" onclick="${openWppExpr}" title="Copia a mensagem pronta para Ctrl+V e abre o Canal oficial da LG no WhatsApp">
             <svg class="icon" viewBox="0 0 24 24" style="width: 15px; height: 15px;"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
-            <span>Abrir no Meu WhatsApp (Texto + Foto)</span>
+            <span>Enviar no Canal WPP LG</span>
           </button>
         </div>
   `;
@@ -6403,39 +6394,29 @@ async function copyText(slotId, withEmojis = true) {
 
 function launchDirectWhatsApp(sku, slotId, text) {
   const cleanText = (text || '').replace(/\uFFFD/g, '');
-  const mode = getPreferredWppMode();
+  const channelUrl = (utmSettings && utmSettings.channelUrl)
+    ? utmSettings.channelUrl
+    : 'https://whatsapp.com/channel/0029Vb5qbnr2975BDBMzht2I';
 
-  // 1. Abre o WhatsApp SINCRONAMENTE no clique (nunca e bloqueado pelo navegador!)
-  if (mode === 'web') {
-    const webUrl = 'https://web.whatsapp.com/send?text=' + encodeURIComponent(cleanText);
-    window.open(webUrl, 'lg_whatsapp_web');
-  } else {
-    if (window.__IS_LOCAL_HOST_OS__) {
-      // No Servidor Local Windows, abre whatsapp://send?text= nativo via PowerShell sem popup
-      fetch('/api/open-whatsapp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: cleanText, withText: true })
-      }).catch(() => {
-        window.location.href = 'whatsapp://send?text=' + encodeURIComponent(cleanText);
-      });
-    } else {
-      const a = document.createElement('a');
-      a.href = 'whatsapp://send?text=' + encodeURIComponent(cleanText);
-      a.style.display = 'none';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-    }
+  // 1. Abre o Canal oficial da LG SINCRONAMENTE no clique (nunca é bloqueado pelo navegador)
+  const win = window.open(channelUrl, 'lg_whatsapp_channel');
+  if (!win) {
+    const a = document.createElement('a');
+    a.href = channelUrl;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
   }
 
-  // 2. Copia a Foto HD para o Ctrl+V (se houver) ou o texto caso sem foto
-  copyImageBySlot(sku, slotId).then(copiedImg => {
-    if (copiedImg) {
-      showToast('🚀 WhatsApp aberto c/ a mensagem pronta! Aperte Ctrl+V para colar a Foto HD.');
+  // 2. Copia a mensagem completa para Ctrl+V no Canal
+  copyToClipboardFallback(cleanText).then(copiedText => {
+    if (copiedText) {
+      showToast('📢 Texto copiado! Canal WPP LG aberto — cole (Ctrl+V) e envie.');
     } else {
-      copyToClipboardFallback(cleanText);
-      showToast('🚀 WhatsApp aberto com a mensagem completa pronta!');
+      showToast('📢 Canal WPP LG aberto! Use "Copiar Texto" acima para colar.');
     }
   });
 }
