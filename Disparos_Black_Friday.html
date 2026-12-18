@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LG OBS Studio — Central CRM, Vitrine, Validador & Performance</title>
+<title>LG OBS — Central CRM, Vitrine, Validador & Performance</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23A50034'/%3E%3Cpath d='M50 14 A36 36 0 1 0 86 50 H61' fill='none' stroke='%23FFFFFF' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M50 29 V68 H62' fill='none' stroke='%23FFFFFF' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='34' cy='35' r='5.2' fill='%23FFFFFF'/%3E%3C/svg%3E">
 <script>
 window.onerror = function(msg, url, line) {
   console.error('JS Error:', msg, 'at line:', line);
@@ -1928,11 +1929,15 @@ window.onerror = function(msg, url, line) {
   <aside class="apple-sidebar" id="appleSidebar" aria-label="Menu principal lateral">
     <div class="apple-sidebar-brand" id="appleSidebarBrandBtn" data-tooltip="Clique para expandir o menu">
       <div class="apple-brand-left">
-        <div class="brand-badge">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+        <div class="brand-badge" style="padding: 5px;">
+          <svg viewBox="0 0 100 100" width="26" height="26" aria-label="Logo LG" style="display:block;">
+            <path d="M50 12 A38 38 0 1 0 88 50 H62" fill="none" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M50 28 V69 H63" fill="none" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="33" cy="34" r="5.5" fill="#FFFFFF"/>
+          </svg>
         </div>
         <div class="apple-brand-copy">
-          <div class="brand-title">LG OBS Studio</div>
+          <div class="brand-title">LG OBS</div>
           <div class="brand-subtitle">CRM &bull; Magento Live</div>
         </div>
       </div>
@@ -10987,12 +10992,12 @@ async function detectLocalServer() {
       } else {
         if (saveBtn) saveBtn.querySelector('span').textContent = 'Backup';
         if (badge) {
-          badge.textContent = '☁️ Vercel Cloud · Live';
-          badge.style.background = 'rgba(0, 113, 227, 0.11)';
-          badge.style.color = '#0071e3';
+          badge.textContent = '● Online · Live';
+          badge.style.background = 'rgba(40, 205, 65, 0.14)';
+          badge.style.color = '#15803d';
         }
-        if (sideDot) { sideDot.style.background = '#0071e3'; sideDot.style.boxShadow = '0 0 0 3px rgba(0,113,227,0.2)'; }
-        if (sideTxt) sideTxt.textContent = 'Vercel Cloud Ativa';
+        if (sideDot) { sideDot.style.background = '#34c759'; sideDot.style.boxShadow = '0 0 0 3px rgba(52,199,89,0.2)'; }
+        if (sideTxt) sideTxt.textContent = 'Conexão Online Ativa';
       }
       return true;
     }
