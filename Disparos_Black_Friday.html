@@ -1719,16 +1719,18 @@ window.onerror = function(msg, url, line) {
     border: 1px solid rgba(0, 0, 0, 0.065);
     border-radius: 22px;
     box-shadow: var(--shadow-card);
-    overflow: hidden;
+    overflow: visible;
     display: flex;
     flex-direction: column;
     transition: transform 0.24s var(--apple-ease), box-shadow 0.24s var(--apple-ease), border-color 0.2s ease;
     position: relative;
+    z-index: 1;
   }
   .vitrine-card:hover {
     transform: translateY(-3px);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.075);
     border-color: rgba(0, 0, 0, 0.12);
+    z-index: 30;
   }
   .vitrine-card.selected {
     border-color: var(--apple-blue);
@@ -1737,6 +1739,8 @@ window.onerror = function(msg, url, line) {
   .vitrine-img-stage {
     position: relative;
     height: 192px;
+    border-radius: 22px 22px 0 0;
+    overflow: hidden;
     background: linear-gradient(180deg, #ffffff 0%, #fbfbfd 100%);
     display: flex;
     align-items: center;
@@ -1847,6 +1851,84 @@ window.onerror = function(msg, url, line) {
     flex-direction: column;
     gap: 3px;
     font-variant-numeric: tabular-nums;
+    position: relative;
+  }
+  .price-hist-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .price-hist-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    background: #ffffff;
+    color: var(--text-muted);
+    transition: all 0.16s ease;
+    user-select: none;
+  }
+  .price-hist-trigger.is-best {
+    background: rgba(40, 205, 65, 0.14);
+    color: #15803d;
+    border-color: rgba(40, 205, 65, 0.28);
+  }
+  .price-hist-trigger.is-higher {
+    background: rgba(255, 149, 0, 0.13);
+    color: #b45309;
+    border-color: rgba(255, 149, 0, 0.28);
+  }
+  .price-hist-trigger:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+  .price-hist-popover {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 10px);
+    width: 268px;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    border-radius: 16px;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.06);
+    padding: 12px 13px;
+    z-index: 80;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(6px) scale(0.98);
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+    pointer-events: none;
+    text-align: left;
+  }
+  .price-hist-wrap:hover .price-hist-popover,
+  .price-hist-wrap:focus-within .price-hist-popover {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+  .price-hist-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    margin-top: 6px;
+  }
+  .price-hist-table td {
+    padding: 3.5px 4px;
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+    color: var(--text-main);
+  }
+  .price-hist-table tr.best-row td {
+    background: rgba(40, 205, 65, 0.10);
+    font-weight: 700;
+    color: #15803d;
   }
   .vitrine-price-final {
     font-size: 22px;
@@ -6887,6 +6969,7 @@ async function runVitrineLiveScan(verifyMagento = true) {
     }
     vitrineDealsCache = payload;
     LS.set('vitrine_deals_cache', payload);
+    recordVitrinePriceSnapshots(payload.deals || []);
     renderVitrineView();
     const secs = ((payload.elapsedMs || 0) / 1000).toFixed(1);
     showToast(`✅ Vitrine atualizada em ${secs}s: ${payload.totalProductsInStock} produtos em estoque (${payload.withActiveCouponCount} com cupom)!`);
@@ -6896,6 +6979,154 @@ async function runVitrineLiveScan(verifyMagento = true) {
     if (btnLive) { btnLive.disabled = false; btnLive.innerHTML = origLive; }
     if (btnFast) { btnFast.disabled = false; btnFast.innerHTML = origFast; }
   }
+}
+
+let vitrinePriceHistory = LS.get('vitrine_price_history_v1', {});
+
+function normalizeLgImageUrl(rawUrl) {
+  const s = String(rawUrl || '').trim();
+  if (!s) return '';
+  if (s.startsWith('data:image/')) return s;
+  if (s.startsWith('//')) return 'https:' + s;
+  if (s.startsWith('/')) return 'https://www.lg.com' + s;
+  if (/^https?:\/\//i.test(s)) return s;
+  return '';
+}
+
+function resolveVitrineImageUrl(deal) {
+  if (!deal) return '';
+  const sku = deal.sku || '';
+  const cached = (typeof imageObjectUrls !== 'undefined' && imageObjectUrls['sku_' + sku]) || '';
+  if (cached && cached.startsWith('data:image/')) return cached;
+  const prof = (typeof productProfiles !== 'undefined' && productProfiles[sku]) || {};
+  const defProf = (typeof DEFAULT_PROFILES !== 'undefined' && DEFAULT_PROFILES[sku]) || {};
+  return (
+    normalizeLgImageUrl(deal.imageUrl) ||
+    normalizeLgImageUrl(prof.imageUrl) ||
+    normalizeLgImageUrl(defProf.imageUrl) ||
+    ''
+  );
+}
+
+function recordVitrinePriceSnapshots(deals) {
+  if (!Array.isArray(deals) || !deals.length) return;
+  const todayIso = getLocalISODate();
+  let changed = false;
+  deals.forEach(d => {
+    const sku = String(d?.sku || '').trim();
+    const p12 = Number(d?.preco12x || d?.precoOriginal || 0);
+    const pPix = Number(d?.precoFinalPix || 0);
+    if (!sku || pPix <= 0) return;
+    if (!Array.isArray(vitrinePriceHistory[sku])) vitrinePriceHistory[sku] = [];
+    const list = vitrinePriceHistory[sku];
+    const cpCode = d?.bestCoupon?.code || '';
+    const idx = list.findIndex(item => item.date === todayIso);
+    const entry = {
+      date: todayIso,
+      preco12x: Math.round(p12 * 100) / 100,
+      precoPix: Math.round(pPix * 100) / 100,
+      coupon: cpCode
+    };
+    if (idx >= 0) {
+      if (list[idx].precoPix !== entry.precoPix || list[idx].preco12x !== entry.preco12x || list[idx].coupon !== entry.coupon) {
+        list[idx] = entry;
+        changed = true;
+      }
+    } else {
+      list.push(entry);
+      list.sort((a, b) => a.date.localeCompare(b.date));
+      if (list.length > 30) list.splice(0, list.length - 30);
+      changed = true;
+    }
+  });
+  if (changed) {
+    try { LS.set('vitrine_price_history_v1', vitrinePriceHistory); } catch (e) {}
+  }
+}
+
+function buildPriceHistoryPopoverHtml(deal) {
+  const sku = deal?.sku || '';
+  const hist = Array.isArray(vitrinePriceHistory[sku]) ? vitrinePriceHistory[sku] : [];
+  const curPix = Number(deal?.precoFinalPix || 0);
+  if (!hist.length || curPix <= 0) return '';
+
+  let best = hist[0];
+  hist.forEach(h => { if (h.precoPix < best.precoPix) best = h; });
+  const isAtBest = curPix <= best.precoPix + 0.01;
+  const diffPct = best.precoPix > 0 ? Math.round(((curPix - best.precoPix) / best.precoPix) * 1000) / 10 : 0;
+
+  let pillClass = '';
+  let pillLabel = `📊 Histórico (${hist.length})`;
+  if (hist.length >= 2) {
+    if (isAtBest) {
+      pillClass = 'is-best';
+      pillLabel = '🏆 Menor preço';
+    } else if (diffPct > 0) {
+      pillClass = 'is-higher';
+      pillLabel = `📊 +${diffPct}% vs mín.`;
+    }
+  }
+
+  let sparkSvg = '';
+  if (hist.length >= 2) {
+    const pts = hist.slice(-12);
+    const vals = pts.map(p => p.precoPix);
+    const minV = Math.min(...vals);
+    const maxV = Math.max(...vals);
+    const span = Math.max(maxV - minV, 1);
+    const W = 236, H = 44, pad = 6;
+    const coords = pts.map((p, i) => {
+      const x = pad + (i / (pts.length - 1)) * (W - pad * 2);
+      const y = (H - pad) - ((p.precoPix - minV) / span) * (H - pad * 2);
+      return { x: x.toFixed(1), y: y.toFixed(1), isBest: p.precoPix <= minV + 0.01 };
+    });
+    const poly = coords.map(c => `${c.x},${c.y}`).join(' ');
+    const dots = coords.map(c => `<circle cx="${c.x}" cy="${c.y}" r="${c.isBest ? 3.8 : 2.6}" fill="${c.isBest ? '#15803d' : '#0071e3'}" stroke="#fff" stroke-width="1.2"/>`).join('');
+    sparkSvg = `
+      <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="display:block;margin-top:6px;background:#f8fafc;border-radius:10px;border:1px solid rgba(0,0,0,0.04);">
+        <polyline fill="none" stroke="#0071e3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${poly}"/>
+        ${dots}
+      </svg>`;
+  } else {
+    sparkSvg = `<div style="margin-top:6px;padding:7px 9px;border-radius:10px;background:#f8fafc;font-size:10.5px;color:#6e6e73;line-height:1.35;">1º registro salvo hoje. As próximas atualizações da Vitrine montarão a curva automática de preços.</div>`;
+  }
+
+  const rowsHtml = hist.slice(-5).reverse().map(h => {
+    const isBestRow = h.precoPix <= best.precoPix + 0.01;
+    const dParts = String(h.date || '').split('-');
+    const shortDate = dParts.length === 3 ? `${dParts[2]}/${dParts[1]}` : h.date;
+    return `
+      <tr class="${isBestRow ? 'best-row' : ''}">
+        <td>${shortDate}${isBestRow ? ' 🏆' : ''}</td>
+        <td style="text-align:right;color:#6e6e73;">${formatBRL(h.preco12x)}</td>
+        <td style="text-align:right;font-weight:700;">${formatBRL(h.precoPix)}</td>
+      </tr>`;
+  }).join('');
+
+  const bestParts = String(best.date || '').split('-');
+  const bestDateShort = bestParts.length === 3 ? `${bestParts[2]}/${bestParts[1]}` : best.date;
+
+  return `
+    <div class="price-hist-wrap" tabindex="0">
+      <span class="price-hist-trigger ${pillClass}" title="Passe o mouse para ver o histórico de preços">${pillLabel}</span>
+      <div class="price-hist-popover">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <span style="font-size:11.5px;font-weight:800;color:#1d1d1f;">📈 Últimos Preços</span>
+          <span style="font-size:10px;font-weight:700;color:#15803d;background:rgba(40,205,65,0.14);padding:2px 7px;border-radius:999px;">Mín: ${formatBRL(best.precoPix)} (${bestDateShort})</span>
+        </div>
+        ${sparkSvg}
+        <table class="price-hist-table">
+          <thead>
+            <tr style="font-size:9.5px;color:#86868b;text-transform:uppercase;">
+              <th style="text-align:left;padding:2px 4px;font-weight:700;">Data</th>
+              <th style="text-align:right;padding:2px 4px;font-weight:700;">12x</th>
+              <th style="text-align:right;padding:2px 4px;font-weight:700;">Final PIX</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    </div>`;
 }
 
 function getActiveVitrineRawDeals() {
@@ -7011,17 +7242,19 @@ function renderVitrineView() {
 
   const maxCards = 90;
   const shown = filtered.slice(0, maxCards);
+  recordVitrinePriceSnapshots(shown);
 
   grid.innerHTML = shown.map(d => {
     const isSel = vitrineSelectedSkus.has(d.sku);
     const tierIcon = d.dealTier === 'IMPERDIVEL' ? '🔥' : d.dealTier === 'OTIMA' ? '⚡' : '✅';
-    const imgSrc = d.imageUrl || '';
+    const imgSrc = resolveVitrineImageUrl(d);
     const cp = d.bestCoupon;
     const altCoupons = (d.allActiveCoupons || []).slice(1, 4);
     const trackedUrl = buildVitrineTrackedUrl(d);
     const directUrl = (d.pageUrl || trackedUrl.split('?')[0]);
     const displayUrl = directUrl.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
     const safeTrackedAttr = trackedUrl.replace(/'/g, "\\'");
+    const priceHistHtml = buildPriceHistoryPopoverHtml(d);
 
     return `
       <article class="vitrine-card ${isSel ? 'selected' : ''}">
@@ -7034,7 +7267,7 @@ function renderVitrineView() {
           </div>
           <a href="${trackedUrl}" target="_blank" title="Abrir página oficial do produto na LG.com/br" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;text-decoration:none;">
             ${imgSrc
-              ? `<img src="${imgSrc}" alt="${(d.nome || d.sku).replace(/"/g, '&quot;')}" loading="lazy">`
+              ? `<img src="${imgSrc}" alt="${(d.nome || d.sku).replace(/"/g, '&quot;')}" loading="lazy" referrerpolicy="no-referrer">`
               : `<div style="font-size: 12px; color: var(--text-subtle); text-align: center;">${d.bu || 'LG'}<br>${d.sku}</div>`
             }
           </a>
@@ -7054,9 +7287,9 @@ function renderVitrineView() {
           <a href="${trackedUrl}" target="_blank" class="vitrine-title" style="text-decoration: none;" title="${(d.nome || d.sku).replace(/"/g, '&quot;')}">${d.nome || d.sku}</a>
 
           <div class="vitrine-price-box">
-            <div style="display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--text-muted);">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; color: var(--text-muted);">
               <span style="text-decoration: line-through;">De ${formatBRL(d.precoOriginal)}</span>
-              <span>PIX ${d.pixPct}% OFF</span>
+              ${priceHistHtml || `<span>PIX ${d.pixPct}% OFF</span>`}
             </div>
             <div class="vitrine-price-final">
               <span>${formatBRL(d.precoFinalPix)}</span>
@@ -7219,11 +7452,25 @@ function exportVitrineClientHtml() {
   const cardsHtml = items.map(d => {
     const url = buildVitrineTrackedUrl(d);
     const cp = d.bestCoupon;
+    const imgSrc = resolveVitrineImageUrl(d);
+    const hist = Array.isArray(vitrinePriceHistory[d.sku]) ? vitrinePriceHistory[d.sku] : [];
+    let bestHistBadge = '';
+    if (hist.length >= 2) {
+      const minPix = Math.min(...hist.map(h => h.precoPix));
+      if (d.precoFinalPix <= minPix + 0.01) {
+        bestHistBadge = `<span class="hist-badge">🏆 Menor preço</span>`;
+      }
+    }
+    const safeAlt = (d.nome || d.sku).replace(/"/g, '&quot;');
     return `
       <div class="card">
         <div class="img-box">
           <span class="badge">-${d.descontoTotalPct}% OFF</span>
-          ${d.imageUrl ? `<img src="${d.imageUrl}" alt="${(d.nome || d.sku).replace(/"/g, '&quot;')}">` : `<div class="no-img">${d.sku}</div>`}
+          ${bestHistBadge}
+          ${imgSrc
+            ? `<img src="${imgSrc}" alt="${safeAlt}" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="no-img" style="display:none;">${d.bu || 'LG'}<br>${d.sku}</div>`
+            : `<div class="no-img">${d.bu || 'LG'}<br>${d.sku}</div>`
+          }
         </div>
         <div class="body">
           <div class="cat">${d.bu || 'LG Oficial'} &bull; ${d.sku}</div>
@@ -7231,7 +7478,7 @@ function exportVitrineClientHtml() {
           <div class="price-box">
             <div class="old">De ${formatBRL(d.precoOriginal)}</div>
             <div class="final">${formatBRL(d.precoFinalPix)} <span>no PIX</span></div>
-            <div class="save">Economia de ${formatBRLWholeOrCents(d.economiaTotal)}</div>
+            <div class="save">Economia de ${formatBRLWholeOrCents(d.economiaTotal)} &bull; 12x ${formatBRL(d.precoComCupom12x || d.preco12x)}</div>
           </div>
           ${cp ? `<button class="coupon" onclick="navigator.clipboard?.writeText('${cp.code}'); this.textContent='✓ Cupom ${cp.code} copiado!';">🎟️ Cupom: <b>${cp.code}</b> (${cp.discountPct}% OFF) — Clique p/ copiar</button>` : ''}
           <a class="cta" href="${url}" target="_blank">Ver Oferta na Loja Oficial LG ↗</a>
@@ -7245,19 +7492,24 @@ function exportVitrineClientHtml() {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
 <title>Vitrine de Melhores Ofertas LG — ${todayBr}</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23A50034'/%3E%3Cpath d='M50 14 A36 36 0 1 0 86 50 H61' fill='none' stroke='%23FFFFFF' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M50 29 V68 H62' fill='none' stroke='%23FFFFFF' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='34' cy='35' r='5.2' fill='%23FFFFFF'/%3E%3C/svg%3E">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;background:#f5f5f7;color:#1d1d1f;padding:32px 20px;-webkit-font-smoothing:antialiased}
   .wrap{max-width:1180px;margin:0 auto}
-  header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:28px;padding-bottom:18px;border-bottom:1px solid rgba(0,0,0,0.08)}
-  h1{font-size:28px;font-weight:800;letter-spacing:-0.03em}
-  .sub{font-size:14px;color:#6e6e73;margin-top:4px}
+  header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:28px;padding-bottom:18px;border-bottom:1px solid rgba(0,0,0,0.08)}
+  .brand{display:flex;align-items:center;gap:12px}
+  h1{font-size:26px;font-weight:800;letter-spacing:-0.03em}
+  .sub{font-size:13.5px;color:#6e6e73;margin-top:3px}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:20px}
   .card{background:#fff;border-radius:22px;overflow:hidden;border:1px solid rgba(0,0,0,0.06);box-shadow:0 4px 20px rgba(0,0,0,0.04);display:flex;flex-direction:column}
-  .img-box{position:relative;height:190px;display:flex;align-items:center;justify-content:center;padding:16px;background:#fff;border-bottom:1px solid rgba(0,0,0,0.05)}
-  .img-box img{max-width:100%;max-height:155px;object-fit:contain}
+  .img-box{position:relative;height:195px;display:flex;align-items:center;justify-content:center;padding:16px;background:#fff;border-bottom:1px solid rgba(0,0,0,0.05)}
+  .img-box img{max-width:100%;max-height:158px;object-fit:contain}
+  .no-img{display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:#86868b;font-weight:600;line-height:1.4}
   .badge{position:absolute;top:12px;left:12px;background:#a50034;color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px}
+  .hist-badge{position:absolute;top:12px;right:12px;background:rgba(40,205,65,0.16);color:#15803d;font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:999px}
   .body{padding:18px;display:flex;flex-direction:column;gap:10px;flex:1}
   .cat{font-size:11px;font-weight:700;color:#0071e3;text-transform:uppercase}
   h3{font-size:14.5px;line-height:1.35;min-height:40px}
@@ -7275,9 +7527,17 @@ function exportVitrineClientHtml() {
 <body>
 <div class="wrap">
   <header>
-    <div>
-      <h1>Melhores Ofertas LG Oficial</h1>
-      <div class="sub">Seleção exclusiva atualizada em ${todayBr} &bull; ${items.length} produto(s) com melhores cupons ativos</div>
+    <div class="brand">
+      <svg viewBox="0 0 100 100" width="40" height="40" style="flex-shrink:0;">
+        <circle cx="50" cy="50" r="50" fill="#A50034"/>
+        <path d="M50 14 A36 36 0 1 0 86 50 H61" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M50 29 V68 H62" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="34" cy="35" r="5.2" fill="#FFFFFF"/>
+      </svg>
+      <div>
+        <h1>Melhores Ofertas LG Oficial</h1>
+        <div class="sub">Seleção exclusiva atualizada em ${todayBr} &bull; ${items.length} produto(s) com melhores cupons ativos</div>
+      </div>
     </div>
   </header>
   <div class="grid">${cardsHtml}</div>
@@ -7293,7 +7553,7 @@ function exportVitrineClientHtml() {
   a.click();
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  showToast(`🖼️ Catálogo visual HTML exportado com ${items.length} ofertas!`);
+  showToast(`🖼️ Catálogo visual HTML exportado com ${items.length} ofertas e fotos!`);
 }
 
 function sendVitrineToCreateDisparo(singleSku = null) {
