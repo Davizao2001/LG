@@ -1738,20 +1738,25 @@ window.onerror = function(msg, url, line) {
   }
   .vitrine-img-stage {
     position: relative;
-    height: 192px;
+    height: 208px;
     border-radius: 22px 22px 0 0;
     overflow: hidden;
     background: linear-gradient(180deg, #ffffff 0%, #fbfbfd 100%);
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: 42px 16px 32px 16px;
     border-bottom: 1px solid rgba(0, 0, 0, 0.045);
+  }
+  .vitrine-img-stage a {
+    position: relative;
+    z-index: 1;
   }
   .vitrine-img-stage img {
     max-width: 100%;
-    max-height: 156px;
+    max-height: 134px;
     object-fit: contain;
+    mix-blend-mode: multiply;
     transition: transform 0.3s var(--apple-ease);
   }
   .vitrine-card:hover .vitrine-img-stage img {
@@ -1762,6 +1767,7 @@ window.onerror = function(msg, url, line) {
     top: 12px;
     left: 12px;
     right: 12px;
+    z-index: 3;
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
@@ -1811,6 +1817,7 @@ window.onerror = function(msg, url, line) {
     bottom: 8px;
     left: 12px;
     right: 12px;
+    z-index: 3;
     display: flex;
     gap: 5px;
     flex-wrap: wrap;
