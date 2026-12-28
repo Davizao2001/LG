@@ -2777,6 +2777,7 @@ window.onerror = function(msg, url, line) {
         </select>
         <select id="vitTierFilter" onchange="renderVitrineView()">
           <option value="ALL">Todas as Oportunidades</option>
+          <option value="RADAR_WPP">🎯 Radar Oportunidades (Alto Tráfego)</option>
           <option value="IMPERDIVEL">🔥 Imperdíveis (20%+ OFF)</option>
           <option value="OTIMA">⚡ Ótimas Ofertas (14%+ OFF)</option>
           <option value="MAGENTO_ONLY">✅ Validados no Magento</option>
@@ -2785,6 +2786,7 @@ window.onerror = function(msg, url, line) {
         </select>
         <select id="vitSortBy" onchange="renderVitrineView()">
           <option value="BEST_PCT">Ordenar: Maior % Desconto</option>
+          <option value="RADAR_PRIORITY">Ordenar: Prioridade Radar WPP</option>
           <option value="BEST_SAVINGS">Ordenar: Maior Economia (R$)</option>
           <option value="LOWEST_PRICE">Ordenar: Menor Preço PIX</option>
           <option value="HIGHEST_PRICE">Ordenar: Maior Preço PIX</option>
@@ -7136,6 +7138,58 @@ function buildPriceHistoryPopoverHtml(deal) {
     </div>`;
 }
 
+let vitrineRadarMap = {};
+let __vitrineCloudLoaded = false;
+
+async function loadSharedVitrineCloudData() {
+  if (__vitrineCloudLoaded) return;
+  __vitrineCloudLoaded = true;
+  const bust = '?v=' + getLocalISODate();
+  let needsRender = false;
+  try {
+    const [rHist, rRadar] = await Promise.all([
+      fetch('/data/price_history.json' + bust).catch(() => null),
+      fetch('/data/radar_oportunidades.json' + bust).catch(() => null)
+    ]);
+    if (rHist && rHist.ok) {
+      const payload = await rHist.json();
+      const cloudSkus = payload && payload.skus ? payload.skus : {};
+      let mergedAny = false;
+      Object.entries(cloudSkus).forEach(([sku, entries]) => {
+        if (!Array.isArray(entries) || !entries.length) return;
+        const local = Array.isArray(vitrinePriceHistory[sku]) ? vitrinePriceHistory[sku] : [];
+        const byDate = {};
+        entries.forEach(e => { if (e && e.date && Number(e.precoPix) > 0) byDate[e.date] = e; });
+        local.forEach(e => { if (e && e.date && Number(e.precoPix) > 0) byDate[e.date] = e; });
+        const merged = Object.values(byDate).sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(-30);
+        if (merged.length !== local.length) mergedAny = true;
+        vitrinePriceHistory[sku] = merged;
+      });
+      if (mergedAny) {
+        try { LS.set('vitrine_price_history_v1', vitrinePriceHistory); } catch (e) {}
+        needsRender = true;
+      }
+    }
+    if (rRadar && rRadar.ok) {
+      const rp = await rRadar.json();
+      if (rp && rp.items && typeof rp.items === 'object') {
+        vitrineRadarMap = rp.items;
+        needsRender = true;
+      }
+    }
+  } catch (e) {}
+  if (needsRender) renderVitrineView();
+}
+
+function getRadarInfoForDeal(deal) {
+  if (!deal || !vitrineRadarMap) return null;
+  const sku = String(deal.sku || '').trim();
+  if (vitrineRadarMap[sku]) return vitrineRadarMap[sku];
+  const base = sku.split('.')[0];
+  const matchKey = Object.keys(vitrineRadarMap).find(k => k.split('.')[0] === base);
+  return matchKey ? vitrineRadarMap[matchKey] : null;
+}
+
 function getActiveVitrineRawDeals() {
   if (vitrineDealsCache && Array.isArray(vitrineDealsCache.deals) && vitrineDealsCache.deals.length > 0) {
     return vitrineDealsCache.deals;
@@ -7146,6 +7200,7 @@ function getActiveVitrineRawDeals() {
 function renderVitrineView() {
   const grid = document.getElementById('vitrineGrid');
   if (!grid) return;
+  if (!__vitrineCloudLoaded) loadSharedVitrineCloudData();
 
   const rawDeals = getActiveVitrineRawDeals();
   const scheduleSet = getScheduleSkuSet();
@@ -7154,14 +7209,15 @@ function renderVitrineView() {
   const tierFilter = document.getElementById('vitTierFilter')?.value || 'ALL';
   const sortBy = document.getElementById('vitSortBy')?.value || 'BEST_PCT';
 
-  // Enriquece com Cronograma de Disparos + Performance Databricks
+  // Enriquece com Cronograma de Disparos + Performance Databricks + Radar Oportunidades
   const enriched = rawDeals.map(d => {
     const inSchedule = scheduleSet.has(String(d.sku || '').toUpperCase()) || scheduleSet.has(String(d.modelCode || '').toUpperCase());
     const cpCode = d.bestCoupon?.code || '';
     const perf = cpCode && couponPerformance ? couponPerformance[cpCode] : null;
     const dbOrders = perf ? Number(perf.orders || perf.pedidos || 0) : 0;
     const dbRev = perf ? Number(perf.revenue || perf.receita || 0) : 0;
-    return { ...d, inSchedule, dbOrders, dbRev };
+    const radarInfo = getRadarInfoForDeal(d);
+    return { ...d, inSchedule, dbOrders, dbRev, radarInfo };
   });
 
   // KPIs gerais
@@ -7214,6 +7270,7 @@ function renderVitrineView() {
       const buNorm = String(d.bu || '').toUpperCase();
       if (buFilter === 'W/M' ? !['W/M', 'WM'].includes(buNorm) : buNorm !== buFilter.toUpperCase()) return false;
     }
+    if (tierFilter === 'RADAR_WPP' && !d.radarInfo) return false;
     if (tierFilter === 'IMPERDIVEL' && d.descontoTotalPct < 20) return false;
     if (tierFilter === 'OTIMA' && d.descontoTotalPct < 14) return false;
     if (tierFilter === 'MAGENTO_ONLY' && !d.bestCoupon?.magentoVerified) return false;
@@ -7229,6 +7286,11 @@ function renderVitrineView() {
 
   // Ordenação
   filtered.sort((a, b) => {
+    if (sortBy === 'RADAR_PRIORITY') {
+      const pa = a.radarInfo ? a.radarInfo.priority : 9999;
+      const pb = b.radarInfo ? b.radarInfo.priority : 9999;
+      return pa - pb || b.descontoTotalPct - a.descontoTotalPct;
+    }
     if (sortBy === 'BEST_SAVINGS') return b.economiaTotal - a.economiaTotal || b.descontoTotalPct - a.descontoTotalPct;
     if (sortBy === 'LOWEST_PRICE') return a.precoFinalPix - b.precoFinalPix;
     if (sortBy === 'HIGHEST_PRICE') return b.precoFinalPix - a.precoFinalPix;
@@ -7279,6 +7341,7 @@ function renderVitrineView() {
             }
           </a>
           <div class="vitrine-badges-bottom">
+            ${d.radarInfo ? `<span class="vitrine-mini-tag" style="background: rgba(124,58,237,0.14); color: #6d28d9; border-color: transparent;">${d.radarInfo.badge}</span>` : ''}
             ${cp?.magentoVerified ? `<span class="vitrine-mini-tag" style="background: rgba(40,205,65,0.16); color: #15803d; border-color: transparent;">✓ Magento Ativo</span>` : ''}
             ${d.inSchedule ? `<span class="vitrine-mini-tag" style="background: rgba(0,113,227,0.12); color: #0071e3; border-color: transparent;">📅 No Disparo</span>` : ''}
             ${d.dbOrders > 0 ? `<span class="vitrine-mini-tag" style="background: rgba(255,149,0,0.14); color: #9a3412; border-color: transparent;">🏆 ${d.dbOrders} pedidos (DB)</span>` : ''}
